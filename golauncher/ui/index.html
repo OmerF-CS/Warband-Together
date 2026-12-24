@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Warband Together</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true" hidden></canvas>
+<header class="top">
+  <div class="brand">
+    <div class="crest" aria-hidden="true">
+      <svg viewBox="0 0 40 46"><path d="M20 2 L37 8 V22 C37 33 29 40 20 44 C11 40 3 33 3 22 V8 Z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M13 15 L27 29 M27 15 L13 29" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h1 data-t="title">Warband Together</h1>
+      <p class="sub"><span data-t="subtitle"></span> <b id="build"></b></p>
+    </div>
+  </div>
+  <div class="pills">
+    <span class="pill" id="pill-steam"><i></i><span></span></span>
+    <span class="pill" id="pill-net"><i></i><span></span></span>
+    <details class="menu" id="settings">
+      <summary data-t="settings_menu"></summary>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" id="lan"><span><b data-t="lan_show"></b><small data-t="lan_note"></small></span></label>
+        <label class="opt"><input type="checkbox" id="direct"><span><b data-t="direct"></b><small data-t="direct_note"></small></span></label>
+        <button type="button" class="bg-toggle" id="bg-toggle" aria-pressed="true"><i></i><span></span></button>
+      </div>
+    </details>
+    <details class="menu" id="reports">
+      <summary data-t="help_menu"></summary>
+      <div>
+        <a href="/api/diagnostics?metrics=1" download data-t="metrics_download"></a>
+        <a href="/api/diagnostics" download data-t="diagnostics_download"></a>
+      </div>
+    </details>
+    <select id="lang" aria-label="Language">
+      <option value="tr">Türkçe</option><option value="en">English</option><option value="cns">简体中文</option><option value="ru">Русский</option><option value="de">Deutsch</option><option value="pl">Polski</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <!-- ana ekran -->
+  <section id="v-home" class="view">
+    <p class="tagline" data-t="tagline"></p>
+    <div class="choices">
+      <button class="choice" id="go-host">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40 V20 L24 8 L40 20 V40 Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 40 V28 H29 V40" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M24 8 V2 L32 4 L24 6" fill="currentColor"/></svg>
+        <span class="say"><strong data-t="host_title"></strong><span data-t="host_desc"></span></span>
+      </button>
+      <button class="choice" id="go-join">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="33" cy="18" r="5.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M4 40 C4 31 10 26 17 26 C24 26 30 31 30 40 M30 28 C38 27 44 32 44 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <span class="say"><strong data-t="join_title"></strong><span data-t="join_desc"></span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- dunya kur -->
+  <section id="v-host" class="view" hidden>
+    <div class="bar"><button class="link back" data-t="back"></button><h2 data-t="host_title"></h2></div>
+    <div id="host-setup" class="grid2">
+      <div class="card">
+        <div class="card-h"><h3 data-t="room_name"></h3><button class="btn small" id="btn-new-world" data-t="btn_new_world"></button></div>
+        <ul class="list" id="worlds"></ul>
+      </div>
+      <div class="card side">
+        <label class="field"><span data-t="password"></span><input id="host-pass" type="password" maxlength="32" autocomplete="off"></label>
+        <div class="rules-box" id="rules-box">
+          <div class="card-h"><h3 data-t="rules_title"></h3><button class="btn small" id="btn-rules" data-t="rules_change"></button></div>
+          <div id="rules-sum"></div>
+        </div>
+        <button class="btn primary big" id="btn-host-go" data-t="btn_continue"></button>
+        <button class="btn danger ghost" id="btn-del-world" data-t="btn_delete_world"></button>
+      </div>
+    </div>
+    <div id="host-live" class="grid2" hidden>
+      <div class="card">
+        <div class="live-h"><span class="dot pulse"></span><h3 data-t="host_running"></h3></div>
+        <p class="world-name" id="live-world"></p>
+        <div class="meter"><span data-t="scene_servers"></span><b id="battle-count"></b></div>
+        <div class="row">
+          <button class="btn primary" id="btn-play" data-t="btn_play_again"></button>
+          <button class="btn danger" id="btn-stop" data-t="btn_stop_world"></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3 data-t="invite"></h3></div>
+        <ul class="list friends" id="friends"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- katil -->
+  <section id="v-join" class="view" hidden>
+    <div class="bar"><button class="link back" data-t="back"></button><h2 data-t="join_title"></h2></div>
+    <div id="join-list" class="card">
+      <div class="card-h"><h3 data-t="rooms"></h3><span class="acts"><button class="btn small" id="btn-lan" data-t="btn_lan"></button><button class="btn small" id="btn-refresh" data-t="btn_refresh"></button></span></div>
+      <div class="room-find"><input id="room-text" type="text" maxlength="40" data-ph="room_find"><label><input type="checkbox" id="room-open"> <span data-t="room_open"></span></label></div>
+      <table class="rooms">
+        <thead><tr><th data-t="col_name"></th><th data-t="col_host"></th><th data-t="col_players"></th><th data-t="col_lock"></th><th></th></tr></thead>
+        <tbody id="rooms"></tbody>
+      </table>
+      <p class="empty" id="no-rooms" data-t="no_rooms"></p>
+    </div>
+    <div id="join-live" class="card" hidden>
+      <div class="live-h"><span class="dot pulse"></span><h3 data-t="joined_running"></h3></div>
+      <div class="row">
+        <button class="btn primary" id="btn-play2" data-t="btn_play_again"></button>
+        <button class="btn danger" id="btn-leave" data-t="btn_leave"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-setup" class="view" hidden>
+    <div class="card warn-card">
+      <h3 data-t="setup_problem"></h3>
+      <p id="setup-msg"></p>
+      <input type="text" id="setup-root" data-t-placeholder="setup_root_hint" autocomplete="off">
+      <button id="setup-root-apply" class="btn primary" data-t="setup_root_apply"></button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="status" id="status"><span class="spinner" hidden></span><span id="status-text"></span></div>
+  <button class="link" id="toggle-log" data-t="details"></button>
+</footer>
+<pre id="log" hidden></pre>
+
+<div class="modal" id="modal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true">
+    <h3 id="m-title"></h3>
+    <p id="m-text"></p>
+    <input id="m-input" hidden autocomplete="off">
+    <form id="rules-form" hidden>
+      <div class="rule">
+        <div class="rule-h"><label for="r-size" data-t="rule_battle_size"></label><b id="r-size-v"></b></div>
+        <input type="range" id="r-size" min="100" max="500" step="20">
+        <small data-t="rule_battle_size_note"></small>
+      </div>
+      <div class="rule"><div class="rule-h" data-t="rule_combat_speed"></div><div class="seg" data-rule="combat_speed" data-key="speed" data-values="0,1,2,3,4"></div></div>
+      <div class="rule2">
+        <div class="rule"><div class="rule-h" data-t="rule_player_damage"></div><div class="seg" data-rule="player_damage" data-key="damage" data-values="25,50,100"></div></div>
+        <div class="rule"><div class="rule-h" data-t="rule_friendly_fire"></div><div class="seg" data-rule="friendly_fire" data-key="fire" data-values="0,50,100"></div></div>
+      </div>
+      <div class="rule"><div class="rule-h" data-t="rule_lord_help"></div><div class="seg" data-rule="lord_help" data-key="help" data-values="0,3,1,2"></div><small data-t="rule_lord_help_note"></small></div>
+      <div class="rule"><div class="rule-h" data-t="rule_loot"></div><div class="seg" data-rule="loot" data-key="loot" data-values="100,200,300"></div></div>
+      <div class="rule"><div class="rule-h" data-t="rule_soldier"></div><div class="seg" data-rule="soldier" data-key="soldier" data-values="2,1,3,4,5"></div><small data-t="rule_soldier_note"></small></div>
+      <small class="rules-note" data-t="rules_note"></small>
+    </form>
+    <label id="test-label" hidden><input type="checkbox" id="test-mode"> <span data-t="test_mode"></span></label>
+    <div class="row end">
+      <button class="btn ghost" id="m-cancel"></button>
+      <button class="btn primary" id="m-ok"></button>
+    </div>
+  </div>
+</div>
+
+<script src="bg.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

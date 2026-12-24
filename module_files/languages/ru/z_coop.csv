@@ -1,0 +1,830 @@
+str_hero_taken_prisoner_c|{s1} ({s3}) попадает в плен. Победитель: {s2}.
+str_hero_freed_c|{s1} ({s3}) освобождён из плена. Освободитель: {s2}.
+str_center_captured_c|{s2} захватывают {s1}. Прежний владелец: {s3}.
+str_troop_relation_increased_c|Ваши отношения с {s1} выросли с {reg1} до {reg2}.
+str_troop_relation_detoriated_c|Ваши отношения с {s1} упали с {reg1} до {reg2}.
+str_faction_relation_increased_c|Ваши отношения с {s1} выросли с {reg1} до {reg2}.
+str_faction_relation_detoriated_c|Ваши отношения с {s1} упали с {reg1} до {reg2}.
+str_coop_open_chest|Открыть сундук
+str_coop_already_opened|Уже открыт!
+str_ccoop_cancel|Отмена
+str_coop_dt_168|Хотите, чтобы я снова к вам присоединился?
+str_coop_dt_169|Хотите, чтобы я снова к вам присоединился?
+str_coop_dt_1266|Что вы предлагаете?
+str_coop_dt_2232|Поговорим в пути. Закройте это окно.
+str_coop_mt_23_5|Поговорить: {s1}.
+str_coop_mt_27_6|Выберите своё знамя.
+str_coop_mt_27_5|Назад в меню лагеря.
+str_coop_mt_39_4|Сдаться.
+str_coop_mt_49_3|Скакать на помощь другу ({s2}).
+str_coop_mt_49_4|Скакать на помощь другу ({s1}).
+str_coop_mt_61_8|Возглавить вылазку против осаждающих.
+str_coop_mt_61_9|Ударить осаждающим в тыл и помочь защитникам.
+str_coop_mt_61_10|Отправить людей на защиту без вас.
+str_coop_mt_61_11|Присоединиться к следующему штурму ({s1}).
+str_coop_mt_61_12|Сдаться осаждающим.
+str_coop_mt_77_0|Продолжить.
+str_coop_mt_88_11|Сразиться с найденным убийцей.
+str_coop_mt_88_12|Закончить отдых.
+str_coop_mt_88_13|Напасть ({s1}) и прогнать грабителей.
+str_coop_mt_88_14|Отправить людей на грабителей без вас.
+str_coop_mt_103_0|Разграбить деревню, затем сжечь её.
+str_coop_mt_108_28|Закончить отдых.
+str_coop_mt_108_29|Возглавить вылазку против осаждающих.
+str_coop_mt_108_30|Поместить пленных в темницу.
+str_coop_mt_108_31|Войти в тюрьму.
+str_coop_mt_108_32|Пробиться через стражу к камерам!
+str_coop_mt_108_33|Разобраться с пьяницей из таверны.
+str_coop_mt_108_34|Встать на защиту стен.
+str_coop_mt_108_35|Отправить людей на защиту без вас.
+str_coop_mt_108_36|Сдаться осаждающим.
+str_coop_mt_109_0|Продолжить
+str_coop_mt_110_8|Уйти
+str_coop_mt_139_1|Сдаться.
+str_coop_mt_176_0|Продолжить
+str_coop_mt_177_0|Продолжить
+str_coop_mt_179_0|Продолжить
+str_coop_mt_180_0|Продолжить
+str_coop_mt_181_0|Продолжить
+str_coop_mt_204_0|Войти
+str_coop_mt_204_2|Ждать у источника
+str_coop_mt_204_3|Уйти
+str_coop_mt_215_1|Повременить...
+str_coop_mt_216_0|Продолжить
+str_coop_mt_1001|{s3} пал перед вашими войсками. Пора сообщить о победе ({s9}).{s5}
+str_coop_mt_1002|{s4} захватил {s3} для вашего королевства. Кому этим владеть?^^Без ответа через три дня это станет вашим.
+str_coop_mt_1002_0|Пусть {s4} владеет: {s3}.
+str_coop_mt_1002_1|Я сам буду владеть: {s3}.
+str_coop_mt_1002_2|Я обсужу это с министром.
+str_coop_mt_1003|Вы получили послание от своего монарха ({s3}). {s2} теперь ваше, со всеми доходами и титулами, пока вы верны присяге.
+str_coop_mt_1004|Вы получили послание от своего монарха ({s3}).^^'Я с радостью узнал о вашей доблести при взятии {s2}. Но {s2} я отдаю другому: {s5}.'{s6}
+str_coop_mt_1005|Стража повержена, ключи у вас. {reg9?Камеры открыты, и все, кто в них сидел, свободны.:Камеры пусты.}^^Владелец этих стен ({s3}) этого не забудет.
+str_coop_mt_1006|Герольды ({s3}) записывают участников турнира.^^В списках: {s2}.^^{reg10?{reg9?Вы готовы. Турнир начнётся, как только будут готовы остальные:Турнир начнётся, как только все будут готовы}, самое позднее через {reg5} с.:Вас нет в списках.}
+str_coop_mt_1006_0|Я готов.
+str_coop_mt_1006_1|Вычеркните моё имя из списков.
+str_coop_mt_1009_0|Пойти за ним в переулок.
+str_coop_mt_1009_1|Отпустить его.
+str_coop_mt_1013|Мастер ведёт вас на склад. Сырьё, которое вы здесь оставите, пойдёт в дело прежде, чем что-либо купят на рынке.
+str_coop_mt_1013_0|Осмотреть запасы.
+str_coop_mt_1015|{s1} стоит у стен. Если вы сдадитесь, вы попадёте в плен и потеряете людей, что едут с вами. Гарнизон продолжит бой без вас.
+str_coop_mt_1015_0|Сдаться.
+str_coop_mt_1016|Вы повернулись к битве спиной, но {s1} вас не отпустит. Ваша сторона ещё сражается. Вернитесь или сдавайтесь. Если битву выиграют без вас, вы свободны.
+str_coop_mt_1016_0|Вернуться в битву.
+str_coop_mt_1016_1|Сдаться.
+str_coop_profile_noble|Обедневшая знать
+str_coop_profile_merchant|Странствующие торговцы
+str_coop_profile_guard|Старый воин
+str_coop_profile_hunter|Охотник
+str_coop_profile_nomad|Степные кочевники
+str_coop_profile_thief|Вор
+str_coop_profile_page|Паж при дворе
+str_coop_profile_apprentice|Подмастерье
+str_coop_profile_urchin|Уличный ребёнок
+str_coop_profile_steppe|Дитя степи
+str_coop_profile_helper|Помощник торговца
+str_coop_profile_poacher|Браконьер
+str_coop_profile_craftsman|Ремесленник
+str_coop_profile_peddler|Коробейник
+str_coop_profile_troubadour|Трубадур
+str_coop_profile_squire|Оруженосец
+str_coop_profile_lady|Фрейлина
+str_coop_profile_student|Студент
+str_coop_profile_revenge|Личная месть
+str_coop_profile_loss|Потеря близкого человека
+str_coop_profile_wanderlust|Жажда странствий
+str_coop_profile_disown|Изгнание из дома
+str_coop_profile_greed|Деньги и власть
+str_coop_profile_unknown|Прошлое этого персонажа не записано.
+str_coop_profile_history|Семья: {s10}^Детство: {s11}^Юность: {s12}^Причина странствий: {s13}^Путь начался возле: {s4}.
+str_coop_profile_independent|Вольный искатель приключений
+str_coop_profile_no_spouse|Не в браке
+str_coop_profile_summary|{s1}^Верность: {s2}^Известность: {reg1}^Честь: {reg2}^Право на власть: {reg3}^Супруг: {s3}
+str_coop_profile_banner_taken|Это знамя уже занято или недоступно. Выберите другое.
+str_coop_profile_banner_saved|Ваше знамя сохранено.
+str_coop_profile_pledge|Я хочу присягнуть вам на верность.
+str_coop_profile_invite|Вступайте в моё королевство вассалом.
+str_coop_profile_leave|Я хочу оставить вашу службу.
+str_coop_profile_release|Я освобождаю вас от службы.
+str_coop_profile_pledge_request|{s53} хочет присягнуть вам. Принять?
+str_coop_profile_invite_request|{s53} предлагает вам стать вассалом. Принять?
+str_coop_profile_leave_request|{s53} хочет оставить службу и вернуть владения. Принять?
+str_coop_profile_release_request|{s53} предлагает освободить вас от службы. Ваши владения вернутся королевству. Принять?
+str_coop_profile_membership_done|Согласованная смена верности состоялась.
+str_coop_profile_membership_failed|Смена верности больше не действительна.
+str_coop_profile_rename|Переименуйте королевство и выберите его цвет.
+str_coop_profile_color|Выберите цвет королевства
+str_coop_profile_kingdom_rejected|Имя или цвет королевства не приняты. Выберите другой цвет и правильное имя.
+str_coop_profile_marshal_note|{s0}^Маршал: {s6}
+str_coop_profile_no_marshal|Никто не назначен
+str_coop_profile_offer_mercenary|Я предлагаю свой отряд как наёмников.
+str_coop_profile_hire_mercenary|Служите моему королевству как наёмники.
+str_coop_profile_mercenary_request|{s53} предлагает контракт наёмника на 30 дней. Плата при подписании: {reg10} динаров. Недельное жалованье зависит от силы отряда, платит правитель. Принять?
+str_coop_profile_mercenary_wages|Получено жалованье наёмника: {reg10} динаров.
+str_coop_profile_mercenary_paid|Выплачено жалованье наёмнику: {reg10} динаров.
+str_coop_profile_mercenary_unpaid|Контракт наёмника окончен: недельное жалованье нечем платить.
+str_coop_profile_mercenary_expired|Ваш контракт наёмника окончен.
+str_coop_v38_prisoner|Поговорить с пленным ({s1}).
+str_coop_v38_oath|Присягнуть: {s1}.
+str_coop_v38_oath_far|Подъедьте ({s55}), чтобы принести присягу.
+str_coop_v38_thanks|{s55} рад, что вы сражались бок о бок. (+1)
+str_coop_v38_curtain|Выходим на поле...
+str_coop_v38_captor_notice|{s53} у вас в плену. Откройте меню лагеря, чтобы отпустить или потребовать выкуп.
+str_coop_v39_follow|Вы едете вместе: {s55}. Щёлкните по карте, чтобы ехать своей дорогой.
+str_coop_v39_followed|{s55} едет с вами.
+str_coop_v39_follow_end|Вы больше не едете вместе: {s55}.
+str_coop_v39_raided|Вашу деревню {s55} грабят! Враг: {s56}.
+str_coop_v39_ride|Ведите, я поеду с вами.
+str_coop_v39_chest|Вы нашли старый сундук: {s1} и {s2}. Они в вашей поклаже.
+str_coop_v39_chest_empty|Сундук пуст.
+str_coop_v39_chest_full|Нужны два свободных места в поклаже.
+str_coop_v39_chest_hint|Старый сундук. Нажмите F, чтобы открыть.
+str_coop_v39_come|{s55} ждёт вас возле: {s56}.
+str_coop_v39_chat_alone|Сейчас на карте больше никого нет.
+str_coop_v39_chat_title|Сообщение другим игрокам
+str_coop_v39_chat_say|Отправить
+str_coop_v39_chat_come|Ко мне!
+str_coop_v39_chat_shut|Отмена
+str_coop_v39_store|Открыть сундук.
+str_coop_v39_store_name|Сундук
+str_coop_v39_wp_0|Ваше владение одноручным оружием выросло до {reg1}.
+str_coop_v39_wp_1|Ваше владение двуручным оружием выросло до {reg1}.
+str_coop_v39_wp_2|Ваше владение древковым оружием выросло до {reg1}.
+str_coop_v39_wp_3|Ваше владение луком выросло до {reg1}.
+str_coop_v39_wp_4|Ваше владение арбалетом выросло до {reg1}.
+str_coop_v39_wp_5|Ваше владение метательным оружием выросло до {reg1}.
+str_coop_v39_friends|Проведать спутников.
+str_coop_v39_friend_wait|Минутку...
+str_coop_wage_debt|Долг: {reg14} динаров. Он перейдёт на следующую неделю и снизит боевой дух.
+str_coop_v39_trade_wait|Окно пока не открылось, ваши вещи ещё в пути. Щёлкните ещё раз.
+str_coop_v39_friend_camp|На карте выберите лагерь, затем 'Проведать спутников.' Там меняют снаряжение и навыки.
+str_coop_v40_one|Один {s1} за {reg1} динаров.
+str_coop_v40_five|Пятеро за {reg1} динаров.
+str_coop_v40_group|Все ({reg2}) за {reg1} динаров.
+str_coop_v40_all|Все мои пленные, {reg2} чел., за {reg1} динаров.
+str_coop_v40_type|{s1}: {reg2} чел., по {reg1} динаров.
+str_coop_v40_other|Я выберу кого-нибудь другого.
+str_coop_v40_done|На сегодня всё.
+str_coop_v40_book|{s1} за {reg1} динаров.
+str_coop_v40_no_book|Я увидел достаточно, спасибо.
+str_coop_v40_sold|Продано пленных: {reg2}, за {reg1} динаров.
+str_coop_v40_not_sold|Продажа не состоялась. Проверьте пленных и кошелёк.
+str_coop_v40_bought|Куплено: {s1} за {reg1} динаров.
+str_coop_v40_part_sure|Ваш друг будет ждать где-то в таверне. Выберите ещё раз, если уверены.
+str_coop_v40_parted|{s1} уходит искать работу в городах. Загляните в таверны, если захотите вернуть друга.
+str_coop_v40_merchant_short|У торговца осталось только {reg1} динаров. Ничего не продано. Оставьте себе пару вещей и попробуйте снова.
+str_coop_v40_price_moved|Пока вы смотрели, цена изменилась. Ничего не потеряно, откройте торговлю ещё раз.
+str_coop_v40_not_bought|Мало денег, нет места в сумке или книги уже нет.
+str_coop_life_border|Пограничный инцидент: {s61}
+str_coop_life_later|Ваш спутник сейчас не может говорить. Попробуйте ещё раз на открытой карте.
+str_coop_tb_title_trade|Обмен: {s53}
+str_coop_tb_title_spoils|Поле боя
+str_coop_tb_title_lord|Солдаты для: {s53}
+str_coop_tb_title_dungeon|Темница: {s53}
+str_coop_tb_yours|Ваше
+str_coop_tb_field|Осталось на поле
+str_coop_tb_dungeon|В темнице
+str_coop_tb_room_title|Выберите справа, что хотите
+str_coop_tb_you_give|Вы отдаёте
+str_coop_tb_you_get|Вы получаете
+str_coop_tb_you_take|Вы берёте
+str_coop_tb_goods|Товары
+str_coop_tb_soldiers|Солдаты
+str_coop_tb_captives|Пленные
+str_coop_tb_free|Свободно: сумки {reg1}, солдаты {reg2}, пленные {reg3}. Ваш кошелёк: {reg4} динаров. Shift: все, Ctrl: пять.
+str_coop_tb_gold_mine|Ваши динары: {reg1}
+str_coop_tb_gold_his|Его динары: {reg2}
+str_coop_tb_agree|Согласиться
+str_coop_tb_close|Закрыть
+str_coop_tb_he_agrees|Другая сторона согласна
+str_coop_tb_wait|Ожидание другой стороны
+str_coop_tb_broken|Обмен сорван. Ничто не перешло из рук в руки.
+str_coop_tb_left|Обмен закрыт. Ничто не перешло из рук в руки.
+str_coop_tb_changed|Чего-то из предложения уже нет. Посмотрите ещё раз.
+str_coop_tb_room|Одной стороне не хватает места или денег. Ничто не перешло из рук в руки.
+str_coop_tb_saving|Кампания сохраняется. Попробуйте чуть позже.
+str_coop_tb_done|Обмен завершён.
+str_coop_tb_none|Ничего не взято. Проверьте свободные места.
+str_coop_tb_taken|Взято: {reg1}.
+str_coop_tb_handed|Готово.
+str_coop_v41_bet_won|Вы получаете {reg1} динаров за умную ставку на самого себя.
+str_coop_v41_prison_open|Путь к тюрьме открыт. Она в меню этого места.
+str_coop_v41_break|Стража хватается за оружие! Закончите разговор и пробейтесь к камерам из меню этого места.
+str_coop_v41_no_homage|^^Но раз вы не присягали ({s9}), вас ни за что не признают владельцем.
+str_coop_v41_expenses|^^Он посылает вам {reg6} динаров на расходы вашего похода.
+str_coop_v41_oath_over|{s55}: королевства больше нет. Ваша присяга окончена.
+str_coop_v41_beacon|Ко мне!
+str_coop_v41_budget|Следующий день выплат, как видно сейчас:
+str_coop_v41_budget_estate|{s1}^Подати и пошлины ({s2}): {reg1}
+str_coop_v41_budget_lost|{s1}^Потеряно, ваши владения велики для одного: -{reg1}
+str_coop_v41_budget_trade|{s1}^Ваше предприятие ({s2}): {reg1}
+str_coop_v41_budget_service|{s1}^Плата за службу наёмником: {reg1}
+str_coop_v41_budget_wages|{s1}^Жалованье отряда: -{reg1}
+str_coop_v41_budget_garrisons|{s1}^Жалованье гарнизонов: -{reg1}
+str_coop_v41_budget_debt|{s1}^Жалованье, которое вы ещё должны: -{reg1}
+str_coop_v41_budget_total|{s1}^^Итого: {reg1} динаров. В кошельке: {reg2} динаров.
+str_coop_v41_duel_void|Дуэль ({s55}) сейчас невозможна. Найдите его и вызовите снова.
+str_coop_v41_rides_in|Вы идёте в бой следом: {s55}.
+str_coop_v41_realm|Моё королевство станет частью вашего.
+str_coop_v41_realm_request|{s53} хочет упразднить своё королевство и присоединиться к вашему со всеми городами и лордами. Принимаете?
+str_coop_v41_realm_done|{s55} объединил своё королевство: {s56}.
+str_coop_v41_pay_ransom|Я заплачу {reg10} динаров за свободу ({s55}).
+str_coop_v41_ransom_request|{s53} предлагает {reg10} динаров за свободу ({s55}). Принимаете?
+str_coop_v41_ransom_paid|{s55} на свободе. Выкуп {reg10} динаров уплачен.
+str_coop_v41_ransom_failed|Выкуп не удалось уплатить. Золото не перешло из рук в руки.
+str_coop_v41_manhunt|Он выхватывает меч! Закончите разговор и сразитесь с ним из меню этого места.
+str_coop_v41_manhunt_won|Убийца лежит мёртвый у ваших ног. Лорд, пославший вас, будет рад это услышать.
+str_coop_v41_manhunt_lost|Когда вы приходите в себя, его уже нет, и никто в деревне не видел, куда он ушёл.
+str_coop_v41_alley_won|Торговец бросает оружие и падает на колени.
+str_coop_v41_alley_lost|Торговец дрался лучше, чем казалось. Он скрылся и больше не станет ходить один.
+str_coop_v41_brawl_won|Пьяница лежит между скамьями. Он первый начал, говорит трактирщик и отдаёт вам его меч и кошелёк: 50 динаров.
+str_coop_v41_escaped|Ночью из вашего отряда бежали: {reg1} ({s55}).
+str_coop_v41_retreat_price|Вы оставили поле сильному врагу. Не вырвались: {reg1} ваших людей.
+str_coop_v41_marshal|Теперь вы маршал королевства. Велите одному из лордов собрать армию, и они пойдут за вами.
+str_coop_dlg_more|(Покажите остальных.)
+str_coop_tn_listed|{s54} записался на турнир ({s55}). Начало через {reg1} с, все в городе ещё могут вступить.
+str_coop_tn_nobody|никто
+str_coop_tn_struck|Вы покинули списки турнира.
+str_coop_tn_missed|Турнир начался без вас.
+str_coop_tn_starts|Турнир ({s55}) начинается! Из вашего отряда: {reg1}. Вы выходите на арену.
+str_coop_tn_round|{s1}Это круг {reg0} турнира, осталось участников: {reg1}. В следующем круге команд: {reg2}, в каждой {reg3} {reg4?бойцов:боец}.^^{reg9?Вы готовы.:Круг начнётся, как только все будут готовы, самое позднее через {reg5} с.}
+str_coop_tn_odds|Выиграйте турнир и получите {reg3} динаров за каждые 100, поставленные сейчас.{reg1? Вы уже поставили на себя {reg1} динаров и при победе получите {reg2}.:} Сколько хотите поставить?
+str_coop_tn_criers|Вы спрашиваете глашатая об участниках турнира. Вот они:^
+str_coop_tn_o10|{reg1} динаров.
+str_coop_tn_soon|Следующий круг через {reg1} с. Готовы: {reg2} из {reg3}.
+str_coop_tn_is_ready|{s1} готов к следующему кругу.
+str_coop_tn_out|Вы выбыли из турнира. Можно остаться и смотреть или уйти клавишей Tab.
+str_coop_tn_begins|Начинается круг {reg1}: команд {reg2}, в каждой {reg3} {reg4?бойцов:боец}!
+str_coop_tn_champion|{s1} побеждает в турнире! Толпа ликует. Приз: {reg2} динаров.
+str_coop_tn_another|Единственный непобеждённый в этот день, {s1} получает славу турнира.
+str_coop_tn_bet_ok|Вы поставили на себя {reg1} динаров. Если выиграете турнир, получите {reg2} динаров.
+str_coop_tn_bet_no|Ставка не принята.
+str_coop_court_larder|Наша кладовая - это сундук: {s61}. Еда оттуда попадёт на стол: 'Открыть сундук.' в меню места.
+str_coop_court_no_larder|У нас ещё нет своего зала, а значит, и кладовой.
+str_coop_v44_keys|F1: сесть, встать. F2: есть. F3: пить. F4: танцевать. F5: ликовать. F6: поклониться. H: аплодировать.
+str_coop_v44_no_food|Здесь нечего есть и пить. Идите в таверну или в зал замка.
+str_coop_v44_no_money|Вам это не по карману.
+str_coop_v44_meal|Вам полегчало: +3 боевой дух отряда, +10 здоровье.
+str_coop_v44_meal_again|Вкусно, но вы уже не голодны.
+str_coop_v44_wed_told|{s1} и {s2} женятся! Церковь готова. Когда все соберутся, выйдите из зала клавишей Tab и войдите снова: {s1} идёт первым, остальные следом.
+str_coop_v44_wed_wait|Все ждут: {s1}. Церемония начнётся, когда жених и невеста будут здесь.
+str_coop_v44_wed_soon|{s1} уже здесь. Церемония начнётся через {reg1} с.
+str_coop_v44_wed_bride|Встаньте! Идёт невеста.
+str_coop_v44_wed_vow_1|Мы собрались, чтобы соединить двоих: {s1} и {s2}. Есть ли возражения?
+str_coop_v44_wed_vow_2|Тогда дайте друг другу слово, на добрые и на худые дни.
+str_coop_v44_wed_done|{s1} и {s2} - муж и жена! Живите долго и состарьтесь вместе.
+str_coop_v44_wed_feast|Пир начинается в зале замка. Выйдите из церкви клавишей Tab и снова войдите в зал. Он длится два дня.
+str_coop_v44_feast|В этом зале пир. Ешьте, пейте и танцуйте!
+str_coop_v44_keys_2|Если рядом кто-то есть: F7: выпить вместе. F8: армрестлинг. F9: кто кого перепьёт.
+str_coop_v44_ask_toast|{s1} поднимает за вас кубок. Нажмите F7, чтобы выпить вместе.
+str_coop_v44_ask_wrestle|{s1} хочет побороться с вами на руках. Нажмите F8, чтобы согласиться.
+str_coop_v44_ask_drink|{s1} вызывает вас: кто кого перепьёт. Нажмите F9, чтобы согласиться.
+str_coop_v44_asked|Вы спрашиваете: {s2}. Ожидание ответа.
+str_coop_v44_nobody|Рядом никого нет. Подойдите к другу, лорду или гостю.
+str_coop_v44_declined|{s2} смеётся и качает головой.
+str_coop_v44_toast|{s1} и {s2} пьют за здоровье друг друга!
+str_coop_v44_ready_wrestle|Борьба на руках! Когда начнётся, жмите J как можно быстрее.
+str_coop_v44_ready_drink|Кто кого перепьёт! Жмите J, чтобы пить. Побеждает тот, кто первым осушит пять кубков. Остановитесь, пока вам наливают, иначе поперхнётесь.
+str_coop_v44_won_wrestle|Борьба на руках: {s1} побеждает, {s2} повержен!
+str_coop_v44_won_drink|Состязание в питье: {s1} побеждает, {s2} под столом!
+str_coop_v44_draw|{s1} и {s2} не уступают друг другу. Ничья!
+str_coop_v44_respect|{s1} уважает вас за это. (+1)
+str_coop_v44_wedding|[СВАДЬБА] {s55} и {s56} женятся ({s57})! Приглашены все: скачите туда. Церемония начнётся, когда {s55} войдёт в зал замка, в течение {reg1} ч.
+str_coop_v44_ceremony|[СВАДЬБА] {s55} входит в церковь ({s57}). Церемония примерно через минуту: идите сейчас в зал замка.
+str_coop_v45_ready|Приготовьтесь... {reg1}
+str_coop_v45_go|Жмите J! {reg1}
+str_coop_v45_fill|Вам наливают. Подождите!
+str_coop_v46_language|ru
+str_coop_v46_his_minister|Я служу {s65}. Ваш министр ждёт при вашем дворе.
+str_coop_v46_tourney_ask|Как мне принять участие в турнире?
+str_coop_v46_tourney_how|В этом городе проходит турнир. Выйдите с арены и выберите участие в турнире в меню города. Он идёт круг за кругом, пока не останется один.
+str_coop_v48_soldier|Вы пали. Теперь вы сражаетесь как один из своих людей: {s55}.
+str_coop_v48_looted|Ваша деревня {s55} разграблена и сожжена: {s56}!
+str_coop_v48_sortie|{s1} выезжает из {s2} против врага у стен. Если выйдете сейчас, сможете сражаться рядом.
+str_coop_v48_bag|Ваш обоз позади вас. Нажмите F рядом с ним, чтобы взять полные колчаны и другое оружие.
+str_coop_v48_bag_took|Из обоза: {s55}.
+str_coop_v48_bag_empty|В обозе не осталось ничего, что пригодилось бы здесь.
+str_coop_v49_ad_talk|{s1} стоит рядом с вами на арене.
+str_coop_v49_ad_own|Вызываю вас на поединок, каждый со своим оружием.
+str_coop_v49_ad_arena|Вызываю вас на поединок с оружием арены.
+str_coop_v49_ad_not|Пока ничего. Прощайте.
+str_coop_v49_ad_asked_own|{s1} вызывает вас на поединок. Каждый сражается своим оружием, остальные смотрят. Вы принимаете вызов?
+str_coop_v49_ad_asked_arena|{s1} вызывает вас на поединок. Оба получают одинаковое оружие арены, остальные смотрят. Вы принимаете вызов?
+str_coop_v49_ad_yes|Принимаю. На песок!
+str_coop_v49_ad_no|Не сейчас.
+str_coop_v49_ad_sent|Вызов для {s1} отправлен. Ожидаем ответа.
+str_coop_v49_ad_refused|{s1} не хочет сейчас поединка.
+str_coop_v49_ad_busy|{s1} ещё не дал ответа на другой вызов.
+str_coop_v49_ad_late|Вызов уже не действует.
+str_coop_v49_ad_wait|На арене идёт другой бой. Дождитесь его окончания.
+str_coop_v49_ad_begins|ПОЕДИНОК: {s1} против {s2}! Начало через три секунды.
+str_coop_v49_ad_won|ПОЕДИНОК: победитель {s1}, побеждён {s2}!
+str_coop_v49_ad_draw|ПОЕДИНОК: ни {s1}, ни {s2} не победили. Ничья.
+str_coop_v49_ad_left|ПОЕДИНОК: один из двоих покинул арену. Поединок окончен.
+str_coop_v49_lord_asks|{s55} покинул своего короля и просится к вам на службу. Он ждёт в зале: {s56}. Поговорите с ним, чтобы принять или отказать.
+str_coop_v49_lord_asks_later|{s55} покинул своего короля и просится к вам на службу. Как только у вас будет замок или город, он будет ждать в зале.
+str_coop_v49_gate_shut|Место осаждено, ворота закрыты, сейчас никто не войдёт. Когда начнётся штурм, вы сможете вступить в бой снаружи.
+str_coop_v49_arena_keys|Подойдите к другому игроку и нажмите F, чтобы вызвать его на поединок. Остальные бои устраивает распорядитель турнира.
+str_coop_v50_worn|{s1} (надето)
+mno_encounter_surrender|Сдаться.
+mno_coop_settlement_end_rest|Закончить отдых.
+mno_coop_settlement_speaker|Поговорить со старостой деревни.
+mno_coop_project_check|Проверить последнюю сделку.
+mno_coop_town_tourn_reg|Записаться / подтвердить готовность к общему турниру.
+mno_coop_town_enterprises|Управлять предприятием.
+mno_sneak_caught_surrender|Сдаться.
+menu_coop_tavern|Вы входите в таверну. Среди пьющих сидят наёмники, путники и торговец пленными.
+mno_coop_tv_merc|Нанять: {reg11} {s11} за {reg12} динаров.
+mno_coop_tv_pris|Продать торговцу пленных: {reg13}, за {reg14} динаров.
+mno_coop_tv_comp_0|Принять в отряд: {s21} ({reg15} динаров).
+mno_coop_tv_comp_1|Принять в отряд: {s22} ({reg16} динаров).
+mno_coop_tv_comp_2|Принять в отряд: {s23} ({reg17} динаров).
+mno_coop_tv_leave|Выйти из таверны.
+menu_coop_camp_books|Выберите книгу, которую будете читать во время отдыха в поселении.
+mno_coop_cb_0|Читать: {s31}.
+mno_coop_cb_1|Читать: {s32}.
+mno_coop_cb_2|Читать: {s33}.
+mno_coop_cb_3|Читать: {s34}.
+mno_coop_cb_4|Читать: {s35}.
+mno_coop_cb_5|Читать: {s36}.
+mno_coop_cb_none|У вас нет книг, которые можно читать.
+menu_coop_camp_prisoners|Вербовка зависит от убеждения, попытка раз в 24 часа. Каждый новобранец стоит 3 боевого духа. Обычных пленных можно и отпустить.
+mno_coop_cp_0|Завербовать: {reg31} {s31}.
+mno_coop_cp_1|Завербовать: {reg32} {s32}.
+mno_coop_cp_2|Завербовать: {reg33} {s33}.
+mno_coop_cp_3|Завербовать: {reg34} {s34}.
+mno_coop_cp_4|Завербовать: {reg35} {s35}.
+mno_coop_cp_5|Завербовать: {reg36} {s36}.
+mno_coop_cp_all|Завербовать всех подходящих пленных.
+mno_coop_cp_none|У вас нет пленных для вербовки.
+mno_coop_cp_release_0|Отпустить одного: {s31}.
+mno_coop_cp_release_1|Отпустить одного: {s32}.
+mno_coop_cp_release_2|Отпустить одного: {s33}.
+mno_coop_cp_release_3|Отпустить одного: {s34}.
+mno_coop_cp_release_4|Отпустить одного: {s35}.
+mno_coop_cp_release_5|Отпустить одного: {s36}.
+menu_coop_post_battle|Победа!^^Вклад в бой: {reg1}%^Золото: +{reg2} динаров^Опыт: +{reg3}^Известность: +{reg4}^^Ниже можно взять пленных и освобождённых и собрать добычу.
+mno_coop_pb_pick|Осмотреть поле боя и выбрать.
+mno_coop_pb_take_pris|Взять пленных и освобождённых, сколько поместится.
+mno_coop_pb_take_loot|Взять добычу на свободные места.
+mno_coop_pb_leave|Вернуться на карту.
+mno_coop_market_buy_list|Посмотреть товары торговца.
+mno_coop_market_sell_list|Посмотреть товары в поклаже.
+mno_coop_market_check|Проверить последнюю сделку.
+mno_coop_market_next|Показать следующее предложение.
+mno_coop_market_buy|Купить.
+mno_coop_market_sell|Продать.
+mno_coop_project_start|Начать строительство.
+mno_coop_enterprise_accept|Открыть это предприятие.
+mno_coop_enterprise_sale_offer|Узнать, сколько стоит ваше предприятие.
+mno_coop_enterprise_sale_accept|Продать это предприятие.
+mno_coop_enterprise_product_1|Производить: {s10}.
+mno_coop_enterprise_product_2|Производить: {s10}.
+mno_coop_enterprise_product_3|Производить: {s10}.
+mno_coop_enterprise_product_4|Производить: {s10}.
+mno_coop_enterprise_product_5|Производить: {s10}.
+mno_coop_enterprise_product_6|Производить: {s10}.
+mno_coop_enterprise_product_7|Производить: {s10}.
+mno_coop_enterprise_product_8|Производить: {s10}.
+mno_coop_enterprise_product_9|Производить: {s10}.
+mno_coop_enterprise_refresh|Спросить гильдию о новостях.
+mno_coop_enterprise_check|Проверить последнюю сделку.
+mno_coop_peer_find|Найти ближайшего свободного игрока.
+mno_coop_peer_next|Выбрать следующий предмет поклажи.
+mno_coop_peer_price_up|Прибавить 100 динаров.
+mno_coop_peer_price_down|Убавить 100 динаров.
+mno_coop_peer_send_item|Отправить предложение.
+mno_coop_peer_send_gold|Подарить эту сумму.
+mno_coop_peer_accept|Принять полученное предложение.
+mno_coop_peer_cancel|Отменить все предложения.
+mno_coop_peer_check|Проверить последнюю сделку.
+mno_coop_peer_back|Назад в лагерь.
+menu_coop_progress|Уровень {reg10} - опыт {reg11}^Доступные очки: характеристики {reg12}, навыки {reg13}, оружие {reg14}.
+mno_coop_advance_0_0|Сила ({reg15})
+mno_coop_advance_0_1|Ловкость ({reg15})
+mno_coop_advance_0_2|Интеллект ({reg15})
+mno_coop_advance_0_3|Харизма ({reg15})
+mno_coop_progress_skills_open|Потратить очки навыков.
+mno_coop_advance_2_0|Одноручное ({reg15})
+mno_coop_advance_2_1|Двуручное ({reg15})
+mno_coop_advance_2_2|Древковое ({reg15})
+mno_coop_advance_2_3|Луки ({reg15})
+mno_coop_advance_2_4|Арбалеты ({reg15})
+mno_coop_advance_2_5|Метательное ({reg15})
+mno_coop_progress_refresh|Обновить персонажа.
+mno_coop_progress_back|Назад в лагерь.
+menu_coop_progress_skills|Выберите навык. Доступно очков: {reg13}.
+mno_coop_progress_main|Назад к характеристикам и оружию.
+mno_coop_skills_back|Назад в лагерь.
+mno_coop_equip_next|Выбрать следующую занятую ячейку.
+mno_coop_equip_slot_0|Ячейка оружия 1
+mno_coop_equip_slot_1|Ячейка оружия 2
+mno_coop_equip_slot_2|Ячейка оружия 3
+mno_coop_equip_slot_3|Ячейка оружия 4
+mno_coop_equip_slot_4|Голова
+mno_coop_equip_slot_5|Тело
+mno_coop_equip_slot_6|Ноги
+mno_coop_equip_slot_7|Руки
+mno_coop_equip_slot_8|Лошадь
+mno_coop_equip_slot_9|Еда
+mno_coop_equip_store|Переложить на свободное место.
+mno_coop_equip_refresh|Обновить показанную ячейку.
+mno_coop_equip_back|Назад в лагерь.
+mno_coop_promote_next|Выбрать следующий обученный отряд.
+mno_coop_promote_0|Повысить одного: {s10} ({reg15} динаров).
+mno_coop_promote_1|Повысить одного: {s10} ({reg15} динаров).
+mno_coop_promote_back|Назад в лагерь.
+mno_coop_garrison_swap_side|Переключить: отряд или гарнизон.
+mno_coop_garrison_next|Выбрать следующий обычный отряд.
+mno_coop_garrison_move_1|Перевести одного солдата.
+mno_coop_garrison_move_5|Перевести до пяти солдат.
+mno_coop_garrison_move_0|Перевести всех.
+mno_coop_garrison_back|Вернуться в поселение.
+mno_coop_camp_read_book|Выберите книгу для чтения...
+mno_coop_camp_banner|Выберите своё знамя.
+menu_coop_battle_over|{s11}^^Убито: {reg1}^Ранено: {reg2}
+menu_coop_friends|Кого из спутников хотите видеть?
+menu_coop_friend|{s30}^^Уровень: {reg1}^Здоровье: {reg2}%
+qstr_Town|Город
+qstr_Castle|Замок
+qstr_Gold:_{reg1}_denars_|Золото: {reg1} динаров Отряд: {reg2} / {reg3}
+qstr_Volunteers:_{reg1}_{|Добровольцы: {reg1} {s3} (по {reg2} динаров)
+qstr_Recruit_Volunteers|Набрать добровольцев
+qstr_No_volunteers_availa|В этой деревне нет добровольцев.
+qstr_Tavern_mercenaries:_|Наёмники в таверне: {reg1} {s4} (по {reg2} динаров)
+qstr_Hire_Mercenaries|Нанять наёмников
+qstr_No_mercenaries_avail|В таверне нет наёмников.
+qstr_Trade_and_other_opti|Торговля и прочее - в главном меню города.
+qstr_Leave|Уйти
+qstr_Ongoing_Battle_on_th|Идущий бой на карте
+qstr_{s63}__vs__{s64}^Whi|{s63} против {s64}^На чьей стороне хотите выступить?
+qstr_Join_Attacker__{s63}|За нападающего ({s63})
+qstr_Join_Defender__{s64}|За обороняющегося ({s64})
+qstr_Leave_/_Do_not_inter|Уйти / не вмешиваться
+qstr_Character_Name|Имя персонажа
+qstr_This_name_will_be_vi|Это имя будет видно на карте, в городах и в боях.
+qstr_Begin_Adventuring|Начать приключение
+qstr_Please_enter_a_name.|Введите имя.
+qstr_{reg1}_{s2}_ready_to|{reg1} {s2} готовы поступить к вам на службу. По {reg2}, всего {reg3} динаров.
+qstr_Hire_mercenaries|Нанять наёмников
+qstr_I_will_pay_a_fair_pr|Я дам хорошую цену за ваших пленных.
+qstr_Sell_prisoners|Продать пленных
+qstr_I_am_ready_to_join_y|Я готов вступить к вам. Моя цена - {reg2} динаров.
+qstr_Recruit_companion|Принять спутника
+qstr_{reg1}_{s2}_voluntee|Добровольцы в этой деревне: {reg1} {s2}. По 10 динаров.
+qstr_Recruit_volunteers|Набрать добровольцев
+qstr_A_match_is_currently|На арене сейчас идёт бой. Приходите, когда он кончится.
+qstr_Practice_melee_with_|Учебный бой тупым оружием: сражайтесь за славу и динары.
+qstr_Practice_melee|Учебный бой
+qstr_Walk_up_to_the_lord_|Подойдите к лорду и нажмите F, чтобы поговорить.
+qstr_You_have_no_business|У вас нет дел с этим человеком.
+qstr_Close|Закрыть
+qstr_Click_left_mouse_but|Щёлкните левой кнопкой мыши, чтобы продолжить...
+qstr_Loading...|Загрузка...
+qstr_The_campaign_did_not|Кампания не ответила. Вернитесь в лаунчер и войдите снова.
+qstr_Marketplace_at_{s10}|Рынок: {s10}
+qstr_Merchant_stock|Товары торговца
+qstr_Your_pack|Ваша поклажа
+qstr_Merchant:_{reg11}_de|Торговец: {reg11} динаров
+qstr_Your_gold:_{reg10}_d|Ваше золото: {reg10} динаров
+qstr_Basket_{reg10}/{reg1|Корзина {reg10}/{reg11} Стоимость: {reg12} динаров
+qstr_Clear_basket|Очистить корзину
+qstr_Confirm_basket|Подтвердить корзину
+qstr_Return_to_settlement|Вернуться в поселение
+qstr_Previous_page|Предыдущая страница
+qstr_Next_page|Следующая страница
+qstr_Page_{reg10}/{reg11}|Страница {reg10}/{reg11}
+qstr_Waiting_for_the_camp|Ожидание подтверждения корзины.
+qstr_Loading_current_stoc|Загрузка товаров и цен.
+qstr_Transaction_saved.|Сделка сохранена.
+qstr_Trade_applied._Waiti|Сделка проведена. Ожидание сохранения.
+qstr_The_campaign_is_savi|Кампания сохраняется. Подтвердите чуть позже.
+qstr_Trade_rejected._Chec|Сделка отклонена. Проверьте товары, цены, золото и место.
+qstr_This_shop_is_current|Эта лавка сейчас недоступна.
+qstr_Select_items_to_add_|Выбирайте предметы или перетаскивайте. Ctrl и щелчок: половина стопки. Shift и наведение: сравнение.
+qstr_Equipped__read_only_|Надето (только просмотр)
+qstr_Inventory_of_{s10}|Поклажа: {s10}
+qstr_Equipment|Снаряжение
+qstr_Weapon_1|Оружие 1
+qstr_Weapon_2|Оружие 2
+qstr_Weapon_3|Оружие 3
+qstr_Weapon_4|Оружие 4
+qstr_Head|Голова
+qstr_Body|Тело
+qstr_Feet|Ноги
+qstr_Hands|Руки
+qstr_Horse|Лошадь
+qstr_Food|Еда
+qstr_Waiting_for_the_campa|Ожидание поклажи.
+qstr_Choose_a_destination|Выберите ячейку или щёлкните ту же, чтобы отменить.
+qstr_Select_an_item_then_|Выберите предмет, затем ячейку. Ctrl и щелчок: надеть или убрать. Зажмите Shift до наведения, чтобы сравнить.
+qstr_Inventory|Поклажа
+qstr_Level_{reg10}___{reg|Уровень {reg10} - опыт {reg11}, здоровье {reg12}%
+qstr_Attribute_points:_{r|Очки характеристик: {reg10}
+qstr_Proficiency_points:_|Очки оружия: {reg10}
+qstr_Strength|Сила
+qstr_Agility|Ловкость
+qstr_Intelligence|Интеллект
+qstr_Charisma|Харизма
+qstr_One_handed|Одноручное
+qstr_Two_handed|Двуручное
+qstr_Polearms|Древковое
+qstr_Archery|Луки
+qstr_Crossbows|Арбалеты
+qstr_Throwing|Метательное
+qstr_Skill_points:_{reg10|Очки навыков: {reg10}
+qstr_Troops:_{reg10}/{reg|Войска: {reg10}/{reg15} Пленные: {reg11} Дух: {reg12}
+qstr_Food_types:_{reg13}_|Видов еды: {reg13} {reg14} динаров
+qstr_Troops|Войска
+qstr_Prisoners|Пленные
+qstr_Garrison|Гарнизон
+qstr_{s10}__{reg10}____Wo|{s10} ({reg10}) Ранено: {reg11} Готово: {reg12}
+qstr_Waiting_for_the_campai|Ожидание отряда.
+qstr_Offer_recruitment|Предложить службу
+qstr_Release_one_prisoner|Отпустить одного пленного
+qstr_Promote:_{s10}__{reg|Повысить: {s10} ({reg10} д.)
+qstr_Relationship_improve|Отношения улучшились: {s1} ({reg1} -> {reg2}).
+qstr_Relationship_worsene|Отношения ухудшились: {s1} ({reg1} -> {reg2}).
+qstr_You_owe_{reg2}_denar|Теперь вы должны {reg2} динаров ({s1}).
+qstr_You_were_paid_for_yo|Вам заплатили за старую лошадь.
+qstr_{reg1}_{s2}_joined_y|В ваш отряд вступили: {reg1} {s2} ({reg2} динаров).
+qstr_Cannot_recruit_troop|Набрать нельзя (не хватает золота, места или людей).
+qstr_You_have_joined_the_|Вы вступили в кампанию.
+qstr_Going_inside...|Входим...
+qstr_The_battle_begins._T|Бой начинается. Выходим на поле...
+qstr_This_merchant_is_una|Этот торговец недоступен в совместной игре.
+qstr_[WEEKLY_BUDGET]_Taxe|[ИТОГИ НЕДЕЛИ] Налоги: +{reg1} / Предприятия: {reg2} / Жалованье: -{reg3} / Итого: {reg4} динаров
+qstr_This_world_is_full_n|Этот мир полон, больше персонажей не поместится.
+qstr_Your_version_of_the_|Ваша версия мода отличается от версии хозяина. Обновите её и войдите снова.
+qstr_This_player_is_alrea|Этот игрок уже в мире. Попробуйте чуть позже.
+qstr_The_campaign_did_not_|Кампания не ответила вовремя. Войдите снова через лаунчер.
+qstr_The_connection_to_th|Связь с кампанией потеряна (код {reg1}).
+qstr_Attacker|Нападающий
+qstr_Defender|Обороняющийся
+qstr_Your_trades_were_del|Ваши сделки доставлены ({reg1}).
+qstr_You_have_entered_{s6|Вы вошли: {s61}.
+qstr_Some_or_all_voluntee|Части добровольцев уже нет (их мог набрать другой игрок).
+qstr_Inventory_changes_re|Изменения отклонены. Покупайте и продавайте через предложения.
+qstr_Some_items_could_not|Часть вещей не удалось переместить. Ничего не потеряно.
+qstr_Both_players_need_en|Обоим игрокам нужны золото и место для ставки.
+qstr_All_battle_servers_a|Все серверы боя заняты или ещё запускаются. Попробуйте чуть позже.
+qstr_In_battle:_{s0}_agai|В бою: {s0} против {s1}
+qstr_Could_not_reach_the_|Сервер боя недоступен.
+qstr_The_battle_is_still_|Бой ещё готовится или только что закончился. Попробуйте чуть позже.
+qstr_You_are_too_far_away|Вы слишком далеко от этого боя. Подъезжайте ближе.
+qstr_You_cannot_join:_all|Вступить нельзя: заняты все 24 места этого боя.
+qstr_You_cannot_join:_the|Вступить нельзя: сервер боя не отвечает. Попробуйте чуть позже.
+qstr_This_battle_has_alre|Этот бой уже закончился.
+qstr_This_battle_is_no_lo|Этот бой уже не идёт.
+qstr_{s65}___Preparing_Sh|{s65} - подготовка общей сцены...
+qstr_Your_party_is_still_|Ваш отряд ещё в бою; попробуйте, когда он кончится.
+qstr_No_3D_scene_found_fo|Для этого поселения сцена не найдена.
+qstr_All_scene/battle_ser|Все серверы сцен заняты или ещё запускаются. Попробуйте чуть позже.
+qstr_Could_not_reach_the_s|Сервер сцены недоступен.
+qstr_[BOUNTY]_The_merchan|[НАГРАДА] Гильдия торговцев награждает вас за победу: +{reg1} динаров ({reg2}/{reg3}).
+qstr_Battle_ended._Killed|Бой окончен. Убито: {reg1}, ранено: {reg2}.
+qstr_Scene_server_unavail|Сервер сцены недоступен. Ваш отряд остаётся на карте.
+qstr_Returning_to_the_map|Возвращение на карту...
+qstr_The_visit_was_cut_sh|Визит прерван. Возвращение на карту...
+qstr_You_left_the_battle_|Вы покинули бой (побеждено: {reg1}). Возвращение на карту...
+qstr_VICTORY!_Kills:_{reg|ПОБЕДА! Побеждено: {reg1}. Награды ждут на карте. Возвращение...
+qstr_The_battle_is_over._|Бой окончен. Возвращение на карту...
+qstr_Returning_to_Campaig|Возвращение на карту...
+qstr_Walk_up_to_somebody_|Подойдите к кому-нибудь и нажмите F, чтобы поговорить. Tab вернёт вас на карту.
+qstr_Orders:_0_9_choose_a|Приказы: 0-9 выбор группы, F1 движение, F2 строй, F3 оружие. Tab: отступить.
+qstr_Reinforcements|Подкрепление
+qstr_{s52}_has_joined_the|{s52} вступает в бой!
+qstr_Everyone|Все
+qstr_Infantry|Пехота
+qstr_Archers|Лучники
+qstr_Cavalry|Конница
+qstr_Group_{reg1}|Группа {reg1}
+qstr_{s60}_hear_me!__F1:_|{s60}, слушайте! (F1: Движение / F2: Строй / F3: Стрельба и оружие)
+qstr_[F1_Movement___{s60}|[F1 Движение - {s60}] F1: Держать позицию / F2: За мной / F3: В атаку / F4: Стоять / F5: Отступать
+qstr_[F2_Formation___{s60|[F2 Строй - {s60}] F1: 10 шагов вперёд / F2: 10 шагов назад / F3: Рассредоточиться / F4: Сомкнуться / F5: По коням / F6: Спешиться
+qstr_[F3_Fire/Weapons___{|[F3 Стрельба и оружие - {s60}] F1: Не стрелять / F2: Стрелять по готовности / F3: Дробящее оружие / F4: Любое оружие
+qstr_hold_this_position!|держать позицию!
+qstr_follow_me!|за мной!
+qstr_charge!|в атаку!
+qstr_stand_ground!|стоять!
+qstr_retreat!|отступать!
+qstr_advance_ten_paces!|десять шагов вперёд!
+qstr_fall_back_ten_paces!|десять шагов назад!
+qstr_spread_out!|рассредоточиться!
+qstr_stand_closer!|сомкнуться!
+qstr_mount_horses!|по коням!
+qstr_dismount!|спешиться!
+qstr_hold_your_fire!|не стрелять!
+qstr_fire_at_will!|стрелять по готовности!
+qstr_use_blunt_weapons_on|только дробящее оружие!
+qstr_use_weapons_at_will!|любое оружие!
+qstr_{s1}_your_adventure_|{s1}, ваше приключение начинается у стен: {s3}!
+qstr_Character_creation_f|Не удалось создать персонажа на сервере; попробуйте снова.
+qstr_You_are_new_in_this_|Вы новичок в этом мире. Создайте персонажа.
+qstr_Your_character_sets_|Ваш персонаж отправляется в путь...
+qstr_Hired_{reg1}_{s2}__{|Нанято: {reg1} {s2} ({reg2} динаров).
+qstr_The_mercenaries_are_|Наёмников здесь больше нет (их мог нанять другой игрок).
+qstr_Not_enough_gold_or_p|Не хватает золота или места в отряде.
+qstr_Sold_{reg1}_prisoner|Продано торговцу пленных: {reg1}, за +{reg2} динаров.
+qstr_You_have_no_prisoner|У вас нет пленных на продажу.
+qstr_{s2}_has_joined_your|{s2} вступает в ваш отряд как спутник.
+qstr_This_companion_is_no|Этого спутника здесь уже нет или у вас мало золота.
+qstr_This_action_could_no|Это действие не удалось.
+qstr_{reg1}_{s2}_volunteer|Вызвались добровольцами: {reg1} {s2} ({reg2} динаров).
+qstr_No_volunteers_availab|Нет добровольцев либо не хватает золота или места.
+qstr_A_match_is_currently_|На арене сейчас идёт бой. Подождите, пока не будет победителя.
+qstr_I_will_wait.|Я подожду.
+qstr_Good_day_warrior!_Ou|Добрый день, воин! На песке каждый сам за себя: ни союзников, ни пощады. Готовых игроков на арене: {reg1}. Какой бой хотите?
+qstr_16_Fighter_Mixed_Mel|Смешанный бой на 16 бойцов (каждый за себя: игроков {reg1} + прочих {reg2})
+qstr_Players_Only_Match__|Только игроки (каждый за себя: {reg1})
+qstr_Players_Only_Match__R|Только игроки (нужно не менее 2 игроков на арене)
+qstr_Not_right_now._Farew|Не сейчас. Прощайте.
+qstr_Action_failed__alrea|Не вышло (другой игрок опередил, или не хватает золота или места).
+qstr_Hired_{reg1}_mercena|Нанято наёмников: {reg1}. Они будут в отряде, когда вернётесь на карту.
+qstr_Sold_your_prisoners_|Пленные проданы за +{reg1} динаров.
+qstr_Arena_reward:_+{reg1|Награда арены: +{reg1} динаров и опыт.
+qstr_Tournament_Champion!|Победитель турнира! +{reg1} динаров, известность и опыт.
+qstr_{s2}_is_now_your_com|{s2} теперь ваш спутник и будет в отряде на карте.
+qstr_{reg1}_volunteers_re|Набрано добровольцев: {reg1}. Они будут в отряде на карте.
+qstr_Your_request_is_on_i|Ваш запрос в пути...
+qstr_An_arena_bout_is_alr|На арене уже идёт бой. Подождите, пока он кончится.
+qstr_At_least_2_players_m|Для боя только между игроками нужно не менее 2 игроков на арене!
+qstr_ARENA:_{s1}_started_|АРЕНА: {s1} начинает бой между игроками ({reg1})! Побеждает последний на ногах!
+qstr_ARENA:_{s1}_started_a|АРЕНА: {s1} начинает бой на 16 бойцов (игроков {reg1} + прочих {reg2})! Каждый за себя!
+qstr_ARENA:_{s1}_was_knoc|АРЕНА: {s1} оглушён!
+qstr_ARENA_VICTOR:_{s1}_i|ПОБЕДИТЕЛЬ АРЕНЫ: {s1} последним стоит на песке!
+qstr_ARENA:_All_players_w|АРЕНА: Все игроки повержены. Бой окончен.
+qstr_Connecting_to_Campai|Подключение к карте...
+qstr_[INFO]_{s55}__{s56}_|[ИНФО] {s55} ({s56}): солдат {reg1}, пленных {reg2}. Другие игроки могут подъехать и вступить.
+qstr_{s54}_has_engaged_{s|{s54} сражается на карте! Противник: {s55}. Подъезжайте на помощь.
+qstr_Please_wait_10_secon|Подождите 10 секунд перед новым восстановлением карты.
+qstr_Map_recovery_attempt|Карта восстановлена. Щёлкните по открытой местности, чтобы ехать.
+qstr_Map_recovery_is_unav|Недоступно во время боя, плена, визита или разговора.
+qstr_{reg14}_prisoners_jo|Пленных вступило в ваш отряд: {reg14}.
+qstr_Stopped_reading.|Чтение прекращено.
+qstr_You_will_read_{s55}_|Во время отдыха вы будете читать: {s55}.
+qstr_That_book_is_unavail|Эта книга недоступна или уже прочитана.
+qstr_[RAID]_You_moved_awa|[НАБЕГ] Вы отъехали ({s55}); грабёж отменён.
+qstr_[RAID_COMPLETE]_{s55|[НАБЕГ ОКОНЧЕН] {s55} разграблена! +{reg1} динаров, товаров: {reg2} (честь -2).
+qstr_Your_tournament_regi|Ваша запись на турнир отменена.
+qstr_There_is_no_active_t|Сейчас в этом городе нет турнира.
+qstr_Your_party_did_not_h|Вашему отряду не хватило еды.
+qstr_[VILLAGE]_{s55}_has_|[ДЕРЕВНЯ] {s55} уже разграблена, припасов не осталось.
+qstr_[VILLAGE]_The_peasan|[ДЕРЕВНЯ] Крестьянам ({s55}) больше нечего отдать (подождите {reg1} ч).
+qstr_[VILLAGE]_You_forced|[ДЕРЕВНЯ] Вы заставили крестьян ({s55}) отдать припасы (зерно, хлеб). Их королевство теперь враждебно!
+qstr_[VILLAGE]_{s55}_has_n|[ДЕРЕВНЯ] {s55}: скота для кражи не осталось.
+qstr_[VILLAGE]_You_stole_|[ДЕРЕВНЯ] Украдено скота: {reg1} ({s55}; +{reg2} динаров и говядина). Их королевство теперь враждебно!
+qstr_[RAID]_{s55}_is_alre|[НАБЕГ] {s55} уже подвергается грабежу или разграблена.
+qstr_[RAID]_Raiding_{s55}|[НАБЕГ] Идёт грабёж: {s55} ({reg1} ч). Если отъехать, он прервётся!
+qstr_[VILLAGE]_This_is_no|[ДЕРЕВНЯ] Сейчас это здесь невозможно (слишком далеко, своё королевство или уже разграблена).
+qstr_[SIEGE]_Besieging_{s|[ОСАДА] Вы осаждаете: {s55}! Лестницы будут готовы через {reg1} ч. Другие игроки могут подъехать на подмогу.
+qstr_Siege_preparation_re|Для осады нужно вражеское поселение рядом и никакой другой подготовки.
+qstr_[WEDDING]_{s55}_and_|[СВАДЬБА] {s55} и {s56} женаты! (+10 известность, +5 право на власть)
+qstr_Garrison_transfer_re|Гарнизон за это время изменился. Откройте его снова.
+qstr_Party_changes_could_|Изменения в отряде неоднозначны. Повышайте и увольняйте отдельно.
+qstr_[GARRISON]_Garrison_|[ГАРНИЗОН] Обмен войсками с гарнизоном сохранён.
+qstr_Your_party_can_hold_|Ваш отряд вмещает {reg6} чел. Остальные остаются в гарнизоне.
+qstr_You_cannot_guard_mor|Больше пленных вам не устеречь. Остальные остаются в темнице.
+qstr_This_economic_action|Это недоступно в совместной игре.
+qstr_Resting_here_improve|Отдых здесь ускоряет восстановление, пока вы в поселении.
+qstr_Your_party_stopped_r|Ваш отряд закончил отдых.
+qstr_Your_party_cannot_re|Ваш отряд не может сейчас здесь отдыхать.
+qstr_Open_Notes_from_the_|Откройте записи на карте (Q).
+qstr_You_can_trade_with_m|Торговать со мной можно из меню города. Выйдите из сцены и идите на рынок.
+qstr_New_quest:_{s61}|Новое задание: {s61}
+qstr_Quest_succeeded:_{s6|Задание удалось: {s61}
+qstr_Quest_failed:_{s61}|Задание провалено: {s61}
+qstr_Quest_completed:_{s6|Задание завершено: {s61}
+qstr_Quest_cancelled:_{s6|Задание отменено: {s61}
+qstr__Cannot_talk_right_n|(Сейчас не может говорить.)
+qstr_No_offer_is_currentl|Сейчас предложений нет.
+qstr_Transaction_save_pen|Сделка сохраняется. Проверьте чуть позже.
+qstr_No_transaction_has_b|Сделок не записано.
+qstr_The_campaign_recentl|Кампания только что сохранилась. Запросите новое предложение чуть позже.
+qstr_Offer_no_longer_vali|Предложение устарело, или не хватает места или денег.
+qstr_Trade_offer_sent._It|Предложение отправлено. Оно истечёт через 30 секунд.
+qstr_Nearby_trade_partner|Игрок рядом: {s10}. Откройте обмен в лагере, чтобы отправить предложение.
+qstr_No_nearby_player_is_|Рядом нет игрока для обмена.
+qstr_Trade_offer_received|Получено предложение. Откройте обмен в лагере, чтобы его увидеть.
+qstr_Equipment_change_rej|Снаряжение не изменено. Проверьте требования и место.
+qstr_You_finished_reading|Вы дочитали: {s55}. Бонус книги получен.
+qstr_{reg14}_soldiers_des|Солдат дезертировало из-за низкого духа: {reg14}.
+qstr_Transfer_rejected._C|Перевод отклонён. Проверьте место и число солдат.
+qstr_The_trade_was_undone|Сделка отменена: {s55} уже в другом состоянии. Ничего не потеряно.
+qstr_The_trade_was_undone:|Сделка отменена: не хватает денег. Ничего не потеряно.
+qstr_The_trade_was_undone:_|Сделка отменена: нет места для товаров. Ничего не потеряно.
+qstr_The_trade_was_undone.|Сделка отменена. Ничего не потеряно.
+qstr_Trade_applied._Save_|Сделка проведена. Идёт сохранение.
+qstr_Trade_rejected._Check|Сделка отклонена. Проверьте товары и деньги.
+qstr_Inventory_is_still_s|Поклажа ещё синхронизируется.
+qstr_Trade_cancelled._Inv|Сделка отменена. Количество вещей не совпадает.
+qstr_Trade_cancelled._Sto|Сделка отменена. Изменились товары или цена.
+qstr_Trade_response_timed|Нет ответа по сделке. Проверьте поклажу, прежде чем пробовать снова.
+qstr_{s55}__{reg1}_troops|{s55} (солдат {reg1}, {s56}) преграждает вам путь! Что будете делать?
+qstr_{s55}__{reg1}_guards|{s55} (охраны {reg1}, {s56}) останавливается. Можно торговать или напасть.
+qstr_You_have_encountered_|Вы встретили: {s55} (людей {reg1}, {s56}). Что будете делать?
+qstr_Attack!__Start_field|В атаку! (начать бой в поле)
+qstr_Trade_with_the_carav|Торговать с караваном
+qstr_Ask_about_regional_a|Спросить о новостях края и политике
+qstr_Inspect_their_party_|Оценить силу отряда
+qstr_Call_nearby_players_|Позвать ближайших игроков на помощь
+qstr_Your_relation_with_{s5|Ваши отношения ({s55}) теперь {reg1}.
+qstr_[VILLAGE]_The_rescue|[ДЕРЕВНЯ] Спасение не началось. Оставайтесь рядом с деревней и попробуйте снова.
+qstr_[VILLAGE]_{s55}_has_b|[ДЕРЕВНЯ] {s55} освобождена от бандитов!
+qstr_The_battle_could_not|Бой не смог начаться. Отъедьте и попробуйте снова.
+qstr_Another_player_is_de|Этим отрядом сейчас занят другой игрок.
+qstr_You_have_encountered_{|Вы встретили: {s1}.
+qstr_You_have_come_to_{s2|Вы прибыли: {s2}.
+qstr_Items_added_to_your_|Вещей положено в сумки: {reg58}. Не хватило места: {reg59}.
+qstr_You_are_a_prisoner._|Вы в плену. Часов до перемен: {reg58}.
+qstr_Your_party_waits_her|Ваш отряд ждёт здесь. Часов: {reg58}.
+qstr_Your_party_stays_her|Ваш отряд остаётся здесь и работает. Уезжайте, чтобы прервать.
+qstr_The_battle_was_lost.|Бой проигран. Убито: {reg1}, ранено: {reg2}.
+qstr_[DIPLOMACY]_You_are_|[ДИПЛОМАТИЯ] Вы теперь в состоянии войны: {s56}.
+qstr_[CONQUEST]_{s55}_has|[ЗАВОЕВАНИЕ] {s55} захвачен! Новый владелец: {s56}.
+qstr_[SIEGE]_{s56}_is_lay|[ОСАДА] {s56} осаждает: {s55}.
+qstr_You_do_not_have_perm|У вас нет права управлять гарнизоном этого поселения.
+qstr_The_garrison_is_figh|Гарнизон сражается. Дождитесь конца боя.
+qstr_[SIEGE]_{s56}_defend|[ОСАДА] {s56} обороняет стены: {s55}. Войдите туда ({s55}), чтобы помочь.
+qstr_[BATTLE]_{s55}_has_j|[БОЙ] {s55} вступает в бой!
+qstr_[SIEGE]_The_siege_of|[ОСАДА] Осада снята: {s55}!
+qstr_{s55}_was_defeated_i|{s55} разбит, но сумел уйти.
+qstr_{s55}_is_now_your_pr|{s55} теперь у вас в плену.
+qstr_{s55}_is_coming_for_|{s55} идёт за вами!
+qstr_[SIEGE]_{s56}_is_sto|[ОСАДА] {s56} штурмует: {s55}! Вступите в оборону из меню этого места.
+qstr_[SIEGE]_The_siege_of_|[ОСАДА] Осада окончена: {s55}.
+qstr_the_enemy|враг
+qstr_[SIEGE]_{s55}_your_s|[ОСАДА] {s55}, ваша крепость, осаждена! Враг: {s56}.
+qstr_[SIEGE]_{s56}_is_stor|[ОСАДА] {s56} штурмует вашу крепость: {s55}! Вступите в оборону из меню этого места.
+qstr_[SIEGE]_{s55}_your_st|[ОСАДА] {s55}, ваша крепость, пала! Захватчик: {s56}.
+qstr_[SIEGE]_{s55}_your_str|[ОСАДА] {s55}, ваша крепость, выстояла. Осада окончена.
+qstr_{s52}_was_knocked_un|{s52} оглушён. Кем: {s53}.
+qstr_{s52}_was_knocked_unc|{s52} оглушён.
+qstr_{s52}_was_killed_by_|{s52} убит. Кем: {s53}.
+qstr_{s52}_has_fallen.|{s52} пал.
+qstr_Group_{reg61}|Группа {reg61}
+qstr_You_meet_{s53}.|Вы встретили: {s53}.
+qstr_{s53}_would_like_to_|{s53} хочет с вами торговать. Принимаете?
+qstr_{s53}_offers_peace_b|{s53} предлагает мир между вашими королевствами. Принимаете?
+qstr_Declare_war_on_this_|Объявить войну королевству этого игрока?
+qstr_{s53}_asks_you_to_fi|{s53} просит вместе сразиться в следующем бою поблизости. Согласны?
+qstr_{s53}_challenges_you|{s53} вызывает вас на дуэль на ближайшей арене. Принимаете?
+qstr_{s53}_challenges_you_|{s53} вызывает вас на дуэль. Проигравший платит {reg10} динаров. Принимаете?
+qstr_Attack_this_player?_|Напасть на этого игрока? Если ваши королевства в мире, начнётся война.
+qstr_{s53}_is_your_prison|{s53} у вас в плену.
+qstr_You_are_held_prisone|Вы в плену. Кто держит: {s53}.
+qstr_{s53}_demands_{reg10|{s53} требует {reg10} динаров за вашу свободу. Принимаете?
+qstr_Waiting_for_{s53}_to|Ожидание ответа: {s53} (30 секунд).
+qstr_I_would_like_to_trad|Я хочу торговать.
+qstr_Let_us_fight_togethe|Сразимся вместе.
+qstr_I_challenge_you_to_a|Вызываю вас на дуэль.
+qstr_Let_us_make_peace.|Заключим мир.
+qstr_Declare_war.|Объявить войну.
+qstr_Attack.|Напасть.
+qstr_Duel_for_100_denars.|Дуэль на 100 динаров.
+qstr_You_are_free_to_go.|Вы свободны.
+qstr_Demand_a_ransom.|Потребовать выкуп.
+qstr_Cancel.|Отмена.
+qstr_Accept.|Принять.
+qstr_Decline.|Отказаться.
+qstr_This_player_is_offli|Этот игрок не в сети, слишком далеко или занят.
+qstr_Your_kingdoms_are_al|Ваши королевства уже живут в мире.
+qstr_Only_rulers_of_diffe|Объявлять войну и заключать мир могут только правители разных королевств игроков.
+qstr_The_offer_expired.|Предложение истекло.
+qstr_You_agreed_to_fight_|Вы сразитесь вместе в следующем бою поблизости в течение 60 секунд.
+qstr_The_ransom_could_not|Выкуп не удалось уплатить. Золото не перешло из рук в руки.
+qstr_You_won_the_duel_wag|Вы выиграли дуэль и получили 100 динаров.
+qstr_You_lost_the_duel_wa|Вы проиграли дуэль и заплатили 100 динаров.
+qstr_Duel_wager_cancelled|Ставка отменена: дуэль не состоялась.
+qstr_Duel_wager_cancelled:|Ставка отменена: не хватает золота или места в кошельке.
+qstr_You_have_been_taken_|Вас взял в плен {s53}.
+qstr_Duel_wager_void:_a_p|Ставка отменена: игрок сдался или отключился.
+qstr_Duel_wager_void:_the|Ставка отменена: дуэль не закончена.
+qstr_Duel_wager_void:_the_|Ставка отменена: сервер сцены или результат недоступен.
+qstr_You_are_free_from_ca|Вы свободны от плена.
+qstr_Kingdom_of_{s55}|Королевство: {s55}
+qstr_You_do_not_have_enou|У вас не хватает денег, чтобы повысить этих солдат.
+qstr_These_soldiers_were_|Солдаты не повышены, потому что отряд изменился. Попробуйте снова.
+qstr_Leave_the_battle?_In|Покинуть битву? В поле выхода нет: вы снова атакуете или сдаётесь. Нажмите TAB ещё раз в течение 3 секунд!
+qstr_Select_goods_from_th|Выберите товар торговца или свой, чтобы увидеть цену.
+qstr_{s10}__{reg10}__for_|{s10} ({reg10}) за {reg11} динаров.
+qstr_Waiting_for_the_cons|Ожидание сметы строительства.
+qstr_{s0}:_{reg10}_denars|{s0}: {reg10} динаров, {reg11} дн.
+qstr_Request_the_guild_s_|Спросите гильдию о местных предприятиях.
+qstr_You_have_no_enterpri|У вас нет предприятия в этом городе. Выберите, что производить.
+qstr_Your_existing_enterp|Ваше предприятие работает на прежних условиях.
+qstr_The_guild_offers_{re|Гильдия предлагает {reg10} динаров за ваше предприятие ({s10}).
+qstr_{s10}:_{reg10}_denar|{s10}: открытие {reg10} динаров, стройка {reg11} дн.^Ожидаемый доход в неделю: {reg12} динаров.
+qstr_{s10}:_{reg11}_days_|{s10}: осталось строить {reg11} дн.^Ожидаемый доход в неделю: {reg12} динаров.
+qstr_{s10}:_operating.^Es|{s10}: работает.^Ожидаемый доход в неделю: {reg12} динаров.
+qstr_Find_a_nearby_player|Найдите игрока рядом, прежде чем отправлять предложение.
+qstr_Selected_player:_{s1|Выбран игрок: {s10}. Сумма: {reg10}.
+qstr_Your_item:_{s10}__{r|Ваш предмет: {s10} ({reg11}). Другой игрок должен заплатить указанную выше сумму.
+qstr_Incoming_from_{s9}:_|Предложение ({s9}): {s10} ({reg11}). Вы платите {reg12} динаров.
+qstr_Incoming_from_{s9}:_a|Предложение ({s9}): подарок {reg12} динаров.
+qstr_Select_your_next_inv|Выберите следующий предмет поклажи.
+qstr_Slot_{reg15}:_{s10}.|Ячейка {reg15}: {s10}. Выберите, куда.
+qstr_Find_trained_troops_|Найти обученных солдат для повышения.
+qstr_{s10}_ready_to_promo|{s10}, готовы к повышению: {reg15}.
+qstr_Field_party._Choose_|Ваш отряд. Выберите, кого отправить в гарнизон.
+qstr_Garrison._Choose_a_s|Гарнизон. Выберите, кого взять в отряд.
+qstr_{s10}:_{reg1}_total_|{s10}: всего {reg1}, ранено {reg2}, готовы к повышению {reg3}.

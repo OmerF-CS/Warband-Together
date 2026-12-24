@@ -1,0 +1,16 @@
+set_mission coop_battle
+set_map multi_scene_7
+set_factions fac_kingdom_1 fac_kingdom_2
+set_max_players 16 16
+set_port 7243
+set_server_name CoopBattle1
+set_pass_admin DEGISTIR
+set_add_to_game_servers_list 0
+set_upload_limit 100000000
+set_control_block_direction 1
+set_combat_speed 2
+set_friendly_fire 0
+set_melee_friendly_fire 0
+set_friendly_fire_damage_friend_ratio 0
+set_friendly_fire_damage_self_ratio 0
+start

@@ -1,0 +1,69 @@
+# Python
+*.pyc
+*.pyo
+__pycache__/
+
+# Compiled Warband Module System outputs (keep variables.txt seed only)
+module_system/actions.txt
+module_system/conversation.txt
+module_system/dialog_states.txt
+module_system/factions.txt
+module_system/game_variables.txt
+module_system/info_pages.txt
+module_system/item_kinds1.txt
+module_system/map_icons.txt
+module_system/menus.txt
+module_system/meshes.txt
+module_system/mission_templates.txt
+module_system/music.txt
+module_system/particle_systems.txt
+module_system/parties.txt
+module_system/party_templates.txt
+module_system/postfx.txt
+module_system/presentations.txt
+module_system/quests.txt
+module_system/quick_strings.txt
+module_system/scenes.txt
+module_system/scene_props.txt
+module_system/scripts.txt
+module_system/simple_triggers.txt
+module_system/skills.txt
+module_system/skins.txt
+module_system/sounds.txt
+module_system/strings.txt
+module_system/tableau_materials.txt
+module_system/tag_uses.txt
+module_system/triggers.txt
+module_system/troops.txt
+module_system/variable_uses.txt
+
+# Binaries, packages, saves, logs, backups
+*.exe
+*.dll
+*.zip
+*.rar
+*.7z
+*.sav
+*.log
+*.dmp
+*.db
+*.db-wal
+*.db-shm
+*.bak
+*.bak_*
+*.coop_bak
+*.yedek_claude
+*.xlsx
+
+# Build / release / temporary directories
+build/
+dist/
+Logs/
+_bak_*/
+Claude outputs/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

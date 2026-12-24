@@ -1,0 +1,32 @@
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+
+Copyright (c) 2026 OmerF-CS
+
+Original source code, scripts, Go launcher, Lua modules, localization files,
+and custom assets in this repository (excluding third-party components listed
+in THIRD_PARTY_LICENSES.md) are licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License.
+
+You are free to:
+  * Share — copy and redistribute the material in any medium or format
+  * Adapt — remix, transform, and build upon the material
+
+Under the following terms:
+  * Attribution — You MUST give appropriate credit to the original creator
+    (OmerF-CS), provide a link to this repository and the license, and
+    indicate if changes were made.
+  * NonCommercial — You MAY NOT use the material for commercial purposes
+    without explicit prior written permission from OmerF-CS.
+  * ShareAlike — If you remix, transform, or build upon the material, you
+    must distribute your contributions under the same license as the original.
+  * No additional restrictions — You may not apply legal terms or
+    technological measures that legally restrict others from doing anything
+    the license permits.
+
+Full Legal Code:
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+Third-Party Notice:
+Base Mount & Blade: Warband Native Module System files remain subject to
+TaleWorlds Entertainment's original terms. See THIRD_PARTY_LICENSES.md for
+details.

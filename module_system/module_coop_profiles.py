@@ -1,0 +1,316 @@
+from header_common import *
+from header_operations import *
+from module_constants import *
+from module_coop_constants import *
+
+# Native character creation choice labels, saved independently for each party.
+_choices = (
+    (slot_party_coop_history_bg, s10, ((cb_noble, 'noble', 'Impoverished nobility'), (cb_merchant, 'merchant', 'Travelling merchants'), (cb_guard, 'guard', 'Veteran warrior'), (cb_forester, 'hunter', 'Hunter'), (cb_nomad, 'nomad', 'Steppe nomads'), (cb_thief, 'thief', 'Thief'))),
+    (slot_party_coop_history_child, s11, ((cb2_page, 'page', 'Page at a noble court'), (cb2_apprentice, 'apprentice', 'Craftsman apprentice'), (cb2_urchin, 'urchin', 'Street urchin'), (cb2_steppe_child, 'steppe', 'Steppe child'), (cb2_merchants_helper, 'helper', 'Merchant helper'))),
+    (slot_party_coop_history_youth, s12, ((cb3_poacher, 'poacher', 'Poacher'), (cb3_craftsman, 'craftsman', 'Craftsman'), (cb3_peddler, 'peddler', 'Peddler'), (cb3_troubadour, 'troubadour', 'Troubadour'), (cb3_squire, 'squire', 'Squire'), (cb3_lady_in_waiting, 'lady', 'Lady-in-waiting'), (cb3_student, 'student', 'Student'))),
+    (slot_party_coop_history_reason, s13, ((cb4_revenge, 'revenge', 'Personal revenge'), (cb4_loss, 'loss', 'Loss of a loved one'), (cb4_wanderlust, 'wanderlust', 'Wanderlust'), (cb4_disown, 'disown', 'Forced away from home'), (cb4_greed, 'greed', 'Money and power'))),
+)
+coop_profile_strings = [('coop_profile_' + key, text) for _, _, choices in _choices for _, key, text in choices] + [
+    ('coop_profile_unknown', "This character's early history was not recorded."),
+    ('coop_profile_history', 'Family: {s10}^Childhood: {s11}^Youth: {s12}^Reason for adventuring: {s13}^Journey began near {s4}.'),
+    ('coop_profile_independent', 'Independent adventurer'),
+    ('coop_profile_no_spouse', 'Unmarried'),
+    ('coop_profile_summary', '{s1}^Allegiance: {s2}^Renown: {reg1}^Honor: {reg2}^Right to rule: {reg3}^Spouse: {s3}'),
+    ('coop_profile_banner_taken', 'This banner is already in use or cannot be selected. Choose another.'),
+    ('coop_profile_banner_saved', 'Your banner has been saved.'),
+    ('coop_profile_pledge', 'I wish to swear allegiance to you.'),
+    ('coop_profile_invite', 'Join my kingdom as a vassal.'),
+    ('coop_profile_leave', 'I wish to leave your service.'),
+    ('coop_profile_release', 'I release you from my service.'),
+    ('coop_profile_pledge_request', '{s53} wishes to swear allegiance to you. Accept?'),
+    ('coop_profile_invite_request', '{s53} offers you a place as a vassal. Accept?'),
+    ('coop_profile_leave_request', '{s53} wishes to leave your service and return any fiefs. Accept?'),
+    ('coop_profile_release_request', '{s53} offers to release you from service. Your fiefs return to the kingdom. Accept?'),
+    ('coop_profile_membership_done', 'The agreed change in allegiance is complete.'),
+    ('coop_profile_membership_failed', 'The change in allegiance is no longer valid.'),
+    ('coop_profile_rename', 'Rename your kingdom and choose its color.'),
+    ('coop_profile_color', 'Select a kingdom color'),
+    ('coop_profile_kingdom_rejected', 'The kingdom name or color could not be accepted. Choose a distinct color and a valid name.'),
+    ('coop_profile_marshal_note', '{s0}^Marshal: {s6}'),
+    ('coop_profile_no_marshal', 'None appointed'),
+    ('coop_profile_offer_mercenary', 'I offer my company as mercenaries.'),
+    ('coop_profile_hire_mercenary', 'Serve my kingdom as mercenaries.'),
+    ('coop_profile_mercenary_request', '{s53} offers a 30-day mercenary contract. Signing payment: {reg10} denars. Weekly wages depend on company strength and are paid by the ruler. Accept?'),
+    ('coop_profile_mercenary_wages', 'Mercenary wages received: {reg10} denars.'),
+    ('coop_profile_mercenary_paid', 'Mercenary wages paid: {reg10} denars.'),
+    ('coop_profile_mercenary_unpaid', 'The mercenary contract ends because the weekly wages cannot be paid.'),
+    ('coop_profile_mercenary_expired', 'Your mercenary contract has ended.'),
+]
+_profile_slots = (slot_troop_coop_renown, slot_troop_coop_honor, slot_troop_coop_rtr, slot_troop_spouse, slot_troop_coop_own_kingdom_fac, slot_troop_coop_has_homage)
+
+coop_profile_scripts = [
+  ('coop_profile_save_history', [
+    (store_script_param, ':party', 1),
+  ] + [op for index, slot in enumerate(coop_history_slots[1:], 2) for op in (
+    (store_script_param, ':value', index), (party_set_slot, ':party', slot, ':value'))] + [
+    (party_set_slot, ':party', slot_party_coop_history_known, 1),
+    (party_set_slot, ':party', slot_party_coop_chests, 0), # a new character
+    (party_set_slot, ':party', slot_party_coop_wage_debt, 0),
+    (party_set_slot, ':party', slot_party_coop_rest_days, 0),
+  ]),
+  ('coop_server_send_profile', [
+    (store_script_param, ':player', 1), (store_script_param, ':party', 2),
+    (store_sub, ':index', ':party', 'p_coop_player_00'),
+    (store_add, ':actor', 'trp_coop_player_00', ':index'),
+    (str_store_troop_name, s55, ':actor'),
+    (store_faction_of_party, ':fac', ':party'),
+    (troop_get_type, ':gender', ':actor'),
+    (party_get_slot, ':banner', ':party', slot_party_coop_banner_prop),
+    (party_get_slot, ':selected', ':party', slot_party_coop_banner_selected),
+    (try_begin),
+      (party_slot_eq, ':party', slot_party_coop_history_known, 0),
+      (is_between, ':banner', banner_scene_props_begin, banner_scene_props_end_minus_one),
+      (assign, ':selected', 1),
+    (try_end),
+    (troop_get_slot, ':own', ':actor', slot_troop_coop_own_kingdom_fac),
+    (assign, ':active', 0),
+    (try_begin), (is_between, ':own', coop_kingdoms_begin, coop_kingdoms_end),
+      (faction_slot_eq, ':own', slot_faction_state, sfs_active), (assign, ':active', 1), (try_end),
+    (call_script, 'script_coop_read_renown', ':actor'),
+    (multiplayer_message_init, coop_msg_reg), (multiplayer_message_put_int, coop_msg_reg, 0, coop_bits_wse2_pad),
+    (multiplayer_message_put_int, coop_msg_reg, 4, 4), (multiplayer_message_put_int, coop_msg_reg, 0, 8),
+    (multiplayer_message_put_int, coop_msg_reg, ':index', 5),
+    (multiplayer_message_put_string, coop_msg_reg, s55),
+    (multiplayer_message_put_int, coop_msg_reg, ':gender', 4),
+    (multiplayer_message_put_int, coop_msg_reg, ':fac', 16),
+    (multiplayer_message_put_int, coop_msg_reg, ':active', 4),
+    (multiplayer_message_put_int, coop_msg_reg, ':banner', 16),
+    (multiplayer_message_put_int, coop_msg_reg, ':selected', 4),
+  ] + [op for slot in coop_history_slots for op in (
+    (party_get_slot, ':value', ':party', slot), (multiplayer_message_put_int, coop_msg_reg, ':value', 16))] + [
+  ] + [op for slot in _profile_slots for op in (
+    (troop_get_slot, ':value', ':actor', slot), (val_add, ':value', coop_slotval_offset),
+    (val_clamp, ':value', 0, 16777216), (multiplayer_message_put_int, coop_msg_reg, ':value', coop_bits_slotval))] + [
+    (multiplayer_send_composite_message_to_player, ':player', coop_ev_s2c_world_fiefs, coop_msg_reg),
+  ]),
+  ('cf_coop_client_recv_profile', [
+    (multiplayer_cur_message_get_int, ':index', 5), (is_between, ':index', 0, coop_max_players),
+    (store_add, ':party', 'p_coop_player_00', ':index'),
+    (store_add, ':actor', 'trp_coop_player_00', ':index'),
+    (multiplayer_cur_message_get_string, s55), (troop_set_name, ':actor', s55),
+    (multiplayer_cur_message_get_int, ':gender', 4), (troop_set_type, ':actor', ':gender'),
+    (multiplayer_cur_message_get_int, ':fac', 16),
+    (multiplayer_cur_message_get_int, ':active', 4),
+    (multiplayer_cur_message_get_int, ':banner', 16),
+    (multiplayer_cur_message_get_int, ':selected', 4),
+    (party_set_slot, ':party', slot_party_coop_banner_prop, ':banner'),
+    (party_set_slot, ':party', slot_party_coop_banner_selected, ':selected'),
+  ] + [op for slot in coop_history_slots for op in (
+    (multiplayer_cur_message_get_int, ':value', 16), (party_set_slot, ':party', slot, ':value'))] + [
+  ] + [op for slot in _profile_slots for op in (
+    (multiplayer_cur_message_get_int, ':value', coop_bits_slotval), (val_sub, ':value', coop_slotval_offset),
+    (troop_set_slot, ':actor', slot, ':value'))] + [
+    (troop_set_note_available, ':actor', 1),
+    (try_begin), (is_between, ':fac', kingdoms_begin, kingdoms_end), (troop_set_faction, ':actor', ':fac'), (try_end),
+    (troop_get_slot, ':own', ':actor', slot_troop_coop_own_kingdom_fac),
+    (try_begin), (is_between, ':own', coop_kingdoms_begin, coop_kingdoms_end),
+      (faction_set_slot, ':own', slot_faction_coop_owner_troop, ':actor'),
+      (try_begin), (eq, ':active', 1), (faction_set_slot, ':own', slot_faction_state, sfs_active),
+        (faction_set_slot, ':own', slot_faction_leader, ':actor'), (faction_set_note_available, ':own', 1),
+      (else_try), (faction_set_slot, ':own', slot_faction_state, sfs_inactive), (faction_set_note_available, ':own', 0), (try_end),
+    (try_end),
+    (call_script, 'script_coop_profile_notes', ':party', ':actor', ':fac'),
+    (try_begin),
+      (is_between, ':banner', banner_scene_props_begin, banner_scene_props_end_minus_one),
+      (troop_set_slot, ':actor', slot_troop_banner_scene_prop, ':banner'),
+      (store_sub, ':icon', ':banner', banner_scene_props_begin), (val_add, ':icon', banner_map_icons_begin),
+      (party_set_banner_icon, ':party', ':icon'),
+    (try_end),
+    (try_begin),
+      (eq, ':party', '$g_coop_my_party'),
+      (troop_set_slot, 'trp_player', slot_troop_banner_scene_prop, ':banner'),
+      (troop_set_slot, 'trp_player', slot_troop_coop_banner_sent, ':banner'),
+      (try_begin), (eq, ':selected', 0), (eq, '$g_coop_creating_char', 0),
+        (neg|is_presentation_active, 'prsnt_banner_selection'),
+        (assign, '$g_presentation_page_no', 0), (start_presentation, 'prsnt_banner_selection'),
+      (try_end),
+    (try_end),
+  ]),
+  ('coop_profile_notes', [
+    (store_script_param, ':party', 1), (store_script_param, ':actor', 2), (store_script_param, ':fac', 3),
+    (str_store_troop_name, s1, ':actor'),
+    (str_store_string, s2, 'str_coop_profile_independent'),
+    (try_begin), (is_between, ':fac', kingdoms_begin, kingdoms_end), (faction_slot_eq, ':fac', slot_faction_state, sfs_active),
+      (str_store_faction_name, s2, ':fac'), (try_end),
+    (str_store_string, s3, 'str_coop_profile_no_spouse'),
+    (troop_get_slot, ':spouse', ':actor', slot_troop_spouse),
+    (try_begin), (gt, ':spouse', 0), (str_store_troop_name, s3, ':spouse'), (try_end),
+    (troop_get_slot, reg1, ':actor', slot_troop_coop_renown),
+    (troop_get_slot, reg2, ':actor', slot_troop_coop_honor),
+    (troop_get_slot, reg3, ':actor', slot_troop_coop_rtr),
+    (str_store_string, s54, 'str_coop_profile_summary'),
+    (add_troop_note_from_sreg, ':actor', 0, s54, 0),
+    (str_store_string, s54, 'str_coop_profile_unknown'),
+    (try_begin),
+      (party_slot_eq, ':party', slot_party_coop_history_known, 1),
+  ] + [op for slot, target, choices in _choices for op in (
+      [(party_get_slot, ':choice', ':party', slot), (str_store_string, target, 'str_coop_profile_unknown')] +
+      [instruction for value, label, _ in choices for instruction in (try_begin, (eq, ':choice', value), (str_store_string, target, 'str_coop_profile_' + label), try_end)])] + [
+      (party_get_slot, ':town', ':party', slot_party_coop_history_town),
+      (is_between, ':town', towns_begin, towns_end), (str_store_party_name, s4, ':town'),
+      (str_store_string, s54, 'str_coop_profile_history'),
+    (try_end),
+    (add_troop_note_from_sreg, ':actor', 1, s54, 0),
+  ]),
+]
+
+# A changed color must be from the shared palette and sufficiently far from
+# the colors of all active kingdoms. Selecting the current color is always safe.
+coop_profile_scripts += [("cf_coop_kingdom_color", [
+    (store_script_param, ":own", 1), (store_script_param, ":color", 2),
+    (assign, ":ok", 0), (faction_get_color, ":current", ":own"),
+    (try_begin),
+      (this_or_next|eq, ":color", 0), (eq, ":color", ":current"), (assign, ":ok", 1),
+    (else_try),
+  ] + [(this_or_next|eq, ":color", value) for value in coop_kingdom_colors[:-1]] + [(eq, ":color", coop_kingdom_colors[-1]),
+      (assign, ":ok", 1),
+      (try_for_range, ":other", kingdoms_begin, kingdoms_end),
+        (neq, ":other", ":own"), (faction_slot_eq, ":other", slot_faction_state, sfs_active),
+        (faction_get_color, ":existing", ":other"),
+        (assign, ":distance", 0),
+  ] + [op for divisor in (1, 256, 65536) for op in (
+        (store_div, ":a", ":color", divisor), (store_and, ":a", ":a", 255),
+        (store_div, ":b", ":existing", divisor), (store_and, ":b", ":b", 255),
+        (val_sub, ":a", ":b"), (val_mul, ":a", ":a"), (val_add, ":distance", ":a"))] + [
+        (lt, ":distance", 2500), (assign, ":ok", 0),
+      (try_end),
+    (try_end),
+    (eq, ":ok", 1),
+  ])]
+
+coop_test_scripts = [("cf_coop_test_allowed", [
+    (store_script_param, ":player", 1),
+    (multiplayer_is_server), (multiplayer_is_campaign),
+    (party_slot_eq, "p_main_party", slot_party_coop_world_test_mode, 1),
+    (eq, "$g_coop_test_world_enabled", 1),
+    (player_is_active, ":player"), (player_get_unique_id, ":uid", ":player"), (gt, ":uid", 0),
+    (lua_set_top, 0), (lua_push_int, ":uid"), (lua_call, "@coop_test_allowed", 1),
+    (lua_to_int, ":allowed", 1), (lua_set_top, 0), (eq, ":allowed", 1),
+  ])]
+
+coop_test_scripts += [("coop_test_world_init", [
+    (store_script_param, ":fresh", 1),
+    (assign, "$g_coop_test_world_enabled", 0),
+    (str_store_module_setting, s2, "@test_world", "@Coop"),
+    (try_begin),
+      (eq, ":fresh", 1), (party_set_slot, "p_main_party", slot_party_coop_world_test_mode, 0),
+      (str_equals, s2, "@1"), (party_set_slot, "p_main_party", slot_party_coop_world_test_mode, 1),
+    (try_end),
+    (try_begin),
+      (party_slot_eq, "p_main_party", slot_party_coop_world_test_mode, 1), (str_equals, s2, "@1"),
+      (assign, "$g_coop_test_world_enabled", 1),
+      (str_store_module_setting, s2, "@test_uids", "@Coop"),
+      (lua_set_top, 0), (lua_push_str, s2), (lua_call, "@coop_test_config", 1), (lua_set_top, 0),
+    (try_end),
+  ])]
+
+# Public political data for Native Notes, independent of the receiving player's faction.
+# The world-fiefs message uses flag 8 with zero center rows. A maximum of four
+# kingdom rows or 128 NPC rows fit in each WSE2 composite message.
+_politics_fields = (slot_faction_leader, slot_faction_marshall)
+_politics_pair_fields = ((slot_faction_truce_days_with_factions_begin, 8),
+                         (slot_faction_provocation_days_with_factions_begin, 8),
+                         (slot_faction_war_damage_inflicted_on_factions_begin, 16))
+_politics_header = [(multiplayer_message_init, coop_msg_reg), (multiplayer_message_put_int, coop_msg_reg, 0, coop_bits_wse2_pad),
+                    (multiplayer_message_put_int, coop_msg_reg, 8, 4), (multiplayer_message_put_int, coop_msg_reg, 0, 8)]
+coop_politics_scripts = [
+  ('coop_server_send_politics', [
+    (store_script_param, ':player', 1),
+    (try_for_range, ':start', npc_kingdoms_begin, kingdoms_end),
+      (store_sub, ':offset', ':start', npc_kingdoms_begin), (val_mod, ':offset', 4), (eq, ':offset', 0),
+      (store_add, ':end', ':start', 4), (val_min, ':end', kingdoms_end),
+      (store_sub, ':count', ':end', ':start'),
+  ] + _politics_header + [
+      (multiplayer_message_put_int, coop_msg_reg, 0, 2),
+      (multiplayer_message_put_int, coop_msg_reg, ':start', 16), (multiplayer_message_put_int, coop_msg_reg, ':count', 8),
+      (try_for_range, ':fac', ':start', ':end'),
+        (faction_get_slot, ':state', ':fac', slot_faction_state), (multiplayer_message_put_int, coop_msg_reg, ':state', 4),
+  ] + [instruction for slot in _politics_fields for instruction in (
+        (faction_get_slot, ':value', ':fac', slot), (val_add, ':value', 1), (val_clamp, ':value', 0, 65536),
+        (multiplayer_message_put_int, coop_msg_reg, ':value', 16))] + [
+        (eq, ':state', sfs_active),
+        (try_for_range, ':other', npc_kingdoms_begin, kingdoms_end),
+          (store_relation, ':relation', ':fac', ':other'), (val_add, ':relation', 100), (val_clamp, ':relation', 0, 201),
+          (multiplayer_message_put_int, coop_msg_reg, ':relation', 8),
+  ] + [instruction for base, bits in _politics_pair_fields for instruction in (
+          (store_add, ':slot', ':other', base), (val_sub, ':slot', kingdoms_begin),
+          (faction_get_slot, ':value', ':fac', ':slot'), (val_clamp, ':value', 0, 1 << bits),
+          (multiplayer_message_put_int, coop_msg_reg, ':value', bits))] + [
+        (try_end),
+      (try_end),
+      (multiplayer_send_composite_message_to_player, ':player', coop_ev_s2c_world_fiefs, coop_msg_reg),
+    (try_end),
+    (try_for_range, ':start', active_npcs_begin, kingdom_ladies_end),
+      (store_sub, ':offset', ':start', active_npcs_begin), (val_mod, ':offset', 128), (eq, ':offset', 0),
+      (store_add, ':end', ':start', 128), (val_min, ':end', kingdom_ladies_end), (store_sub, ':count', ':end', ':start'),
+  ] + _politics_header + [
+      (multiplayer_message_put_int, coop_msg_reg, 1, 2),
+      (multiplayer_message_put_int, coop_msg_reg, ':start', 16), (multiplayer_message_put_int, coop_msg_reg, ':count', 8),
+      (try_for_range, ':troop', ':start', ':end'),
+        (store_troop_faction, ':fac', ':troop'), (val_clamp, ':fac', 0, 256),
+        (troop_get_slot, ':occupation', ':troop', slot_troop_occupation), (val_clamp, ':occupation', 0, 16),
+        (multiplayer_message_put_int, coop_msg_reg, ':fac', 8), (multiplayer_message_put_int, coop_msg_reg, ':occupation', 4),
+      (try_end),
+      (multiplayer_send_composite_message_to_player, ':player', coop_ev_s2c_world_fiefs, coop_msg_reg),
+    (try_end),
+  ]),
+  ('coop_client_recv_politics', [
+    (multiplayer_cur_message_get_int, ':kind', 2),
+    (multiplayer_cur_message_get_int, ':start', 16), (multiplayer_cur_message_get_int, ':count', 8),
+    (store_add, ':end', ':start', ':count'),
+    (try_begin),
+      (eq, ':kind', 0), (is_between, ':start', npc_kingdoms_begin, kingdoms_end), (le, ':end', kingdoms_end), (is_between, ':count', 1, 5),
+      (try_for_range, ':fac', ':start', ':end'),
+        (multiplayer_cur_message_get_int, ':state', 4), (faction_set_slot, ':fac', slot_faction_state, ':state'),
+  ] + [instruction for slot in _politics_fields for instruction in (
+        (multiplayer_cur_message_get_int, ':value', 16), (val_sub, ':value', 1), (faction_set_slot, ':fac', slot, ':value'))] + [
+        (call_script, 'script_update_faction_notes', ':fac'),
+        (eq, ':state', sfs_active),
+        (try_for_range, ':other', npc_kingdoms_begin, kingdoms_end),
+          (multiplayer_cur_message_get_int, ':relation', 8), (val_sub, ':relation', 100),
+          (try_begin), (neq, ':fac', ':other'), (set_relation, ':fac', ':other', ':relation'), (try_end),
+  ] + [instruction for base, bits in _politics_pair_fields for instruction in (
+          (store_add, ':slot', ':other', base), (val_sub, ':slot', kingdoms_begin),
+          (multiplayer_cur_message_get_int, ':value', bits), (faction_set_slot, ':fac', ':slot', ':value'))] + [
+        (try_end),
+      (try_end),
+    (else_try),
+      (eq, ':kind', 1), (is_between, ':start', active_npcs_begin, kingdom_ladies_end), (le, ':end', kingdom_ladies_end), (is_between, ':count', 1, 129),
+      (try_for_range, ':troop', ':start', ':end'),
+        (multiplayer_cur_message_get_int, ':fac', 8), (multiplayer_cur_message_get_int, ':occupation', 4),
+        (store_troop_faction, ':old', ':troop'),
+        (troop_set_faction, ':troop', ':fac'), (troop_set_slot, ':troop', slot_troop_occupation, ':occupation'),
+        (try_begin), (neq, ':fac', ':old'), (eq, ':occupation', slto_kingdom_hero), (call_script, 'script_coop_lord_title', ':troop', ':fac'), (try_end), # v46
+      (try_end),
+    (try_end),
+  ]),
+  ('coop_politics_signature', [
+    (store_script_param, ':sig', 1),
+    (try_for_range, ':fac', npc_kingdoms_begin, kingdoms_end),
+  ] + [instruction for slot in (slot_faction_state,) + _politics_fields for instruction in (
+      (faction_get_slot, ':value', ':fac', slot), (val_mul, ':sig', 31), (val_add, ':sig', ':value'), (val_mod, ':sig', 1000003))] + [
+      (faction_slot_eq, ':fac', slot_faction_state, sfs_active),
+      (try_for_range, ':other', npc_kingdoms_begin, kingdoms_end),
+        (store_relation, ':relation', ':fac', ':other'), (val_mul, ':sig', 31), (val_add, ':sig', ':relation'), (val_mod, ':sig', 1000003),
+  ] + [instruction for base, _ in _politics_pair_fields for instruction in (
+        (store_add, ':slot', ':other', base), (val_sub, ':slot', kingdoms_begin),
+        (faction_get_slot, ':value', ':fac', ':slot'), (val_mul, ':sig', 31), (val_add, ':sig', ':value'), (val_mod, ':sig', 1000003))] + [
+      (try_end),
+    (try_end),
+    (try_for_range, ':troop', active_npcs_begin, kingdom_ladies_end),
+      (store_troop_faction, ':fac', ':troop'), (troop_get_slot, ':occupation', ':troop', slot_troop_occupation),
+      (val_mul, ':sig', 31), (val_add, ':sig', ':fac'), (val_mul, ':sig', 31), (val_add, ':sig', ':occupation'), (val_mod, ':sig', 1000003),
+    (try_end),
+    (store_add, ':end', 'trp_coop_player_00', coop_max_players),
+    (try_for_range, ':actor', 'trp_coop_player_00', ':end'),
+  ] + [instruction for slot in _profile_slots for instruction in (
+      (troop_get_slot, ':value', ':actor', slot), (val_mul, ':sig', 31), (val_add, ':sig', ':value'), (val_mod, ':sig', 1000003))] + [
+    (try_end),
+    (assign, reg0, ':sig'),
+  ]),
+]
