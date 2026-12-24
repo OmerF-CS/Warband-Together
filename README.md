@@ -54,6 +54,22 @@ Mount & Blade: Warband (WSE2) için paylaşımlı kampanya haritası, kalıcı k
 
 ---
 
+## Başka Modlara Uyarlama / Porting to Other Mods
+
+> **Oyuncular için not / Note for players:** Bu mod doğrudan başka bir modun (ör. Gekokujo, Diplomacy, Floris vb.) klasörüne kopyala-yapıştır yapılarak birleştirilemez; Warband modları bağımsız tam derlenmiş dosyalar kullanır.
+
+**Mod geliştiricileri (Modders)** ise bu repoyu temel alarak kendi modlarına veya kaynak kodu açık başka Warband modlarına co-op desteği ekleyebilir:
+
+- **Doğrudan yeniden kullanılabilen altyapı / Reusable core infrastructure:**
+  - `golauncher/` — IP gizli Steam SDR tüneli, lobi yönetimi, dünya kuralları ve savaş sunucusu havuzu yönetimi
+  - `module_files/lua/` — WSE2 kampanya ↔ savaş sunucusu SQLite IPC köprüsü
+  - Oyuncu parti havuzu (`p_coop_player_00..15`), ağ mesaj protokolü, senkronizasyon, esaret/takas ve ortak savaş akışı iskeleti
+- **Hedef moda göre uyarlanması gerekenler / What needs porting per mod:**
+  - Hedef modun kendi **Module System (`.py`) kaynak kodu** gereklidir.
+  - Modun kendi haritası, fraksiyon/şehir/asker/eşya aralıkları, özel menüleri, diyalogları ve özel sistemleri `module_coop_*.py` betikleriyle birleştirilmelidir.
+
+---
+
 ## Lisans ve Atıf / License & Attribution
 
 Bu projedeki özgün co-op kodu, Go başlatıcısı, Lua betikleri ve ek kaynaklar **OmerF-CS** tarafından oluşturulmuştur ve **[CC BY-NC-SA 4.0](LICENSE)** ile lisanslanmıştır. Üçüncü taraf bileşenler (Warband Native Module System, WSE2, Steamworks SDK) kendi lisanslarına tabidir; detaylar için [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) dosyasına bakın.
