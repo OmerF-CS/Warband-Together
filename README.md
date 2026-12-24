@@ -1,75 +1,77 @@
-# Mount & Blade: Warband — Co-op Campaign Mod
+# Mount & Blade: Warband — Warband Together (Co-op Campaign Mod)
 
-Mount & Blade: Warband (WSE2) için paylaşımlı kampanya haritası, kalıcı karakterler, ortak savaş/kuşatma sahneleri ve IP gizli Steam SDR bağlantısı sunan çok oyunculu co-op kampanya modu.
+A cooperative multiplayer campaign mod for **Mount & Blade: Warband** powered by **WSE2** — featuring a shared Calradia world map, persistent player characters, a dedicated battle/siege server pool, and a privacy-first Steam SDR relay launcher.
 
-> **Creator / Oluşturucu:** OmerF-CS  
-> **License / Lisans:** [CC BY-NC-SA 4.0](LICENSE) — Oluşturucu adını (**OmerF-CS**) ve bu repo bağlantısını belirttiğiniz sürece ticari olmayan kullanım ve paylaşım serbesttir. Ticari kullanım için yazılı izin gereklidir.
-
----
-
-## Özellikler / Features
-
-- **Paylaşımlı Kalradya Haritası:** Tüm oyuncular kendi birlikleri, envanterleri, yoldaşları, işletmeleri ve krallıklarıyla aynı kampanya dünyasında eşzamanlı oynar.
-- **Ortak Savaş ve Kuşatma Sunucu Havuzu:** Haritada başlayan meydan savaşları, kuşatmalar, haydut sığınakları, arena/turnuvalar ve han/kale sahneleri arka plandaki WSE2 sahne sunucularında (SQLite IPC ile) eşzamanlı oynanır.
-- **IP Gizli Steam Bağlantısı (Steam SDR):** [golauncher/](golauncher/) Go başlatıcısı, Steam Lobby ve Steam Networking Messages rölesi üzerinden port açmadan ve oyuncu IP adreslerini ifşa etmeden bağlantı kurar.
-- **Native Uyumluluğu:** Görevler, diyaloglar, şehir/köy menüleri, ticaret, esaret/fidye, evlilik/şölen, oyuncu krallıkları, paralı askerlik/vasallık ve çoklu dil desteği (`TR`, `EN`, `DE`, `ES`, `FR`, `PL`, `RU`, `ZH`).
-- **Dünya Kuralları:** Savaş boyutu, dövüş hızı, oyuncu hasarı, dost ateşi, lord katılım kuralı, ganimet çarpanı ve düşünce askerle devam etme ayarları başlatıcıdan dünya bazlı seçilebilir.
+> **Creator:** OmerF-CS  
+> **License:** [CC BY-NC-SA 4.0](LICENSE) — Free to use, share, and adapt for non-commercial projects and mods as long as you credit **OmerF-CS** and link back to this repository. Commercial use requires prior written permission.
 
 ---
 
-## Klasör Yapısı / Repository Layout
+## Features
 
-| Klasör | İçerik |
+- **Shared Calradia Campaign Map:** All players roam the same live world map simultaneously with their own persistent parties, inventories, companions, enterprises, fiefs, and kingdoms.
+- **Dedicated Battle & Siege Server Pool:** Field battles, sieges, bandit lairs, arenas/tournaments, tavern scenes, and lord's halls run concurrently on background WSE2 scene servers coordinated via SQLite IPC (`module_files/lua/`).
+- **IP-Hidden Steam SDR Networking:** The pure-Go launcher (`golauncher/`) connects players over Steam Lobbies and Steam Networking Messages (SDR relay) — no port forwarding required and no player IP exposure.
+- **Native Campaign Parity:** Quests, dialogs, town/village menus, trading, captivity & ransoms, feasts & marriage, player kingdoms, mercenary/vassal gameplay, and multi-language support (`EN`, `TR`, `DE`, `ES`, `FR`, `PL`, `RU`, `ZH`).
+- **Configurable World Rules:** Per-world settings in the launcher for battle size, combat speed, player damage, friendly fire, lord battle-joining rules, loot multiplier, and continue-as-soldier on knockdown.
+
+---
+
+## Repository Layout
+
+| Directory | Contents |
 |---|---|
-| `module_system/` | Warband Module System + `module_coop_*.py` co-op kampanya ve savaş betikleri, `variables.txt` kayıt uyumluluk tohumu |
-| `module_files/` | WSE2 Lua IPC/dil betikleri (`lua/`), çoklu dil CSV dosyaları (`languages/`), `module.ini`, sosyal animasyon/ses kaynakları ve sunucu şablon ayarları |
-| `golauncher/` | Saf Go (standart kütüphane) masaüstü başlatıcı, Steam SDR tüneli ve web arayüzü (`ui/`) |
-| `tools/` | Derleme, paketleme, dil üretimi (`make_languages.py`) ve otomatik doğrulama/test betikleri |
-| `docs/` | Protokol, değişiklik günlüğü (`CHANGELOG.md`), Native özellik matrisi ve savaş mimarisi dokümanları |
+| `module_system/` | Warband Module System + `module_coop_*.py` co-op campaign & battle scripts, plus the `variables.txt` savegame compatibility seed |
+| `module_files/` | WSE2 Lua IPC & text modules (`lua/`), multi-language CSVs (`languages/`), `module.ini`, social animation/sound assets, and server config templates |
+| `golauncher/` | Pure-Go (`go 1.24`, stdlib-only) desktop launcher, Steam SDR tunnel, and web UI (`ui/`) |
+| `tools/` | Build, packaging, localization generator (`make_languages.py`), and automated verification/test scripts |
+| `docs/` | Protocol specification (`PROTOCOL.md`), changelog (`CHANGELOG.md`), Native feature matrix, and combat architecture docs |
 
-*(Derlenmiş oyun dosyaları, WSE2 ikilileri, `CoopCampaignLauncher.exe`, kayıt dosyaları ve loglar git reposuna dahil edilmez — hazır kurulum paketleri **Releases** bölümünde paylaşılır.)*
+*(Compiled module `.txt` outputs, WSE2 executables, `CoopCampaignLauncher.exe`, saves, and logs are excluded from Git — playable packages are distributed via Steam Workshop / GitHub Releases.)*
 
 ---
 
-## Derleme / Building from Source
+## Building from Source
 
-### Gereksinimler
-- Mount & Blade: Warband (1.174) + WSE2
-- Python 2.7 (Warband Module System derleyici) + Python 3.10+ (yardımcı araçlar ve testler)
-- Go 1.24+ (`golauncher/` derlemesi için)
+### Requirements
+- Mount & Blade: Warband (`v1.174`) + WSE2
+- Python 2.7 (for the Warband Module System compiler) + Python 3.10+ (for build/test tools)
+- Go 1.24+ (for `golauncher/`)
 
-### Adımlar
-1. `module_system/module_info.py` içindeki `export_dir` yolunu kendi Warband `Modules/CoopCampaign/` klasörüne göre ayarla.
-2. Module System'i derle:
+### Steps
+1. Set `export_dir` in `module_system/module_info.py` to your Warband `Modules/CoopCampaign/` directory.
+2. Compile the Module System:
    ```bat
    cd module_system
    build_module.bat
    ```
-3. Go başlatıcıyı derle:
+3. Build the Go launcher:
    ```bat
    cd golauncher
    go build -ldflags="-H windowsgui" -o CoopCampaignLauncher.exe .
    ```
-4. `module_files/` içeriğini mod klasörüne kopyala (veya `tools/` altındaki doğrulama/paketleme betiklerini çalıştır).
+4. Copy `module_files/` into your target module directory (or use the packaging/validation scripts in `tools/`).
 
 ---
 
-## Başka Modlara Uyarlama / Porting to Other Mods
+## Porting to Other Mods
 
-> **Oyuncular için not / Note for players:** Bu mod doğrudan başka bir modun (ör. Gekokujo, Diplomacy, Floris vb.) klasörüne kopyala-yapıştır yapılarak birleştirilemez; Warband modları bağımsız tam derlenmiş dosyalar kullanır.
+> **Note for players:** You cannot drag-and-drop this mod onto another mod's folder (such as Gekokujo, Diplomacy, Floris, etc.). Warband mods ship standalone compiled files and do not stack.
 
-**Mod geliştiricileri (Modders)** ise bu repoyu temel alarak kendi modlarına veya kaynak kodu açık başka Warband modlarına co-op desteği ekleyebilir:
+**Mod developers** are welcome to use this repository as a foundation to bring co-op campaign support to their own mods or other open-source Warband mods:
 
-- **Doğrudan yeniden kullanılabilen altyapı / Reusable core infrastructure:**
-  - `golauncher/` — IP gizli Steam SDR tüneli, lobi yönetimi, dünya kuralları ve savaş sunucusu havuzu yönetimi
-  - `module_files/lua/` — WSE2 kampanya ↔ savaş sunucusu SQLite IPC köprüsü
-  - Oyuncu parti havuzu (`p_coop_player_00..15`), ağ mesaj protokolü, senkronizasyon, esaret/takas ve ortak savaş akışı iskeleti
-- **Hedef moda göre uyarlanması gerekenler / What needs porting per mod:**
-  - Hedef modun kendi **Module System (`.py`) kaynak kodu** gereklidir.
-  - Modun kendi haritası, fraksiyon/şehir/asker/eşya aralıkları, özel menüleri, diyalogları ve özel sistemleri `module_coop_*.py` betikleriyle birleştirilmelidir.
+- **Reusable core infrastructure:**
+  - `golauncher/` — IP-hidden Steam SDR relay tunnel, lobby handling, world rules, and battle server pool management
+  - `module_files/lua/` — WSE2 campaign ↔ scene server SQLite IPC bridge
+  - Player party pool (`p_coop_player_00..15`), network message protocol, synchronization, captivity/trading, and shared battle flow architecture
+- **Per-mod porting work required:**
+  - You must have the target mod's **Module System (`.py`) source code**.
+  - The target mod's map, faction/center/troop/item ranges, custom menus, dialogs, and custom mechanics must be integrated with `module_coop_*.py`.
 
 ---
 
-## Lisans ve Atıf / License & Attribution
+## License & Attribution
 
-Bu projedeki özgün co-op kodu, Go başlatıcısı, Lua betikleri ve ek kaynaklar **OmerF-CS** tarafından oluşturulmuştur ve **[CC BY-NC-SA 4.0](LICENSE)** ile lisanslanmıştır. Üçüncü taraf bileşenler (Warband Native Module System, WSE2, Steamworks SDK) kendi lisanslarına tabidir; detaylar için [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) dosyasına bakın.
+Original co-op scripts, Go launcher, Lua IPC modules, localization tooling, and custom assets are created by **OmerF-CS** and licensed under **[CC BY-NC-SA 4.0](LICENSE)**.
+
+Third-party components (Mount & Blade: Warband Native Module System, WSE2, Steamworks SDK, Go standard library) retain their respective licenses; see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
