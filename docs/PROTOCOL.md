@@ -103,7 +103,7 @@ Sunucu taraflara ait paket yuvalarını 10’dan başlayarak sayfalar. Sepet far
 
 | No | Sabit (`module_coop_constants.py`) | Yön | Ad | Alanlar (sıralı, bit genişliğiyle) | Sunucu / İstemci Davranışı |
 |----|------------------------------------|-----|----|------------------------------------|----------------------------|
-| 100 | `coop_ev_c2s_hello` | Oyuncu → Sunucu | `C2S_HELLO` | `mod_version` (16 bit), `protocol_version` (16 bit) | Sunucu sürümü doğrular; uyuşmazsa `201` (`coop_kick_version_mismatch`) ile çıkarır, uyuşursa `slot_player_coop_state = 2` yapar |
+| 100 | `coop_ev_c2s_hello` | Oyuncu → Sunucu | `C2S_HELLO` | `mod_version` (16 bit), `protocol_version` (16 bit), `host_key` (24 bit, v54c) | Sunucu sürümü doğrular; uyuşmazsa `201` (`coop_kick_version_mismatch`) ile çıkarır, uyuşursa `slot_player_coop_state = 2` yapar |
 | 200 | `coop_ev_s2c_welcome` | Sunucu → Oyuncu | `S2C_WELCOME` | `mod_version` (16 bit), `protocol_version` (16 bit), `party_no` (16 bit) | Katılan oyuncuya gönderilir; istemci `party_no`'yu kaydedip kamerayı odaklar ve `100` (`C2S_HELLO`) ile yanıtlar |
 | 201 | `coop_ev_s2c_kick` | Sunucu → Oyuncu | `S2C_KICK` | `reason_code` (8 bit: `1`=dolu, `2`=sürüm uyumsuz, `3`=geçersiz) | Sunucu `kick_player` öncesi gönderir; istemci Türkçe sebep mesajı gösterir |
 
@@ -502,3 +502,48 @@ v40 ve öncesiyle bağlanmaz.
 
 - 204 `S2C_PARTY_SYNC`: koruma baytından sonra yeni alan `ack` (10): sunucunun yanıtladığı son birlik isteğinin numarası.
 - 116 `C2S_PARTY_UPGRADE`, sayı 0: `old` alanı (10) isteğin numarasıdır (1-1023). v51'in 1,2 saniyelik beklemesi kalktı.
+
+## Protokol 53 (v53)
+
+- 120 `C2S_GARRISON_SYNC`: merkezden sonra `serial` (10, 1-1023, daire) ve `done` (1), sonra eskisi gibi `ns`, satırlar, `np`, satırlar. İleti başına en çok 63 + 63 satır, fazlası yeni iletide. `done` = 1: lordla olan pencere kapandı, masa temizlenir.
+- 103 `C2S_TRADE`: `n` alanından sonra `serial` (10). 213 `S2C_INVENTORY`: `n` alanından sonra `ack` (10), sunucunun işlediği son 103 numarası. İstemci kendi envanterinde beklediği numara gelene kadar, en çok 5 saniye, ötekileri kullanmaz.
+- `coop_bits_stacks` 7 bit (204, 209, 120): 64 yığın.
+- Oyuncu yuvaları 791, 792. Parti yuvaları 2190, 2191. İstemci asker yuvası 6000 + tür x 3 + 1: çözücünün talebi, + 2: pencere açılırkenki hazır sayısı.
+
+## Protokol 54 (v54)
+
+- 213 `S2C_INVENTORY`: Envanter Yönetimi 10 (96–119. yuvalar) için 2. parça desteği. `gold = 16777215` (ekleme işaretçisi) geldiğinde istemci mevcut 0..95 yuvalarını ve altını sıfırlamadan gelen 96+ yuvalarını ekler.
+- Savaş dosyasına `@combat_ai` eklendi (1 zayıf, 2 orta, 3 iyi -> `options_set_combat_ai`).
+- `[Coop]` yeni INI kuralları: `bandit_scale` (50/100/150/200), `campaign_ai` (1/2/3), `combat_ai` (1/2/3), `time_speed` (50/100/150/200), `cheats` (0/1/2). Steam lobi alanına `cheats` (`0`/`1`) eklendi.
+- Yerel konsol komutları: `wpause` / `wresume` (sadece Ev Sahibi; `[COOP] PAUSE_STATE: 1|0`).
+- Parti yuvaları 2192, 2193 (`phantom_sig`/`cnt`), 2194, 2195 (`pause_x`/`y`). Kayıt şeması 1601 korunur.
+- v54b: biçim değişmedi. Ekleme parçasının işaretçisi `coop_inv_append_gold`. Oyuncu yuvası 793: 248'in uzak lord imleci.
+- v54c: 100 `C2S_HELLO` sonuna `host_key` (24): ev sahibinin oyununda başlatıcının sayısı, konukta 0. `[Coop] host_key` iki INI dosyasına da yazılır (sunucuda oturum dosyası, istemcide `client/rgl_config.ini`). Protokol 54 kaldı, v54 ve v54b ile uyum kimliği farklıdır.
+- v54d: 248'deki "bağlı olduğu birlik + 1" (16) alanının üst iki biti işaret oldu: 32768 = orada esir, 16384 = oyunda değil. Uzunluk değişmedi. Ajan yuvası 111, oyuncu yuvası 794, parti yuvası 2196 (yalnız istemci).
+- v55 (protokol 55): 141 ve 252/5 satırlarında ne = 3 toprak (kimlik = yer). 144'te `coop_act_chess` (13): ne (4: 0 tuş, 1 davet, 2 hamle, 3 bırak), nereden ya da bahis sırası (6), nereye (6), terfi (3). 145 tür 6: 1 bahis penceresi (ad), 2 tahta: sen (2: 0 beyaz, 1 siyah, 2 izleyen), sıra (2), durum (4), neden (4), son hamle (7+7), süre sn (8), bahis (12), 11 x 24 bit (kare başına 4), hamle sayısı (8), her biri nereden + 64 * nereye (12), iki ad. SOCIAL işlem 19: a kazananın uid'si, b işlem * 65536 + bahis, c merkez yerine kaybedenin uid'si. Oyuncu yuvaları 7640-7649.
+- v56 (protokol 56): dünya siyaseti (tür 0) her iletide bir krallık taşır, sayıdan sonra kaos biti (1). Krallık adı iletisi Native ve şehir krallıkları için de gider.
+- v56b (protokol 56): ileti düzeni değişmedi. 140 türü 3'te ilk sayı 2 ise istemci yalnız çantasını ister. Satranç taşları sahne eşyasıdır, iletileri motorundur. v56 ile v56b dosyaları farklı olduğu için birbirine bağlanamaz.
+
+## Protokol 61 (v57–v61)
+
+v57, v58, v59 ve v60 ayrı paket olarak çıkmadı, düzenleri v61 ile birlikte geldi.
+
+| No | Yön | Ad | Alanlar |
+|---|---|---|---|
+| 146 | Sahne → Oyuncu | `S2C_BTL_DRESS` | ajan (16), baş, gövde, ayak, el + 1 (16'şar): bir kahramanın sahnede giydikleri. Üç kez yollanır |
+| 147 | Sunucu → Oyuncu | `S2C_TRAVEL` | oyuncu birliği (5), moral (7), yük kg (14), heybedeki at (8), kahraman sayısı (5), her kahraman: asker (16), binicilik, atletizm, iz bulma (4'er), atlı mı (1) |
+| 148 | Oyuncu → Sunucu | `C2S_START` | tür (4), krallık (16): kimin yerine geçilebilir? |
+| 149 | Sunucu → Oyuncu | `S2C_START` | tür (4), sıra (8, 255 = bitti), kim (16), durum (4), asker (16), sayılar (8, 8, 12, 12), ad |
+| 150 | Sunucu → Oyuncu | `S2C_RIDE` | 16 kez 5 bit: her oyuncu kiminle yol alıyor, 0 = kimseyle |
+| 151 | Sunucu → Oyuncu | `S2C_PACE` | haritanın hızı (4): 0 durdu, 1, 2, 3 |
+
+- 208 `S2C_NEED_CHAR`: sona seçilebilenler (4 bit, 1 arkadaş, 2 kral ve lord) ve yeniden seçme nedeni (4) eklendi.
+- 106 `C2S_CHAR_CREATE`: sona tür (4: 0 maceracı, 1 arkadaşın yanı, 2 kral, 4 lord) ve kim (16) eklendi.
+- 225: dükkân 7 = kervan. Merkez alanı kervanın birliğidir.
+- 111 `C2S_CAMP_ACTION`, eylem 6: 994–997 = haritayı durdur, 1x, 2x, 3x.
+- 201 `S2C_KICK`: neden 6 = karakteri saklanıyor, bütün yerler dolu.
+- `[Coop]` yeni INI kuralları: `start_roles` (1/2), `more_players` (1/2), `map_speed` (1/2/3), `map_speed_who` (1 ev sahibi, 2 herkes).
+- Yazmaç 127 yamalı programlarındır: haritanın zamanı onunla çarpılır (1, 2, 3). Hiçbir betik başka iş için kullanamaz.
+- `add_xp_to_troop` ile -15081508 (`coop_xp_wipe`) yalnız yamalı kampanya sunucusunda askerin tecrübesini siler.
+- Asker sırasının sonuna `trp_coop_caravan_00..15` ve `trp_coop_archive_00..48`, `trp_coop_archive_end` eklendi. Saklanan karakter arşiv askerinin 400–405 ve 420 sonrası yuvalarında durur (düzen 1, `module_coop_v60.py`).
+- Parti yuvaları 2199–2205. Oyuncu yuvaları 795–798. Asker yuvaları 300–302 (yalnız kervan satıcısı). Ajan yuvaları 112–117.

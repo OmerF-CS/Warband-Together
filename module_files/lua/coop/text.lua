@@ -6,13 +6,24 @@
 local M = {}
 
 local MAX_MEMO, WIDE, NARROW, SPOTS = 6000, 6, 3, 10
+local SIGNS = {["。"] = true, ["！"] = true, ["？"] = true} -- the end of a sentence in Chinese
+local FOLDERS = {"../../../WSE/CoopCampaign/", "%storage%/"}
 local english, tables = nil, {}
 local index, memo, memo_count, target = nil, {}, 0, nil
+local short = {} -- line = {text, depth}: such results, for as long as one line is worked on
+local cut = false -- v61b: too deep, what came out is not the last word and must not be kept
+local sure = {} -- lines that a text of the game stands behind, not only names in them
 
 local function read(code)
   if type(code) ~= "string" or not code:match("^%l%l%l?$") then return nil end
   if tables[code] then return tables[code] end
-  local file = io.open("%storage%/coop_text_" .. code .. ".txt", "rb")
+  -- v56b: %storage% of a game is a folder in Documents, only that of a server lies beside the game. Until v56 the lists
+  -- were looked for there, so no player ever had a translation. From here WSE2 may read everything below the game folder.
+  local file
+  for _, folder in ipairs(FOLDERS) do
+    file = io.open(folder .. "coop_text_" .. code .. ".txt", "rb")
+    if file then break end
+  end
   if not file then return nil end
   local all = file:read("*a")
   file:close()
@@ -155,6 +166,8 @@ local function build(host, own)
   local function add(key, line)
     local mine = own.text[key] or english.text[key]
     if not mine or line == "" then return end
+    line, mine = line:match("^%s*(.-)%s*$"), mine:match("^%s*(.-)%s*$") -- v61b: the spaces round it come from the line itself
+    if line == "" or mine == "" then return end
     if not line:find("{", 1, true) then
       if exact[line] == nil or exact[line] == line then exact[line] = plain(mine) end
       if mine ~= line and #line > 3 and not mine:find("{", 1, true) and (key:match("^trp_") or key:match("^p_") or key:match("^fac_")) then names[line] = names[line] or mine end
@@ -200,7 +213,7 @@ end
 
 local translate
 
-local function by_form(line, depth, least)
+local function by_form(line, depth, least, strict) -- strict: what stands in the registers has to be known as well
   local found, seen = {}, {}
   for _, width in ipairs({WIDE, NARROW}) do
     for i = 1, #line - width + 1 do
@@ -235,7 +248,10 @@ local function by_form(line, depth, least)
   local function said(one, loose)
     one.form.said = one.form.said or parse(one.form.mine) or {}
     local held = {}
-    for name, value in pairs(one.held) do held[name] = name:sub(1, 3) == "reg" and value or translate(value, depth + 1) end
+    for name, value in pairs(one.held) do
+      held[name] = name:sub(1, 3) == "reg" and value or translate(value, depth + 1)
+      if strict and name:sub(1, 3) ~= "reg" and not sure[value] then return nil end
+    end
     return #one.form.said > 0 and fill(one.form.said, held, one.answers, loose) or nil
   end
   for _, one in ipairs(found) do
@@ -243,7 +259,8 @@ local function by_form(line, depth, least)
     local text = said(one, false)
     if text then return text end
   end
-  return found[1] and said(found[1], true):gsub("  +", " ") or nil
+  local rest = found[1] and said(found[1], true)
+  return rest and rest:gsub("  +", " ") or nil
 end
 
 -- Names inside a line that nothing else recognises.
@@ -270,7 +287,7 @@ local function by_names(line)
 end
 
 -- Lines put together from several texts: one after the other, or a name and what belongs to it.
-local function by_pieces(line, depth)
+local function by_pieces(line, depth, complete) -- complete: only when every sentence is known
   local function split(mark, keep, whole) -- whole: no half sentence in one language and half in the other
     local out, from, any, left = {}, 1, false, false
     local function say(piece)
@@ -288,28 +305,101 @@ local function by_pieces(line, depth)
     out[#out + 1] = say(line:sub(from))
     return any and not (whole and left) and table.concat(out) or nil
   end
-  return split("%^+", 0) or split("[%.!%?] +", 1) or split(": +", 0) or split(", +", 0, true)
+  -- v61b: sentence after sentence. A text of the game may have several of them: the longest one that is known counts.
+  local function sentences()
+    local out, piece, gap, from, any, all, glued = {}, {}, {}, 1, false, true, 0
+    while #piece < 60 do
+      local a, b = line:find("[%.!%?\128-\255] +", from)
+      while a and line:byte(a) > 127 and not SIGNS[line:sub(a - 2, a)] do a, b = line:find("[%.!%?\128-\255] +", b + 1) end
+      if not a then break end
+      piece[#piece + 1], gap[#gap + 1] = line:sub(from, a), line:sub(a + 1, b)
+      from = b + 1
+    end
+    if from == 1 then return nil end
+    if from <= #line then piece[#piece + 1], gap[#gap + 1] = line:sub(from), "" end
+    local i = 1
+    while i <= #piece do
+      local function run(j)
+        local text = piece[i]
+        for k = i + 1, j do text = text .. gap[k - 1] .. piece[k] end
+        return text
+      end
+      local said, last = nil, i
+      for j = math.min(#piece, i + 7), i, -1 do
+        said = index.exact[run(j)]
+        if said then last = j; break end
+      end
+      if not said then
+        said = translate(piece[i], depth + 1)
+        if not sure[piece[i]] then
+          for j = math.min(#piece, i + 3), i + 1, -1 do
+            local text = run(j)
+            local more = by_form(text, depth + 1, #text * 0.5)
+            if more then said, last = more, j; break end
+          end
+          if last == i then -- two texts with no full stop between them ("... is unbearable The walls, ...")
+            local at = piece[i]:find(" ", 1, true)
+            while at and last == i do
+              for j = math.min(#piece, i + 7), i, -1 do
+                local text = run(j)
+                local rest, first = index.exact[text:sub(at + 1)], text:sub(1, at - 1)
+                if rest and #text - at > 20 then
+                  local head = translate(first, depth + 1)
+                  if sure[first] then said, last, all = head .. " " .. rest, j, all; glued = i; break end
+                end
+              end
+              if glued == i then break end
+              at = piece[i]:find(" ", at + 1, true)
+            end
+          end
+          if last == i and glued ~= i and piece[i]:find("[%a\128-\255]") then all = false end
+        end
+      end
+      if said ~= run(last) then any = true end
+      out[#out + 1] = said:match("^(.-)%s*$") .. gap[last]
+      i = last + 1
+    end
+    if complete and not all then return nil end
+    return any and table.concat(out) or nil, all
+  end
+  if complete then return sentences() end
+  return split("%^+", 0) or sentences() or split(": +", 0) or split(", +", 0, true)
 end
 
 translate = function(line, depth)
-  if line == "" or depth > 6 or not line:find("[%a\128-\255]") then return line end
+  if line == "" or not line:find("[%a\128-\255]") then return line end
   local known = memo[line]
   if known then return known end
+  if depth > 6 then cut = true; return line end
+  local once = short[line]
+  if once and once[2] <= depth then cut = true; return once[1] end
+  local before = cut
+  cut = false
   local said = index.exact[line]
+  local known_text = said ~= nil
   if not said then
     local lead, middle, tail = line:match("^(%s*)(.-)(%s*)$")
     local base, mark = middle:match("^(.-)([%.!%?:,]+)$")
-    if index.exact[middle] then said = lead .. index.exact[middle] .. tail
-    elseif base and index.exact[base] then said = lead .. index.exact[base] .. mark .. tail
+    local told, number = middle:match("^(.-%S)(%s*%(%-?%d+%)[%.!%?:,]*)$") -- "The populace is opposed to you (3)."
+    if index.exact[middle] then said, known_text = lead .. index.exact[middle] .. tail, true
+    elseif base and index.exact[base] then said, known_text = lead .. index.exact[base] .. mark .. tail, true
+    elseif told and index.exact[told] then said, known_text = lead .. index.exact[told] .. number .. tail, true
     elseif #line <= 4000 then
-      said = by_form(line, depth, #line * 0.3)
-      if not said and middle ~= line then said = lead .. translate(middle, depth + 1) .. tail end
-      said = said or by_pieces(line, depth) or by_form(line, depth, 10) or by_names(line)
+      if middle ~= line then
+        said = lead .. translate(middle, depth + 1) .. tail
+        known_text = sure[middle]
+      else
+        said = not line:find("^", 1, true) and by_pieces(line, depth, true) or by_form(line, depth, #line * 0.3) or by_form(line, depth, NARROW, true)
+        known_text = said ~= nil
+        said = said or by_pieces(line, depth) or by_form(line, depth, 10) or by_names(line)
+      end
     end
   end
   said = said or line
-  if memo_count >= MAX_MEMO then memo, memo_count = {}, 0 end
-  memo[line], memo_count = said, memo_count + 1
+  if memo_count >= MAX_MEMO then memo, memo_count, sure = {}, 0, {} end
+  if known_text then sure[line] = true end
+  if not cut or depth == 0 then memo[line], memo_count = said, memo_count + 1 else short[line] = {said, depth} end
+  cut = cut or before
   return said
 end
 
@@ -317,7 +407,7 @@ end
 function M.start(host, own)
   local pair = tostring(host) .. ">" .. tostring(own)
   if target == pair then return index and 1 or 0 end
-  target, index, memo, memo_count = pair, nil, {}, 0
+  target, index, memo, memo_count, sure = pair, nil, {}, 0, {}
   if host == own then return 0 end
   english = read("en")
   if not english then return 0 end
@@ -330,8 +420,31 @@ end
 
 function M.say(line)
   if not index or type(line) ~= "string" then return line end
+  cut, short = false, {}
+  -- WSE can return actual line breaks from the string register. The CSV
+  -- templates and the dialogue assembler use ^. Keep the original if unknown.
+  if line:find("[\r\n]") then
+    local normalized = line:gsub("\r\n", "^"):gsub("[\r\n]", "^")
+    local ok, said = pcall(translate, normalized, 0)
+    if not ok or said == normalized then return line end
+    local sep = line:match("\r\n") or line:match("[\r\n]")
+    return (said:gsub("%^", sep))
+  end
   local ok, said = pcall(translate, line, 0)
   return ok and said or line
+end
+
+-- A companion's introduction has three paragraphs, a retelling only the last two.
+-- The client uses its own Native strings even if the launcher's lists are absent.
+function M.story(line)
+  if type(line) ~= "string" then return 0, 0, "" end
+  local head, place, rest = line:match("^WTstory([ab]):(%d+)(.*)$")
+  if not head or #place > 5 then return 0, 0, "" end
+  local sep = "[%^\r\n]+"
+  local parts = (head == "a" and sep .. "WTstoryb:" .. place or "") .. sep .. "WTstoryc:" .. place
+  local tail = rest:match("^" .. parts .. "(.*)$")
+  if not tail or (tail ~= "" and not tail:match("^" .. sep)) then return 0, 0, "" end
+  return head == "a" and 1 or 2, tonumber(place), M.say(tail)
 end
 
 function M.on() return index and 1 or 0 end
@@ -348,6 +461,6 @@ function M.world(place, own)
   return 0
 end
 
-function M.stop() target, index, memo, memo_count, tables = nil, nil, {}, 0, {} end
+function M.stop() target, index, memo, memo_count, tables, sure = nil, nil, {}, 0, {}, {} end
 
 return M

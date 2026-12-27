@@ -14,7 +14,7 @@ from header_triggers import *
 from module_constants import *
 
 from module_coop_constants import *
-from module_coop_v46 import own_words
+from module_coop_v46 import own_words, own_dialogue
 
 def _txt(var, text, x, y, size=1000, color=0xFFFFFF):
   return [
@@ -451,7 +451,7 @@ coop_presentations = [
 
       # Dialogue line
       (dict_get_str, s2, "$g_coop_dlg_dict", "@l", "@..."),
-    ] + own_words(s2) + [
+    ] + own_dialogue() + [
       (create_text_overlay, ":t_line", s2, tf_scrollable),
       (overlay_set_color, ":t_line", 0x22160A),
       (position_set_x, pos1, 1000), (position_set_y, pos1, 1000),

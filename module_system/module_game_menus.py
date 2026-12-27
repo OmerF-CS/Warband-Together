@@ -59,7 +59,7 @@ game_menus = [
  You feel that finally, you hold the key of your destiny in your hands, free to choose as you will,\
  and that whatever course you take, great adventures will await you. Drawn by the stories you hear about Calradia and its kingdoms, you...",
     "none",
-    [],
+    [(try_begin), (eq, "$g_coop_st_go", 1), (assign, "$g_coop_st_go", 0), (call_script, "script_coop_start_phase_2_5"), (try_end)], # v61b, module_coop_v58.py
     [
       ("town_1",[(eq, "$current_startup_quest_phase", 0),],"join a caravan to Praven, in the Kingdom of Swadia.",
        [
@@ -5010,8 +5010,8 @@ game_menus = [
     "You are helping the {s2} against the {s1}. You have {reg10} troops fit for battle against the enemy's {reg11}.",
     "none",
     [                
-        (str_store_party_name, 1,"$g_enemy_party"),
-        (str_store_party_name, 2,"$g_ally_party"),
+        (try_begin), (gt, "$g_enemy_party", 0), (party_is_active, "$g_enemy_party"), (str_store_party_name, 1, "$g_enemy_party"), (try_end),
+        (try_begin), (gt, "$g_ally_party", 0), (party_is_active, "$g_ally_party"), (str_store_party_name, 2, "$g_ally_party"), (try_end),
 
         (call_script, "script_encounter_calculate_fit"),                
 
@@ -7114,8 +7114,8 @@ game_menus = [
         (select_enemy,1),
         (assign, "$g_enemy_party", "$g_encountered_party_2"),
         (assign, "$g_ally_party", "$g_encountered_party"),
-        (str_store_party_name, 1,"$g_enemy_party"),
-        (str_store_party_name, 2,"$g_ally_party"),
+        (try_begin), (gt, "$g_enemy_party", 0), (party_is_active, "$g_enemy_party"), (str_store_party_name, 1, "$g_enemy_party"), (try_end),
+        (try_begin), (gt, "$g_ally_party", 0), (party_is_active, "$g_ally_party"), (str_store_party_name, 2, "$g_ally_party"), (try_end),
         (call_script, "script_encounter_calculate_fit"),
         (try_begin),
           (eq, "$g_siege_first_encounter", 1),
@@ -8440,6 +8440,7 @@ game_menus = [
           (try_for_range, ":cur_goods", trade_goods_begin, trade_goods_end),
             (store_add, ":cur_price_slot", ":cur_goods", ":item_to_price_slot"),
             (party_get_slot, ":cur_price", ":bound_town", ":cur_price_slot"),
+            (val_max, ":cur_price", 1),
             (call_script, "script_center_get_production", ":bound_town", ":cur_goods"),
             (assign, ":cur_probability", reg0),
             (call_script, "script_center_get_consumption", ":bound_town", ":cur_goods"),
@@ -8452,10 +8453,12 @@ game_menus = [
             #(set_item_probability_in_merchandise,":cur_goods",":cur_probability"),						  
 			(val_add, ":total_probability", ":cur_probability"),
           (try_end),
+          (val_max, ":total_probability", 1),
 
           (try_for_range, ":cur_goods", trade_goods_begin, trade_goods_end),
             (store_add, ":cur_price_slot", ":cur_goods", ":item_to_price_slot"),
             (party_get_slot, ":cur_price", ":bound_town", ":cur_price_slot"),
+            (val_max, ":cur_price", 1),
             (call_script, "script_center_get_production", ":bound_town", ":cur_goods"),
             (assign, ":cur_probability", reg0),
             (call_script, "script_center_get_consumption", ":bound_town", ":cur_goods"),
@@ -14960,6 +14963,8 @@ def _coop_wrap_client(ops, client_ops):
     (try_end),
   ]
 
+from module_coop_v58 import coop_v58_start_options
+
 def _coop_fix_char_menu(m):
   m = list(m)
   opts = []
@@ -14979,6 +14984,7 @@ def _coop_fix_char_menu(m):
           new_c.append(op)
       o[3] = new_c
     opts.append(tuple(o))
+  if m[0] == "start_phase_2": opts += coop_v58_start_options # v58
   m[5] = opts
   return tuple(m)
 
@@ -15896,3 +15902,9 @@ from module_coop_life import coop_life_menus
 game_menus += coop_life_menus
 from module_coop_v46 import coop_v46_menus
 game_menus += coop_v46_menus
+from module_coop_v59 import coop_v59_menus
+game_menus += coop_v59_menus
+
+# COOP v56: the kingdoms of the towns stand behind the others
+from module_coop_v56 import widen
+widen(game_menus)

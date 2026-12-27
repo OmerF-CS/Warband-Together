@@ -173,6 +173,7 @@ _campaign = [
     (str_store_string, s60, "@[COOP] Savas ayari: battle_size={reg1} native_fields={reg2} (server_config.ini, [Coop])"),
     (call_script, "script_coop_server_log"),
     (call_script, "script_coop_world_rules"),
+    (call_script, "script_coop_pace_loaded"), # v61
   ]),
 
   # A place in the spoils: 30 of 100 in equal parts, 70 by what each one did. INPUT: own score, all scores, winners
@@ -275,6 +276,10 @@ _server = [
     (dict_get_int, "$g_coop_btl_pdmg", ":d", "@player_damage", 100),
     (val_clamp, "$g_coop_btl_pdmg", 25, 101),
     (dict_get_int, "$g_coop_btl_as_soldier", ":d", "@soldier", 1), # v49: 2 = whoever falls only looks on
+    (dict_get_int, ":bai", ":d", "@combat_ai", 2), # v54: 1 poor, 2 average, 3 good -> engine 2/1/0
+    (val_clamp, ":bai", 1, 4),
+    (store_sub, ":eng_bai", 3, ":bai"),
+    (options_set_combat_ai, ":eng_bai"),
     (dict_get_int, "$g_coop_btl_kit", ":d", "@kit", 0),
     (dict_get_int, "$g_coop_btl_kit_side", ":d", "@kit_side", 0),
     (assign, "$g_coop_btl_field_seq", 0),

@@ -4031,14 +4031,6 @@
 "pl": "Wygraj turniej, a dostaniesz {reg3} denarów za każde postawione teraz 100.{reg1? Postawiłeś już na siebie {reg1} denarów i w razie wygranej zarobisz {reg2}.:} Ile chcesz postawić?",
 "ru": "Выиграйте турнир и получите {reg3} динаров за каждые 100, поставленные сейчас.{reg1? Вы уже поставили на себя {reg1} динаров и при победе получите {reg2}.:} Сколько хотите поставить?"
 },
-"With somebody beside you: F7: raise a cup together. F8: arm wrestling. F9: drinking contest.": {
-"cns": "身边有人时：F7：一起举杯。F8：掰手腕。F9：拼酒。",
-"de": "Mit jemandem neben Euch: F7: gemeinsam anstoßen. F8: Armdrücken. F9: Wetttrinken.",
-"es": "Con alguien a tu lado: F7: brindar juntos. F8: pulso. F9: concurso de bebida.",
-"fr": "Avec quelqu'un près de vous : F7 : trinquer ensemble. F8 : bras de fer. F9 : concours de boisson.",
-"pl": "Gdy ktoś jest obok: F7: wspólny toast. F8: siłowanie na rękę. F9: zawody w piciu.",
-"ru": "Если рядом кто-то есть: F7: выпить вместе. F8: армрестлинг. F9: кто кого перепьёт."
-},
 "You agreed to fight together in the next nearby battle within 60 seconds.": {
 "cns": "你们同意在60秒内于附近的下一场战斗中并肩作战。",
 "de": "Ihr kämpft in der nächsten Schlacht in der Nähe zusammen, falls sie binnen 60 Sekunden beginnt.",
@@ -6246,5 +6238,873 @@
 "fr": "{s1} (porté)",
 "pl": "{s1} (założone)",
 "ru": "{s1} (надето)"
+},
+"[PAUSE] The host paused the campaign map.": {
+"cns": "[PAUSE] 主机暂停了战役地图。",
+"de": "[PAUSE] Der Host hat die Karte angehalten.",
+"es": "[PAUSE] El anfitrión ha pausado el mapa.",
+"fr": "[PAUSE] L'hôte a mis la carte en pause.",
+"pl": "[PAUSE] Host wstrzymał mapę.",
+"ru": "[PAUSE] Хост поставил карту на паузу."
+},
+"[PAUSE] The host resumed the campaign map.": {
+"cns": "[PAUSE] 主机恢复了战役地图。",
+"de": "[PAUSE] Der Host lässt die Karte weiterlaufen.",
+"es": "[PAUSE] El anfitrión ha reanudado el mapa.",
+"fr": "[PAUSE] L'hôte a relancé la carte.",
+"pl": "[PAUSE] Host wznowił mapę.",
+"ru": "[PAUSE] Хост снял карту с паузы."
+},
+"[TIME] The host paused the campaign map.": {
+"cns": "[TIME] 主机暂停了战役地图。",
+"de": "[TIME] Der Host hat die Karte angehalten.",
+"es": "[TIME] El anfitrión ha pausado el mapa.",
+"fr": "[TIME] L'hôte a mis la carte en pause.",
+"pl": "[TIME] Host wstrzymał mapę.",
+"ru": "[TIME] Хост поставил карту на паузу."
+},
+"[TIME] The host resumed the campaign map.": {
+"cns": "[TIME] 主机恢复了战役地图。",
+"de": "[TIME] Der Host lässt die Karte weiterlaufen.",
+"es": "[TIME] El anfitrión ha reanudado el mapa.",
+"fr": "[TIME] L'hôte a relancé la carte.",
+"pl": "[TIME] Host wznowił mapę.",
+"ru": "[TIME] Хост снял карту с паузы."
+},
+"[TIME] Map speed set to {reg1}%.": {
+"cns": "[TIME] 地图速度设为 {reg1}%。",
+"de": "[TIME] Kartentempo: {reg1}%.",
+"es": "[TIME] Velocidad del mapa: {reg1}%.",
+"fr": "[TIME] Vitesse de la carte : {reg1}%.",
+"pl": "[TIME] Szybkość mapy: {reg1}%.",
+"ru": "[TIME] Скорость карты: {reg1}%."
+},
+"Host: Resume campaign map (Ctrl+P).": {
+"cns": "主机：恢复战役地图（Ctrl+P）。",
+"de": "Host: Karte weiterlaufen lassen (Strg+P).",
+"es": "Anfitrión: reanudar el mapa (Ctrl+P).",
+"fr": "Hôte : relancer la carte (Ctrl+P).",
+"pl": "Host: wznów mapę (Ctrl+P).",
+"ru": "Хост: снять карту с паузы (Ctrl+P)."
+},
+"Host: Pause campaign map (Ctrl+P).": {
+"cns": "主机：暂停战役地图（Ctrl+P）。",
+"de": "Host: Karte anhalten (Strg+P).",
+"es": "Anfitrión: pausar el mapa (Ctrl+P).",
+"fr": "Hôte : mettre la carte en pause (Ctrl+P).",
+"pl": "Host: wstrzymaj mapę (Ctrl+P).",
+"ru": "Хост: поставить карту на паузу (Ctrl+P)."
+},
+"Host: Map speed {reg1}% -> {reg2}% (Ctrl+-/+).": {
+"cns": "主机：地图速度 {reg1}% -> {reg2}%（Ctrl+-/+）。",
+"de": "Host: Kartentempo {reg1}% -> {reg2}% (Strg+-/+).",
+"es": "Anfitrión: velocidad del mapa {reg1}% -> {reg2}% (Ctrl+-/+).",
+"fr": "Hôte : vitesse de la carte {reg1}% -> {reg2}% (Ctrl+-/+).",
+"pl": "Host: szybkość mapy {reg1}% -> {reg2}% (Ctrl+-/+).",
+"ru": "Хост: скорость карты {reg1}% -> {reg2}% (Ctrl+-/+)."
+},
+"{s55} joined {s56}. {s57} now rules {s58}!": {
+"cns": "{s55} 加入了 {s56}。{s57} 现在统治 {s58}！",
+"de": "{s55} hat sich {s56} angeschlossen. {s57} herrscht nun über {s58}!",
+"es": "{s55} se ha unido a {s56}. ¡{s57} gobierna ahora {s58}!",
+"fr": "{s55} a rejoint {s56}. {s57} règne désormais sur {s58} !",
+"pl": "{s55} dołącza do: {s56}. {s57} rządzi teraz: {s58}!",
+"ru": "{s55} присоединяется к {s56}. Теперь {s58} правит {s57}!"
+},
+"Betrothal to {s5} expires.": {
+"cns": "与 {s5} 的婚约已失效。",
+"de": "Die Verlobung mit {s5} ist erloschen.",
+"es": "El compromiso con {s5} ha vencido.",
+"fr": "Les fiançailles avec {s5} ont expiré.",
+"pl": "Zaręczyny z {s5} wygasły.",
+"ru": "Помолвка с {s5} расторгнута."
+},
+"This man is wanted by a lord. Only the one who was given the task can fight him.": {
+"cns": "有位领主正在通缉此人。只有接下任务的人才能与他战斗。",
+"de": "Ein Fürst lässt diesen Mann suchen. Nur wer den Auftrag bekommen hat, kann gegen ihn kämpfen.",
+"es": "Un señor busca a este hombre. Solo quien recibió la misión puede luchar contra él.",
+"fr": "Un seigneur recherche cet homme. Seul celui qui a reçu la mission peut le combattre.",
+"pl": "Tego człowieka ściga pewien lord. Walczyć z nim może tylko ten, kto dostał zadanie.",
+"ru": "Этого человека разыскивает лорд. Сразиться с ним может только тот, кто получил задание."
+},
+"With somebody beside you: F7: raise a cup together. F8: arm wrestling. F9: drinking contest. F10: chess.": {
+"cns": "身边有人时：F7：一起举杯。F8：掰手腕。F9：拼酒。 F10：下棋。",
+"de": "Mit jemandem neben Euch: F7: gemeinsam anstoßen. F8: Armdrücken. F9: Wetttrinken. F10: Schach.",
+"es": "Con alguien a tu lado: F7: brindar juntos. F8: pulso. F9: concurso de bebida. F10: ajedrez.",
+"fr": "Avec quelqu'un près de vous : F7 : trinquer ensemble. F8 : bras de fer. F9 : concours de boisson. F10 : échecs.",
+"pl": "Gdy ktoś jest obok: F7: wspólny toast. F8: siłowanie na rękę. F9: zawody w piciu. F10: szachy.",
+"ru": "Если рядом кто-то есть: F7: выпить вместе. F8: армрестлинг. F9: кто кого перепьёт. F10: шахматы."
+},
+"Lands": {
+"cns": "领地",
+"de": "Ländereien",
+"es": "Tierras",
+"fr": "Terres",
+"pl": "Ziemie",
+"ru": "Земли"
+},
+"{s1} (town)": {
+"cns": "{s1}（城市）",
+"de": "{s1} (Stadt)",
+"es": "{s1} (ciudad)",
+"fr": "{s1} (ville)",
+"pl": "{s1} (miasto)",
+"ru": "{s1} (город)"
+},
+"{s1} (castle with its village)": {
+"cns": "{s1}（城堡及其村庄）",
+"de": "{s1} (Burg mit ihrem Dorf)",
+"es": "{s1} (castillo con su aldea)",
+"fr": "{s1} (château et son village)",
+"pl": "{s1} (zamek z wioską)",
+"ru": "{s1} (замок с деревней)"
+},
+"{s1} (village)": {
+"cns": "{s1}（村庄）",
+"de": "{s1} (Dorf)",
+"es": "{s1} (aldea)",
+"fr": "{s1} (village)",
+"pl": "{s1} (wioska)",
+"ru": "{s1} (деревня)"
+},
+"Two sworn men of the same kingdom can trade lands. Not during a siege or a raid. The court of a king stays.": {
+"cns": "效忠同一王国的两人可以交换领地。围城或劫掠期间不行。国王的宫廷不能交换。",
+"de": "Zwei Vasallen desselben Königreichs können Land tauschen. Nicht während Belagerung oder Plünderung. Der Hof des Königs bleibt.",
+"es": "Dos vasallos del mismo reino pueden cambiar tierras. No durante un asedio o saqueo. La corte del rey se queda.",
+"fr": "Deux vassaux du même royaume peuvent échanger des terres. Pas pendant un siège ou un pillage. La cour du roi reste.",
+"pl": "Dwaj wasale tego samego królestwa mogą wymieniać ziemie. Nie podczas oblężenia ani grabieży. Dwór króla zostaje.",
+"ru": "Землями могут меняться двое присягнувших одному королевству. Не во время осады или набега. Двор короля не отдают."
+},
+"{s2} gave {s1} to {s3} in a trade.": {
+"cns": "{s2} 在交易中把 {s1} 交给了 {s3}。",
+"de": "{s2} hat {s1} im Tausch an {s3} gegeben.",
+"es": "{s2} entregó {s1} a {s3} en un trato.",
+"fr": "{s2} a cédé {s1} à {s3} lors d'un échange.",
+"pl": "{s2} oddaje {s1} w wymianie. Nowy pan: {s3}.",
+"ru": "{s2} отдаёт {s1} по обмену. Новый владелец: {s3}."
+},
+"Nobody is close enough to play chess. Walk up to another player.": {
+"cns": "附近没有人可以下棋。请走到另一名玩家身边。",
+"de": "Niemand ist nah genug für eine Partie Schach. Geht zu einem anderen Spieler.",
+"es": "No hay nadie cerca para jugar al ajedrez. Acércate a otro jugador.",
+"fr": "Personne n'est assez près pour jouer aux échecs. Approchez-vous d'un autre joueur.",
+"pl": "Nikt nie jest dość blisko, by zagrać w szachy. Podejdź do innego gracza.",
+"ru": "Рядом нет никого для игры в шахматы. Подойдите к другому игроку."
+},
+"{s1} is busy.": {
+"cns": "{s1} 正忙。",
+"de": "{s1} ist beschäftigt.",
+"es": "{s1} está ocupado.",
+"fr": "{s1} est occupé.",
+"pl": "{s1} jest zajęty.",
+"ru": "{s1} сейчас занят."
+},
+"One of you does not have that much money.": {
+"cns": "你们当中有人没有那么多钱。",
+"de": "Einer von euch hat nicht so viel Geld.",
+"es": "Uno de los dos no tiene tanto dinero.",
+"fr": "L'un de vous n'a pas autant d'argent.",
+"pl": "Jeden z was nie ma tylu pieniędzy.",
+"ru": "У одного из вас нет таких денег."
+},
+"You ask {s1} to play chess. Waiting for an answer.": {
+"cns": "你邀请 {s1} 下棋。正在等待答复。",
+"de": "Ihr fordert {s1} zum Schach auf. Warten auf Antwort.",
+"es": "Invitas a {s1} a jugar al ajedrez. Esperando respuesta.",
+"fr": "Vous proposez une partie d'échecs à {s1}. En attente de réponse.",
+"pl": "Zapraszasz do szachów: {s1}. Czekasz na odpowiedź.",
+"ru": "Вы зовёте сыграть в шахматы: {s1}. Ждём ответа."
+},
+"{s1} asks you to play chess for {reg1} denars. Press F10 to accept.": {
+"cns": "{s1} 邀请你下棋，赌注 {reg1} 第纳尔。按 F10 接受。",
+"de": "{s1} fordert Euch zum Schach um {reg1} Denar auf. Drückt F10, um anzunehmen.",
+"es": "{s1} te invita a jugar al ajedrez por {reg1} dinares. Pulsa F10 para aceptar.",
+"fr": "{s1} vous propose une partie d'échecs pour {reg1} deniers. Appuyez sur F10 pour accepter.",
+"pl": "{s1} zaprasza cię do szachów o {reg1} denarów. Naciśnij F10, aby przyjąć.",
+"ru": "{s1} зовёт вас сыграть в шахматы на {reg1} динаров. Нажмите F10, чтобы согласиться."
+},
+"{s1} asks you to play chess. Press F10 to accept.": {
+"cns": "{s1} 邀请你下棋。按 F10 接受。",
+"de": "{s1} fordert Euch zum Schach auf. Drückt F10, um anzunehmen.",
+"es": "{s1} te invita a jugar al ajedrez. Pulsa F10 para aceptar.",
+"fr": "{s1} vous propose une partie d'échecs. Appuyez sur F10 pour accepter.",
+"pl": "{s1} zaprasza cię do szachów. Naciśnij F10, aby przyjąć.",
+"ru": "{s1} зовёт вас сыграть в шахматы. Нажмите F10, чтобы согласиться."
+},
+"{s1} beats {s2} at chess!": {
+"cns": "{s1} 在棋局中击败了 {s2}！",
+"de": "{s1} schlägt {s2} im Schach!",
+"es": "¡{s1} gana a {s2} al ajedrez!",
+"fr": "{s1} bat {s2} aux échecs !",
+"pl": "Szachy: {s1} wygrywa, {s2} przegrywa!",
+"ru": "Шахматы: {s1} побеждает, {s2} проигрывает!"
+},
+"{s1} beats {s2} at chess and wins the stake of {reg1} denars!": {
+"cns": "{s1} 在棋局中击败了 {s2}，赢得 {reg1} 第纳尔赌注！",
+"de": "{s1} schlägt {s2} im Schach und gewinnt den Einsatz von {reg1} Denar!",
+"es": "¡{s1} gana a {s2} al ajedrez y se lleva la apuesta de {reg1} dinares!",
+"fr": "{s1} bat {s2} aux échecs et gagne la mise de {reg1} deniers !",
+"pl": "Szachy: {s1} wygrywa, {s2} przegrywa. Stawka: {reg1} denarów!",
+"ru": "Шахматы: {s1} побеждает, {s2} проигрывает. Ставка: {reg1} динаров!"
+},
+"The game of chess between {s1} and {s2} ends in a draw.": {
+"cns": "{s1} 与 {s2} 的棋局以和棋告终。",
+"de": "Die Schachpartie zwischen {s1} und {s2} endet unentschieden.",
+"es": "La partida de ajedrez entre {s1} y {s2} acaba en tablas.",
+"fr": "La partie d'échecs entre {s1} et {s2} se termine par une nulle.",
+"pl": "Partia szachów: {s1} i {s2} remisują.",
+"ru": "Шахматная партия: {s1} и {s2} сыграли вничью."
+},
+"Chess with {s1}": {
+"cns": "与 {s1} 下棋",
+"de": "Schach mit {s1}",
+"es": "Ajedrez con {s1}",
+"fr": "Échecs avec {s1}",
+"pl": "Szachy: {s1}",
+"ru": "Шахматы: {s1}"
+},
+"What do you play for?": {
+"cns": "赌注是多少？",
+"de": "Worum spielt Ihr?",
+"es": "¿Qué os jugáis?",
+"fr": "Que jouez-vous ?",
+"pl": "O co gracie?",
+"ru": "На что играете?"
+},
+"Friendly game": {
+"cns": "友谊局",
+"de": "Ohne Einsatz",
+"es": "Sin apuesta",
+"fr": "Sans mise",
+"pl": "Bez stawki",
+"ru": "Без ставки"
+},
+"{reg1} denars": {
+"cns": "{reg1} 第纳尔",
+"de": "{reg1} Denar",
+"es": "{reg1} dinares",
+"fr": "{reg1} deniers",
+"pl": "Denary: {reg1}",
+"ru": "Динары: {reg1}"
+},
+"White: {s1}": {
+"cns": "白方：{s1}",
+"de": "Weiß: {s1}",
+"es": "Blancas: {s1}",
+"fr": "Blancs : {s1}",
+"pl": "Białe: {s1}",
+"ru": "Белые: {s1}"
+},
+"Black: {s2}": {
+"cns": "黑方：{s2}",
+"de": "Schwarz: {s2}",
+"es": "Negras: {s2}",
+"fr": "Noirs : {s2}",
+"pl": "Czarne: {s2}",
+"ru": "Чёрные: {s2}"
+},
+"Your move": {
+"cns": "轮到你了",
+"de": "Ihr seid am Zug",
+"es": "Te toca",
+"fr": "À vous de jouer",
+"pl": "Twój ruch",
+"ru": "Ваш ход"
+},
+"{s1} is thinking": {
+"cns": "{s1} 正在思考",
+"de": "{s1} überlegt",
+"es": "{s1} está pensando",
+"fr": "{s1} réfléchit",
+"pl": "{s1} myśli",
+"ru": "{s1} думает"
+},
+"Check!": {
+"cns": "将军！",
+"de": "Schach!",
+"es": "¡Jaque!",
+"fr": "Échec !",
+"pl": "Szach!",
+"ru": "Шах!"
+},
+"Time for this move: {reg1}": {
+"cns": "本步剩余时间：{reg1}",
+"de": "Zeit für diesen Zug: {reg1}",
+"es": "Tiempo para esta jugada: {reg1}",
+"fr": "Temps pour ce coup : {reg1}",
+"pl": "Czas na ruch: {reg1}",
+"ru": "Время на ход: {reg1}"
+},
+"Click your piece, then the square.": {
+"cns": "先点击你的棋子，再点击目标格。",
+"de": "Klickt Eure Figur an, dann das Feld.",
+"es": "Haz clic en tu pieza y luego en la casilla.",
+"fr": "Cliquez sur votre pièce, puis sur la case.",
+"pl": "Kliknij swoją figurę, potem pole.",
+"ru": "Щёлкните свою фигуру, затем клетку."
+},
+"You are looking on.": {
+"cns": "你正在观战。",
+"de": "Ihr schaut zu.",
+"es": "Estás mirando la partida.",
+"fr": "Vous regardez la partie.",
+"pl": "Przyglądasz się grze.",
+"ru": "Вы наблюдаете за игрой."
+},
+"Your pawn becomes:": {
+"cns": "你的兵升变为：",
+"de": "Euer Bauer wird zu:",
+"es": "Tu peón se convierte en:",
+"fr": "Votre pion devient :",
+"pl": "Twój pionek staje się:",
+"ru": "Ваша пешка становится:"
+},
+"Queen": {
+"cns": "后",
+"de": "Dame",
+"es": "Dama",
+"fr": "Dame",
+"pl": "Hetman",
+"ru": "Ферзь"
+},
+"Rook": {
+"cns": "车",
+"de": "Turm",
+"es": "Torre",
+"fr": "Tour",
+"pl": "Wieża",
+"ru": "Ладья"
+},
+"Bishop": {
+"cns": "象",
+"de": "Läufer",
+"es": "Alfil",
+"fr": "Fou",
+"pl": "Goniec",
+"ru": "Слон"
+},
+"Knight": {
+"cns": "马",
+"de": "Springer",
+"es": "Caballo",
+"fr": "Cavalier",
+"pl": "Skoczek",
+"ru": "Конь"
+},
+"Give up": {
+"cns": "认输",
+"de": "Aufgeben",
+"es": "Rendirse",
+"fr": "Abandonner",
+"pl": "Poddaj się",
+"ru": "Сдаться"
+},
+"You lose the game if you leave. Press again.": {
+"cns": "离开即判负。再按一次确认。",
+"de": "Wenn Ihr geht, verliert Ihr. Drückt noch einmal.",
+"es": "Si te vas, pierdes. Pulsa otra vez.",
+"fr": "Si vous partez, vous perdez. Appuyez encore.",
+"pl": "Jeśli odejdziesz, przegrasz. Naciśnij ponownie.",
+"ru": "Уйдёте - проиграете. Нажмите ещё раз."
+},
+"You won!": {
+"cns": "你赢了！",
+"de": "Gewonnen!",
+"es": "¡Has ganado!",
+"fr": "Vous avez gagné !",
+"pl": "Wygrana!",
+"ru": "Вы победили!"
+},
+"You lost.": {
+"cns": "你输了。",
+"de": "Verloren.",
+"es": "Has perdido.",
+"fr": "Vous avez perdu.",
+"pl": "Przegrana.",
+"ru": "Вы проиграли."
+},
+"{s1} won!": {
+"cns": "{s1} 获胜！",
+"de": "{s1} hat gewonnen!",
+"es": "¡{s1} ha ganado!",
+"fr": "{s1} a gagné !",
+"pl": "Zwycięzca: {s1}!",
+"ru": "Победитель: {s1}!"
+},
+"A draw": {
+"cns": "和棋",
+"de": "Unentschieden",
+"es": "Tablas",
+"fr": "Partie nulle",
+"pl": "Remis",
+"ru": "Ничья"
+},
+"Checkmate.": {
+"cns": "将死。",
+"de": "Matt.",
+"es": "Jaque mate.",
+"fr": "Échec et mat.",
+"pl": "Mat.",
+"ru": "Мат."
+},
+"One side gave up or left.": {
+"cns": "一方认输或离开。",
+"de": "Eine Seite gab auf oder ging.",
+"es": "Un bando se rindió o se fue.",
+"fr": "Un camp a abandonné ou est parti.",
+"pl": "Jedna strona poddała się lub odeszła.",
+"ru": "Одна сторона сдалась или ушла."
+},
+"The time was over.": {
+"cns": "时间已到。",
+"de": "Die Zeit war um.",
+"es": "Se acabó el tiempo.",
+"fr": "Le temps est écoulé.",
+"pl": "Czas minął.",
+"ru": "Время вышло."
+},
+"Stalemate.": {
+"cns": "逼和。",
+"de": "Patt.",
+"es": "Ahogado.",
+"fr": "Pat.",
+"pl": "Pat.",
+"ru": "Пат."
+},
+"The same position came three times.": {
+"cns": "同一局面出现三次。",
+"de": "Dieselbe Stellung kam dreimal vor.",
+"es": "La misma posición se dio tres veces.",
+"fr": "La même position est survenue trois fois.",
+"pl": "Ta sama pozycja wystąpiła trzy razy.",
+"ru": "Позиция повторилась трижды."
+},
+"Fifty moves without a capture or a pawn.": {
+"cns": "五十步内没有吃子或走兵。",
+"de": "Fünfzig Züge ohne Schlagen oder Bauernzug.",
+"es": "Cincuenta jugadas sin capturas ni peones.",
+"fr": "Cinquante coups sans prise ni coup de pion.",
+"pl": "Pięćdziesiąt ruchów bez bicia i ruchu pionka.",
+"ru": "Пятьдесят ходов без взятий и ходов пешками."
+},
+"Nobody can win any more.": {
+"cns": "双方都已无法取胜。",
+"de": "Niemand kann mehr gewinnen.",
+"es": "Ya nadie puede ganar.",
+"fr": "Plus personne ne peut gagner.",
+"pl": "Nikt już nie może wygrać.",
+"ru": "Никто уже не может победить."
+},
+"Kingdom of {s1}": {
+"cns": "{s1}王国",
+"de": "Königreich {s1}",
+"es": "Reino de {s1}",
+"fr": "Royaume de {s1}",
+"pl": "Królestwo {s1}",
+"ru": "Королевство {s1}"
+},
+"King {s0}": {
+"cns": "国王 {s0}",
+"de": "König {s0}",
+"es": "Rey {s0}",
+"fr": "Roi {s0}",
+"pl": "Król {s0}",
+"ru": "Король {s0}"
+},
+"Queen {s0}": {
+"cns": "女王 {s0}",
+"de": "Königin {s0}",
+"es": "Reina {s0}",
+"fr": "Reine {s0}",
+"pl": "Królowa {s0}",
+"ru": "Королева {s0}"
+},
+"Speak with the guild master.": {
+"cns": "与行会会长交谈。",
+"de": "Mit dem Gildenmeister sprechen.",
+"es": "Hablar con el maestro del gremio.",
+"fr": "Parler au maître de guilde.",
+"pl": "Porozmawiaj z mistrzem gildii.",
+"ru": "Поговорить с главой гильдии."
+},
+"Speak with the village elder.": {
+"cns": "与村长交谈。",
+"de": "Mit dem Dorfältesten sprechen.",
+"es": "Hablar con el anciano de la aldea.",
+"fr": "Parler à l'ancien du village.",
+"pl": "Porozmawiaj ze starszym wioski.",
+"ru": "Поговорить со старостой деревни."
+},
+"Beside whom do you begin?": {
+"cns": "你要从谁的身边开始？",
+"de": "Neben wem beginnt Ihr?",
+"es": "¿Junto a quién empezáis?",
+"fr": "Auprès de qui commencez-vous ?",
+"pl": "Przy kim zaczynasz?",
+"ru": "Рядом с кем вы начнёте?"
+},
+"Whose throne do you take?": {
+"cns": "你要夺取谁的王位？",
+"de": "Wessen Thron nehmt Ihr ein?",
+"es": "¿Qué trono ocupáis?",
+"fr": "Quel trône prenez-vous ?",
+"pl": "Czyj tron zajmujesz?",
+"ru": "Чей трон вы займёте?"
+},
+"In which kingdom are you a lord?": {
+"cns": "你要在哪个王国当领主？",
+"de": "In welchem Königreich seid Ihr ein Lord?",
+"es": "¿En qué reino sois señor?",
+"fr": "Dans quel royaume êtes-vous seigneur ?",
+"pl": "W którym królestwie jesteś lordem?",
+"ru": "В каком королевстве вы будете лордом?"
+},
+"Whose place do you take?": {
+"cns": "你要取代谁？",
+"de": "Wessen Platz nehmt Ihr ein?",
+"es": "¿El lugar de quién ocupáis?",
+"fr": "De qui prenez-vous la place ?",
+"pl": "Czyje miejsce zajmujesz?",
+"ru": "Чьё место вы займёте?"
+},
+"{s3}, {s4}": {
+"cns": "{s3}，{s4}",
+"de": "{s3}, {s4}",
+"es": "{s3}, {s4}",
+"fr": "{s3}, {s4}",
+"pl": "{s3}, {s4}",
+"ru": "{s3}, {s4}"
+},
+"He is a prisoner.": {
+"cns": "他是俘虏。",
+"de": "Er ist gefangen.",
+"es": "Está prisionero.",
+"fr": "Il est prisonnier.",
+"pl": "Jest jeńcem.",
+"ru": "Он в плену."
+},
+"He has no land.": {
+"cns": "他没有封地。",
+"de": "Er hat kein Land.",
+"es": "No tiene tierras.",
+"fr": "Il n'a pas de terres.",
+"pl": "Nie ma ziemi.",
+"ru": "У него нет земель."
+},
+"He is in a battle just now.": {
+"cns": "他正在战斗中。",
+"de": "Er kämpft gerade.",
+"es": "Está en una batalla ahora mismo.",
+"fr": "Il est en pleine bataille.",
+"pl": "Właśnie walczy.",
+"ru": "Он сейчас в бою."
+},
+"Rebels fight for this throne.": {
+"cns": "叛军正在争夺这个王位。",
+"de": "Um diesen Thron kämpfen Rebellen.",
+"es": "Unos rebeldes luchan por este trono.",
+"fr": "Des rebelles se battent pour ce trône.",
+"pl": "O ten tron walczą buntownicy.",
+"ru": "За этот трон сражаются мятежники."
+},
+"This place is taken.": {
+"cns": "这个位置已被占用。",
+"de": "Dieser Platz ist vergeben.",
+"es": "Este lugar está ocupado.",
+"fr": "Cette place est prise.",
+"pl": "To miejsce jest zajęte.",
+"ru": "Это место занято."
+},
+"There is nobody to choose.": {
+"cns": "没有可选择的人。",
+"de": "Es gibt niemanden zur Auswahl.",
+"es": "No hay nadie a quien elegir.",
+"fr": "Il n'y a personne à choisir.",
+"pl": "Nie ma kogo wybrać.",
+"ru": "Выбирать не из кого."
+},
+"Previous": {
+"cns": "上一页",
+"de": "Zurückblättern",
+"es": "Anterior",
+"fr": "Précédent",
+"pl": "Poprzednie",
+"ru": "Назад по списку"
+},
+"Next": {
+"cns": "下一页",
+"de": "Weiter",
+"es": "Siguiente",
+"fr": "Suivant",
+"pl": "Następne",
+"ru": "Далее"
+},
+"This place is no longer free. Choose again.": {
+"cns": "这个位置已不再空闲，请重新选择。",
+"de": "Dieser Platz ist nicht mehr frei. Wählt noch einmal.",
+"es": "Este lugar ya no está libre. Elegid de nuevo.",
+"fr": "Cette place n'est plus libre. Choisissez à nouveau.",
+"pl": "To miejsce nie jest już wolne. Wybierz ponownie.",
+"ru": "Это место уже занято. Выберите снова."
+},
+"{s1}, your adventure begins beside {s3}!": {
+"cns": "{s1}，你的冒险从{s3}的身边开始！",
+"de": "{s1}, Euer Abenteuer beginnt an der Seite von {s3}!",
+"es": "{s1}, ¡vuestra aventura empieza junto a {s3}!",
+"fr": "{s1}, votre aventure commence aux côtés de {s3} !",
+"pl": "{s1}, twoja przygoda zaczyna się u boku: {s3}!",
+"ru": "{s1}, ваше приключение начинается рядом с {s3}!"
+},
+"{s1} sits on the throne. {s3} has a new ruler.": {
+"cns": "{s1}登上了王位。{s3}有了新的统治者。",
+"de": "{s1} sitzt auf dem Thron. {s3} hat einen neuen Herrscher.",
+"es": "{s1} se sienta en el trono. {s3} tiene un nuevo gobernante.",
+"fr": "{s1} monte sur le trône. {s3} a un nouveau souverain.",
+"pl": "{s1} zasiada na tronie. {s3} ma nowego władcę.",
+"ru": "{s1} восходит на трон. {s3}: новый правитель."
+},
+"{s1} takes the place of {s2}. {s3} has a new lord.": {
+"cns": "{s1}取代了{s2}。{s3}有了新的领主。",
+"de": "{s1} nimmt den Platz von {s2} ein. {s3} hat einen neuen Lord.",
+"es": "{s1} ocupa el lugar de {s2}. {s3} tiene un nuevo señor.",
+"fr": "{s1} prend la place de {s2}. {s3} a un nouveau seigneur.",
+"pl": "{s1} zajmuje miejsce: {s2}. {s3} ma nowego lorda.",
+"ru": "{s1} занимает место: {s2}. {s3}: новый лорд."
+},
+"{s55} has lost the connection. The siege of {s56} goes on for two minutes.": {
+"cns": "{s55}失去了连接。对{s56}的围攻将继续两分钟。",
+"de": "{s55} hat die Verbindung verloren. Die Belagerung von {s56} geht noch zwei Minuten weiter.",
+"es": "{s55} ha perdido la conexión. El asedio de {s56} sigue durante dos minutos.",
+"fr": "{s55} a perdu la connexion. Le siège de {s56} se poursuit pendant deux minutes.",
+"pl": "{s55}: utracono połączenie. Oblężenie ({s56}) potrwa jeszcze dwie minuty.",
+"ru": "{s55}: связь потеряна. Осада ({s56}) продлится ещё две минуты."
+},
+"{s55} leads the siege of {s56} now.": {
+"cns": "现在由{s55}指挥对{s56}的围攻。",
+"de": "{s55} führt jetzt die Belagerung von {s56}.",
+"es": "{s55} dirige ahora el asedio de {s56}.",
+"fr": "{s55} mène désormais le siège de {s56}.",
+"pl": "{s55} dowodzi teraz oblężeniem: {s56}.",
+"ru": "{s55} теперь руководит осадой: {s56}."
+},
+"(rides with {s1})": {
+"cns": "（与{s1}同行）",
+"de": "(reitet mit {s1})",
+"es": "(cabalga con {s1})",
+"fr": "(chevauche avec {s1})",
+"pl": "(podróżuje z: {s1})",
+"ru": "(едет вместе с {s1})"
+},
+"Let me see your goods.": {
+"cns": "让我看看你的货物。",
+"de": "Lasst mich Eure Waren sehen.",
+"es": "Enseñadme vuestra mercancía.",
+"fr": "Montrez-moi vos marchandises.",
+"pl": "Pokaż mi swoje towary.",
+"ru": "Покажите ваши товары."
+},
+"The caravan does not trade with you now.": {
+"cns": "商队现在不与你交易。",
+"de": "Die Karawane handelt jetzt nicht mit Euch.",
+"es": "La caravana no comercia con vos ahora.",
+"fr": "La caravane ne commerce pas avec vous pour le moment.",
+"pl": "Karawana nie handluje teraz z tobą.",
+"ru": "Караван сейчас с вами не торгует."
+},
+"All sixteen places of this world are taken. Your character is safe and waits for you, try again later.": {
+"cns": "这个世界的十六个位置已满。你的角色安全地等着你，请稍后再试。",
+"de": "Alle sechzehn Plätze dieser Welt sind belegt. Euer Charakter ist sicher und wartet auf Euch, versucht es später noch einmal.",
+"es": "Los dieciséis puestos de este mundo están ocupados. Vuestro personaje está a salvo y os espera; intentadlo más tarde.",
+"fr": "Les seize places de ce monde sont prises. Votre personnage est en sécurité et vous attend, réessayez plus tard.",
+"pl": "Wszystkie szesnaście miejsc w tym świecie jest zajętych. Twoja postać jest bezpieczna i czeka na ciebie, spróbuj później.",
+"ru": "Все шестнадцать мест этого мира заняты. Ваш персонаж в безопасности и ждёт вас, попробуйте позже."
+},
+"{s1} lets the map run at {reg1}x speed.": {
+"cns": "{s1}将地图速度设为{reg1}倍。",
+"de": "{s1} lässt die Karte mit {reg1}-facher Geschwindigkeit laufen.",
+"es": "{s1} pone el mapa a velocidad {reg1}x.",
+"fr": "{s1} règle la vitesse de la carte sur {reg1}x.",
+"pl": "{s1} ustawia tempo mapy na {reg1}x.",
+"ru": "{s1}: скорость карты теперь {reg1}x."
+},
+"{s1} has stopped the map.": {
+"cns": "{s1}暂停了地图。",
+"de": "{s1} hat die Karte angehalten.",
+"es": "{s1} ha detenido el mapa.",
+"fr": "{s1} a arrêté la carte.",
+"pl": "{s1} zatrzymuje mapę.",
+"ru": "{s1}: карта остановлена."
+},
+"{s1} is in a battle or in a scene, the map runs at normal speed again.": {
+"cns": "{s1}正在战斗或场景中，地图恢复正常速度。",
+"de": "{s1} ist in einer Schlacht oder Szene, die Karte läuft wieder normal.",
+"es": "{s1} está en una batalla o una escena; el mapa vuelve a la velocidad normal.",
+"fr": "{s1} est dans une bataille ou une scène, la carte reprend sa vitesse normale.",
+"pl": "{s1} jest w bitwie lub scenie, mapa wraca do normalnego tempa.",
+"ru": "{s1} в бою или в сцене, карта снова идёт с обычной скоростью."
+},
+"The map cannot run faster while {s1} is in a battle or in a scene.": {
+"cns": "{s1}在战斗或场景中时，地图无法加速。",
+"de": "Die Karte kann nicht schneller laufen, solange {s1} in einer Schlacht oder Szene ist.",
+"es": "El mapa no puede ir más rápido mientras {s1} esté en una batalla o una escena.",
+"fr": "La carte ne peut pas accélérer tant que {s1} est dans une bataille ou une scène.",
+"pl": "Mapa nie może przyspieszyć, dopóki {s1} jest w bitwie lub scenie.",
+"ru": "Карту нельзя ускорить, пока {s1} в бою или в сцене."
+},
+"Only the host of this world may change the speed of the map.": {
+"cns": "只有这个世界的主机可以改变地图速度。",
+"de": "Nur der Host dieser Welt darf die Geschwindigkeit der Karte ändern.",
+"es": "Solo el anfitrión de este mundo puede cambiar la velocidad del mapa.",
+"fr": "Seul l'hôte de ce monde peut changer la vitesse de la carte.",
+"pl": "Tylko host tego świata może zmieniać tempo mapy.",
+"ru": "Только хост этого мира может менять скорость карты."
+},
+"begin beside a friend who is here already.": {
+"cns": "从已在此处的朋友身边开始。",
+"de": "beginnt Ihr an der Seite eines Freundes, der schon hier ist.",
+"es": "Empezáis junto a un amigo que ya está aquí.",
+"fr": "commencez aux côtés d'un ami déjà présent.",
+"pl": "...zaczynasz u boku przyjaciela, który już tu jest.",
+"ru": "начать рядом с другом, который уже здесь."
+},
+"take the place of a lord, with his fiefs and his army.": {
+"cns": "取代一位领主，接管他的封地和军队。",
+"de": "nehmt Ihr den Platz eines Lords ein, mit seinen Lehen und seiner Armee.",
+"es": "Ocupáis el lugar de un señor, con sus feudos y su ejército.",
+"fr": "prenez la place d'un seigneur, avec ses fiefs et son armée.",
+"pl": "...zajmujesz miejsce lorda wraz z jego lennami i armią.",
+"ru": "занять место лорда вместе с его владениями и армией."
+},
+"take the throne of a kingdom.": {
+"cns": "登上一个王国的王位。",
+"de": "besteigt Ihr den Thron eines Königreichs.",
+"es": "Ocupáis el trono de un reino.",
+"fr": "montez sur le trône d'un royaume.",
+"pl": "...zasiadasz na tronie królestwa.",
+"ru": "занять трон королевства."
+},
+"The shop is full. Unsold items stayed in your inventory.": {
+"cns": "商店已满。未售出的物品仍留在你的行囊中。",
+"de": "Der Laden ist voll. Nicht verkaufte Gegenstände bleiben in Eurem Gepäck.",
+"es": "La tienda está llena. Los objetos no vendidos siguen en vuestro inventario.",
+"fr": "La boutique est pleine. Les objets invendus restent dans votre inventaire.",
+"pl": "Sklep jest pełny. Niesprzedane przedmioty zostały w twoim ekwipunku.",
+"ru": "Лавка заполнена. Непроданные вещи остались у вас."
+},
+"{s3} Men: {reg3}": {
+"cns": "{s3}   人数：{reg3}",
+"de": "{s3}   Männer: {reg3}",
+"es": "{s3}   Hombres: {reg3}",
+"fr": "{s3}   Hommes : {reg3}",
+"pl": "{s3}   Ludzie: {reg3}",
+"ru": "{s3}   Воины: {reg3}"
+},
+"Towns and castles: {reg1} Villages: {reg2} Lords: {reg3}": {
+"cns": "城镇与城堡：{reg1}   村庄：{reg2}   领主：{reg3}",
+"de": "Städte und Burgen: {reg1}   Dörfer: {reg2}   Lords: {reg3}",
+"es": "Ciudades y castillos: {reg1}   Aldeas: {reg2}   Señores: {reg3}",
+"fr": "Villes et châteaux : {reg1}   Villages : {reg2}   Seigneurs : {reg3}",
+"pl": "Miasta i zamki: {reg1}   Wioski: {reg2}   Lordowie: {reg3}",
+"ru": "Города и замки: {reg1}   Деревни: {reg2}   Лорды: {reg3}"
+},
+"Towns and castles: {reg1} Villages: {reg2} Men: {reg3} Renown: {reg4}": {
+"cns": "城镇与城堡：{reg1}   村庄：{reg2}   人数：{reg3}   声望：{reg4}",
+"de": "Städte und Burgen: {reg1}   Dörfer: {reg2}   Männer: {reg3}   Ruhm: {reg4}",
+"es": "Ciudades y castillos: {reg1}   Aldeas: {reg2}   Hombres: {reg3}   Renombre: {reg4}",
+"fr": "Villes et châteaux : {reg1}   Villages : {reg2}   Hommes : {reg3}   Renommée : {reg4}",
+"pl": "Miasta i zamki: {reg1}   Wioski: {reg2}   Ludzie: {reg3}   Sława: {reg4}",
+"ru": "Города и замки: {reg1}   Деревни: {reg2}   Воины: {reg3}   Известность: {reg4}"
+},
+"Back": {
+"ru": "Назад"
+},
+"Go back.": {
+"ru": "Вернуться."
+},
+"Head back.": {
+"ru": "Вернуться."
+},
+"Continue...": {
+"ru": "Продолжить..."
+},
+"Take an action.": {
+"ru": "Действия."
+},
+"Wait here for some time.": {
+"ru": "Подождать здесь некоторое время."
+},
+"Resume travelling.": {
+"ru": "Продолжить путь."
+},
+"Recruit some of your prisoners to your party.": {
+"ru": "Завербовать часть пленных в свой отряд."
+},
+"Let me see your equipment.": {
+"ru": "Покажи мне своё снаряжение."
+},
+"What can you tell me about your skills?": {
+"ru": "Что ты можешь рассказать о своих навыках?"
+},
+"We need to separate for a while.": {
+"ru": "Нам нужно на время расстаться."
+},
+"Are you sure you want to withdraw from the tournament?": {
+"ru": "Вы уверены, что хотите покинуть турнир?"
+},
+"Fight in the next round.": {
+"ru": "Сразиться в следующем раунде."
+},
+"Place a bet on yourself.": {
+"ru": "Поставить на себя."
+},
+"View participants.": {
+"ru": "Посмотреть участников."
+},
+"Withdraw from the tournament.": {
+"ru": "Покинуть турнир."
+},
+"Go ahead.": {
+"ru": "Продолжайте."
+},
+"Forget it.": {
+"ru": "Забудьте."
+},
+"Yes. This is a pointless affectation.": {
+"ru": "Да. Это пустое тщеславие."
+},
+"No, not as long as there is a chance of victory!": {
+"ru": "Нет, пока есть надежда на победу!"
+},
+"Over the castle gate flies the banner of {s7}.": {
+"cns": " 你 看 到 {s7}的 旗 帜 挂 在 城 堡 大 门 上 。",
+"de": " Ihr seht das Banner von {s7} über dem Burgtor wehen.",
+"pl": " Nad zamkową bramą widzisz sztandar, który zdradza ci, że rezyduje w nim {s7}.",
+"fr": " Vous apercevez la bannière du {s7} au-dessus de la porte du château.",
+"es": " Veis el estandarte de {s7} ondeando sobre las puertas del castillo.",
+"ru": " Над воротами замка развевается знамя: {s7}."
+},
+"Over the town gates flies the banner of {s7}.": {
+"cns": " 你 看 到 {s7}的 旗 帜 挂 在 城 镇 大 门 上 。",
+"de": " Ihr seht das Banner von {s7} über den Stadttoren.",
+"pl": " Nad bramą miasta widzisz sztandar, który zdradza ci, że rezyduje w nim {s7}.",
+"fr": " Vous apercevez la bannière du {s7} au-dessus des portes du bourg.",
+"es": " Veis el estandarte de {s7} ondeando sobre las puertas de la ciudad.",
+"ru": " Над городскими воротами развевается знамя: {s7}."
+},
+"{s2} heard his vassals' counsel. He selects {s1} as the marshall of {s3}.": {
+"cns": "{s2}听取了封臣们的意见，任命{s1}为{s3}的元帅。",
+"de": "{s2} hat den Rat seiner Vasallen gehört und ernennt {s1} zum Marschall von {s3}.",
+"es": "{s2} ha escuchado el consejo de sus vasallos y nombra a {s1} mariscal de {s3}.",
+"fr": "{s2} a écouté le conseil de ses vassaux et nomme {s1} maréchal de {s3}.",
+"pl": "{s2} wysłuchał rady swoich wasali i mianuje marszałkiem ({s3}): {s1}.",
+"ru": "{s2} выслушал совет вассалов и назначает маршалом ({s3}): {s1}."
+},
+"{s51} is held by {s1} of {s2}.^": {
+"cns": "{s51}由{s2}的{s1}占有。^",
+"de": "{s51} wird von {s1} gehalten ({s2}).^",
+"es": "{s51} está en manos de {s1} ({s2}).^",
+"fr": "{s51} est tenu par {s1} ({s2}).^",
+"pl": "{s51}: włada tu {s1} ({s2}).^",
+"ru": "{s51}: владеет {s1} ({s2}).^"
 }
 }

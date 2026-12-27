@@ -484,8 +484,11 @@ simple_triggers = [
 	   
        (try_for_range, ":center_no", walled_centers_begin, walled_centers_end),
          #If non-player center, adding income to wealth
-         (neg|party_slot_eq, ":center_no", slot_town_lord, "trp_player"), #center does not belong to player.
-         (party_slot_ge, ":center_no", slot_town_lord, 1), #center belongs to someone.
+         (party_get_slot, ":center_lord", ":center_no", slot_town_lord),
+         (neq, ":center_lord", "trp_player"), #center does not belong to player.
+         (ge, ":center_lord", 1), #center belongs to someone.
+         (store_add, ":coop_pl_end", "trp_coop_player_00", coop_max_players),
+         (neg|is_between, ":center_lord", "trp_coop_player_00", ":coop_pl_end"), # COOP v54: player-owned centers get no AI wealth
          (party_get_slot, ":cur_wealth", ":center_no", slot_town_wealth),
          (party_get_slot, ":prosperity", ":center_no", slot_town_prosperity),
          (store_mul, ":added_wealth", ":prosperity", 15),
@@ -786,6 +789,8 @@ simple_triggers = [
        (try_for_range, ":center_no", walled_centers_begin, walled_centers_end),         
          (party_get_slot, ":center_lord", ":center_no", slot_town_lord),
          (neq, ":center_lord", "trp_player"),
+         (store_add, ":coop_pl_end", "trp_coop_player_00", coop_max_players),
+         (neg|is_between, ":center_lord", "trp_coop_player_00", ":coop_pl_end"), # COOP v54: player garrisons train only via players/trainers
          
          (assign, ":xp_gain", 3000), #xp gain in two days of period for each center, average : 3000.
          
@@ -1824,7 +1829,6 @@ simple_triggers = [
          (try_end),
          
          (try_begin),
-           (neg|multiplayer_is_campaign),
            (this_or_next|party_slot_eq, ":destination", slot_party_type, spt_town),
            (party_slot_eq, ":destination", slot_party_type, spt_castle),
            (store_faction_of_party, ":troop_faction_no", ":troop_party_no"),
@@ -1832,10 +1836,31 @@ simple_triggers = [
            (eq, ":troop_faction_no", ":destination_faction_no"),
            (party_get_num_prisoner_stacks, ":num_stacks", ":troop_party_no"),
            (gt, ":num_stacks", 0),
-           (assign, "$g_move_heroes", 1),
-           (call_script, "script_party_prisoners_add_party_prisoners", ":destination", ":troop_party_no"),#Moving prisoners to the center
-           (assign, "$g_move_heroes", 1),
-           (call_script, "script_party_remove_all_prisoners", ":troop_party_no"),
+           (try_begin),
+             (neg|multiplayer_is_campaign),
+             (assign, "$g_move_heroes", 1),
+             (call_script, "script_party_prisoners_add_party_prisoners", ":destination", ":troop_party_no"),#Moving prisoners to the center
+             (assign, "$g_move_heroes", 1),
+             (call_script, "script_party_remove_all_prisoners", ":troop_party_no"),
+           (else_try),
+             # COOP v54: AI lords safely deposit prisoners in friendly dungeons when neither party is in a co-op battle/siege.
+             (party_slot_eq, ":troop_party_no", slot_party_coop_battle, 0),
+             (party_slot_eq, ":destination", slot_party_coop_battle, 0),
+             (party_slot_eq, ":destination", slot_center_is_besieged_by, -1),
+             (store_add, ":coop_pl_end", "trp_coop_player_00", coop_max_players),
+             (try_for_range_backwards, ":p_stack", 0, ":num_stacks"),
+               (party_prisoner_stack_get_troop_id, ":p_troop", ":troop_party_no", ":p_stack"),
+               (neg|is_between, ":p_troop", "trp_coop_player_00", ":coop_pl_end"),
+               (party_prisoner_stack_get_size, ":p_size", ":troop_party_no", ":p_stack"),
+               (gt, ":p_size", 0),
+               (party_add_prisoners, ":destination", ":p_troop", ":p_size"),
+               (party_remove_prisoners, ":troop_party_no", ":p_troop", ":p_size"),
+               (try_begin),
+                 (troop_is_hero, ":p_troop"),
+                 (troop_set_slot, ":p_troop", slot_troop_prisoner_of_party, ":destination"),
+               (try_end),
+             (try_end),
+           (try_end),
          (try_end),
        (try_end),
 	   	   
@@ -2039,8 +2064,7 @@ simple_triggers = [
    [
   # Updating trade good prices according to the productions
        (call_script, "script_update_trade_good_prices"),
- # Updating single-player betting odds
-       (neg|multiplayer_is_campaign),
+ # Updating tournament betting odds (COOP v54: decays back to 1000 in co-op too)
        (try_for_range, ":cur_center", centers_begin, centers_end),
          (party_get_slot, ":player_odds", ":cur_center", slot_town_player_odds),
          (try_begin),
@@ -2643,6 +2667,8 @@ simple_triggers = [
     (try_for_range, ":center_no", walled_centers_begin, walled_centers_end),
       (party_get_slot, ":town_lord", ":center_no", slot_town_lord),
       (gt, ":town_lord", 0),
+      (store_add, ":coop_pl_end", "trp_coop_player_00", coop_max_players),
+      (neg|is_between, ":town_lord", "trp_coop_player_00", ":coop_pl_end"), # COOP v54: player dungeon prisoners use ransom offers
       (party_get_num_prisoner_stacks, ":num_stacks", ":center_no"),
       (try_for_range_backwards, ":i_stack", 0, ":num_stacks"),
         (party_prisoner_stack_get_troop_id, ":stack_troop", ":center_no", ":i_stack"),
@@ -2973,6 +2999,7 @@ simple_triggers = [
           (store_faction_of_party, ":party_faction", ":cur_party"),
           (eq, ":party_faction", ":cur_kingdom"),
           (party_get_slot, ":home_center", ":cur_party", slot_party_home_center),
+          (is_between, ":home_center", centers_begin, centers_end),
           (store_faction_of_party, ":home_center_faction", ":home_center"),
           (party_set_faction, ":cur_party", ":home_center_faction"),
         (try_end),
@@ -2988,6 +3015,7 @@ simple_triggers = [
         (try_end),
         (assign, ":faction_removed", 1),
         (try_begin),
+          (neg|multiplayer_is_campaign),
           (eq, "$players_oath_renounced_against_kingdom", ":cur_kingdom"),
           (assign, "$players_oath_renounced_against_kingdom", 0),
           (assign, "$players_oath_renounced_given_center", 0),
@@ -3078,6 +3106,7 @@ simple_triggers = [
      (try_end),
      #Piggybacking on trigger:
      (try_begin),
+       (neg|multiplayer_is_campaign),
        (troop_get_slot, ":betrothed", "trp_player", slot_troop_betrothed),
        (gt, ":betrothed", 0),
        (neg|check_quest_active, "qst_wed_betrothed"),
@@ -3086,6 +3115,29 @@ simple_triggers = [
        (display_message, "@Betrothal to {s5} expires"),
        (troop_set_slot, "trp_player", slot_troop_betrothed, -1),
        (troop_set_slot, ":betrothed", slot_troop_betrothed, -1),
+     (else_try),
+       # COOP v54: expire stale betrothals for every co-op player
+       (multiplayer_is_campaign),
+       (try_for_range, ":idx", 0, coop_max_players),
+         (store_add, ":actor", "trp_coop_player_00", ":idx"),
+         (store_add, ":pp", "p_coop_player_00", ":idx"),
+         (party_slot_ge, ":pp", slot_party_coop_owner_uid, 1),
+         (troop_get_slot, ":betrothed", ":actor", slot_troop_betrothed),
+         (gt, ":betrothed", 0),
+         (call_script, "script_coop_quest_state", "qst_wed_betrothed", ":actor"),
+         (neq, "$g_coop_q_state", coop_quest_active),
+         (call_script, "script_coop_quest_state", "qst_wed_betrothed_female", ":actor"),
+         (neq, "$g_coop_q_state", coop_quest_active),
+         (troop_set_slot, ":actor", slot_troop_betrothed, -1),
+         (troop_set_slot, ":betrothed", slot_troop_betrothed, -1),
+         (party_get_slot, ":holder", ":pp", slot_party_coop_player),
+         (gt, ":holder", 0),
+         (val_sub, ":holder", 1),
+         (player_is_active, ":holder"),
+         (str_store_troop_name, s5, ":betrothed"),
+         (str_store_string, s61, "@Betrothal to {s5} expires."),
+         (call_script, "script_coop_server_notice", ":holder"),
+       (try_end),
      (try_end),
      ]),
 		
@@ -3894,11 +3946,35 @@ simple_triggers = [
         (str_store_faction_name_link, s3, ":new_faction_no"),
         (display_message, "@{s1} has switched from {s2} to {s3}."),
         (try_begin),
-          (eq, ":faction_no", "$players_kingdom"),
-          (call_script, "script_add_notification_menu", "mnu_notification_troop_left_players_faction", ":troop_no", ":new_faction_no"),
+          (neg|multiplayer_is_campaign),
+          (try_begin),
+            (eq, ":faction_no", "$players_kingdom"),
+            (call_script, "script_add_notification_menu", "mnu_notification_troop_left_players_faction", ":troop_no", ":new_faction_no"),
+          (else_try),
+            (eq, ":new_faction_no", "$players_kingdom"),
+            (call_script, "script_add_notification_menu", "mnu_notification_troop_joined_players_faction", ":troop_no", ":faction_no"),
+          (try_end),
         (else_try),
-          (eq, ":new_faction_no", "$players_kingdom"),
-          (call_script, "script_add_notification_menu", "mnu_notification_troop_joined_players_faction", ":troop_no", ":faction_no"),
+          # COOP v54: notify affected player-kingdom rulers on lord defections
+          (store_add, ":coop_pl_end", "trp_coop_player_00", coop_max_players),
+          (try_begin),
+            (is_between, ":faction_no", coop_kingdoms_begin, coop_kingdoms_end),
+            (faction_slot_eq, ":faction_no", slot_faction_state, sfs_active),
+            (faction_get_slot, ":ruler", ":faction_no", slot_faction_leader),
+            (is_between, ":ruler", "trp_coop_player_00", ":coop_pl_end"),
+            (store_sub, ":rparty", ":ruler", "trp_coop_player_00"), (val_add, ":rparty", "p_coop_player_00"),
+            (assign, ":mnu", "mnu_notification_troop_left_players_faction"), (val_add, ":mnu", 1),
+            (call_script, "script_coop_note_push", ":rparty", ":mnu", ":troop_no", ":new_faction_no"),
+          (try_end),
+          (try_begin),
+            (is_between, ":new_faction_no", coop_kingdoms_begin, coop_kingdoms_end),
+            (faction_slot_eq, ":new_faction_no", slot_faction_state, sfs_active),
+            (faction_get_slot, ":ruler", ":new_faction_no", slot_faction_leader),
+            (is_between, ":ruler", "trp_coop_player_00", ":coop_pl_end"),
+            (store_sub, ":rparty", ":ruler", "trp_coop_player_00"), (val_add, ":rparty", "p_coop_player_00"),
+            (assign, ":mnu", "mnu_notification_troop_joined_players_faction"), (val_add, ":mnu", 1),
+            (call_script, "script_coop_note_push", ":rparty", ":mnu", ":troop_no", ":faction_no"),
+          (try_end),
         (try_end),
       (try_end),
     (try_end),
@@ -4250,8 +4326,9 @@ simple_triggers = [
 _COOP_SP_ONLY_ST = set([
   # Legacy save migration, singleton UI, personal morale/luck and mercenary contracts.
   1, 3, 4, 5, 8, 10, 14, 15,
-  # Single-player faction recovery, recruit escape history, tournament UI and faction defeat.
-  62, 63, 71, 72, 76,
+  # Single-player faction recovery, recruit escape history and tournament UI.
+  # COOP v54: ST[76] (faction defeat / coop_realm_lost / cf_coop_rebel_won) enabled in co-op.
+  62, 63, 71, 72,
   # Already handled by the personal co-op reading tick.
   79,
 ])
@@ -4342,3 +4419,7 @@ simple_triggers += [
 # v41: these work for every player now (module_coop_life.py).
 from module_coop_life import silence_simple
 silence_simple(simple_triggers)
+
+# COOP v56: the kingdoms of the towns stand behind the others
+from module_coop_v56 import widen
+widen(simple_triggers)

@@ -18,6 +18,38 @@ def own_words(*registers):
   return body
 
 
+def own_dialogue():
+  # Native stores the 16 backstories in three consecutive blocks. The speaker
+  # already came with the dialogue. Never use a server-supplied string ID.
+  return [
+    (assign, ":story", 0),
+    (try_begin),
+      (is_between, "$g_coop_dlg_troop", companions_begin, companions_end),
+      (lua_set_top, 0), (lua_push_str, s2), (lua_call, "@coop_text_story", 1),
+      (lua_to_int, ":story", 1), (lua_to_int, ":place", 2), (lua_to_str, s24, 3),
+    (try_end),
+    (lua_set_top, 0),
+    (try_begin),
+      (is_between, ":story", 1, 3),
+      (str_store_string, s19, "str_here_plus_space"), (str_clear, s20),
+      (try_begin),
+        (is_between, ":place", centers_begin, centers_end),
+        (str_store_party_name, s20, ":place"),
+      (try_end),
+      (store_sub, ":npc", "$g_coop_dlg_troop", companions_begin),
+      (store_add, ":key", "str_npc1_backstory_b", ":npc"), (str_store_string, s22, ":key"),
+      (store_add, ":key", "str_npc1_backstory_c", ":npc"), (str_store_string, s23, ":key"),
+      (try_begin),
+        (eq, ":story", 1),
+        (store_add, ":key", "str_npc1_backstory_a", ":npc"), (str_store_string, s21, ":key"),
+        (str_store_string, s2, "@{s21}^^{s22}^^{s23}{s24}"),
+      (else_try),
+        (str_store_string, s2, "@{s22}^^{s23}{s24}"),
+      (try_end),
+    (else_try),
+  ] + own_words(s2) + [(try_end,)]
+
+
 coop_v46_scripts = [
   # INPUT: s64 = language of the server
   ("coop_client_language", [
@@ -80,6 +112,7 @@ coop_v46_scripts = [
       (str_store_troop_name_plural, s0, ":troop"),
       (str_store_string, s1, ":title"),
       (troop_set_name, ":troop", s1),
+      (call_script, "script_coop_chaos_title", ":troop", ":fac"), # v56
     (try_end),
   ]),
 
@@ -292,7 +325,8 @@ coop_v46_scripts = [
       (assign, "$g_coop_give_open", 0),
       (call_script, "script_coop_client_check_trade"),
       (assign, "$g_coop_gar_wait", 0),
-      (change_screen_return),
+      (try_begin), (eq, "$g_coop_nm_active", 1), (call_script, "script_coop_client_nm_show"), # v53: back to the menu of the town
+      (else_try), (change_screen_return), (try_end),
     (try_end),
   ]),
 

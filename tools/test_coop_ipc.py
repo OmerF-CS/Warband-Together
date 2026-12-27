@@ -268,7 +268,7 @@ class IPCTests(unittest.TestCase):
         main = (ROOT / "module_files/lua/main.lua").read_text(encoding="utf-8")
         for _ in range(2):
             vm = self.runtime()
-            vm.evaluate("package.loaded['coop.battle_ipc'] = ipc\n" + main)
+            vm.evaluate("package.loaded['coop.battle_ipc'] = ipc\npackage.loaded['coop.text'] = {}\n" + main)
             self.assertEqual(vm.evaluate("return coop_test_allowed(123)"), (0,))
             for value in ("0", "-1", "123,456", "123abc"):
                 self.assertEqual(vm.evaluate("return coop_test_grant('wt_test_uid_" + value + "')"), (0,))
@@ -278,6 +278,57 @@ class IPCTests(unittest.TestCase):
             self.assertEqual(vm.evaluate("return coop_test_allowed(12), coop_test_allowed(0)"), (1, 0))
             vm.evaluate("coop_test_config('')")
             self.assertEqual(vm.evaluate("return coop_test_allowed(12)"), (0,))
+
+    def chess(self):
+        vm = self.runtime()
+        vm.evaluate("package.loaded['coop.battle_ipc'] = ipc\npackage.loaded['coop.text'] = {}\n" + (ROOT / "module_files/lua/main.lua").read_text(encoding="utf-8"))
+        def play(line, fen=None):
+            """e2e4 and so on. How it stands after the last move."""
+            vm.evaluate("coop.chess.setup(1, %s)" % ("'%s'" % fen if fen else "nil"))
+            for step in line.split():
+                squares = [ord(step[i]) - 97 + 8 * (int(step[i + 1]) - 1) for i in (0, 2)]
+                promo = "nbrq".index(step[4]) + 2 if len(step) > 4 else 0
+                self.assertEqual((1,), vm.evaluate("return (coop_chess_move(1, %d, %d, %d))" % (squares[0], squares[1], promo)), step)
+            return vm.evaluate("return coop_chess_info(1)")
+        return vm, play
+
+    def test_chess_knows_every_move(self):
+        vm, _ = self.chess()
+        for fen, counts in ( # the known numbers of moves, two and three half moves deep
+                ("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", (20, 400, 8902)),
+                ("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -", (48, 2039)),
+                ("8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -", (14, 191, 2812, 43238)),
+                ("r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq -", (6, 264, 9467)),
+                ("rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ -", (44, 1486))):
+            vm.evaluate("coop.chess.setup(1, '%s')" % fen)
+            self.assertEqual(counts, tuple(vm.evaluate("return coop.chess.count(1, %d)" % (d + 1))[0] for d in range(len(counts))), fen)
+
+    def test_chess_ends_as_it_should(self):
+        vm, play = self.chess()
+        self.assertEqual((2, 0), play("f2f3 e7e5 g2g4 d8h4")[1::3]) # mate
+        self.assertEqual((0, 0), vm.evaluate("return (coop_chess_move(1, 8, 16, 0)), (coop_chess_move(1, 8, 24, 0))"))
+        self.assertEqual(1, play("e2e4 e7e5 d1h5 b8c6 h5f7")[1])
+        self.assertEqual(3, play("f7g6", "7k/5Q2/8/8/8/8/8/K7 w - -")[1]) # stalemate
+        self.assertEqual(6, play("a1b2", "7k/8/8/8/8/8/1q6/K7 w - -")[1])
+        self.assertEqual(4, play("g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8")[1])
+        self.assertEqual(0, play("g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1")[1])
+
+    def test_chess_special_moves_and_the_wire(self):
+        vm, play = self.chess()
+        def men():
+            words = [vm.evaluate("return (coop_chess_word(1, %d))" % k)[0] for k in range(11)]
+            return [words[sq // 6] // 16 ** (sq % 6) % 16 for sq in range(64)]
+        play(""); self.assertEqual([4, 2, 3, 5, 6, 3, 2, 4] + [1] * 8 + [0] * 32 + [7] * 8 + [10, 8, 9, 11, 12, 9, 8, 10], men())
+        play("e1g1", "4k3/8/8/8/8/8/8/4K2R w K -"); self.assertEqual([0, 4, 6, 0], men()[4:8])
+        play("e5d6", "4k3/8/8/3pP3/8/8/8/4K3 w - d6"); self.assertEqual((0, 1), (men()[35], men()[43]))
+        play("a7a8n", "4k3/P7/8/8/8/8/8/4K3 w - -"); self.assertEqual(2, men()[56])
+        turn, state, start, end, n = play("e2e4")[:5]
+        self.assertEqual((1, 0, 12, 28, 20), (turn, state, start, end, n))
+        moves = {vm.evaluate("return (coop_chess_choice(1, %d))" % k)[0] for k in range(n)}
+        self.assertEqual(20, len(moves)); self.assertIn(52 + 64 * 36, moves)
+        self.assertEqual((0,), vm.evaluate("return (coop_chess_move(1, 52, 28, 0))"))
+        vm.evaluate("coop_chess_free(1)")
+        self.assertEqual((-1, 0), vm.evaluate("return coop_chess_info(1)")[:2])
 
     def test_campaign_protocol_and_scene_slots(self):
         import re
@@ -331,7 +382,7 @@ class IPCTests(unittest.TestCase):
 
     def test_dialog_registers_are_per_actor_and_per_page(self):
         runtime = self.runtime()
-        runtime.evaluate('package.loaded["coop.battle_ipc"] = ipc')
+        runtime.evaluate('package.loaded["coop.battle_ipc"] = ipc; package.loaded["coop.text"] = {}')
         runtime.evaluate((SOURCE.parent.parent / "main.lua").read_text(encoding="utf-8"))
         runtime.evaluate("""
             coop_dlg_save_strings(1072, 0, "first", "", "quest", "", "", "", "", "last")
@@ -568,6 +619,29 @@ class IPCTests(unittest.TestCase):
         end = campaign.evaluate("return ipc.campaign_poll()")
         self.assertEqual(end, (3, 0, 42, 1, gen, crash[5]))
         self.assertEqual(self.acknowledge(campaign, end), (1,))
+
+    def test_new_scene_start_skips_old_chat_replay(self):
+        campaign, scene = self.server_pair()
+        gen1 = self.start(campaign, scene, bid=41)
+        scene.evaluate(f"return ipc.battle_send_ready(41,{gen1})")
+        self.acknowledge(campaign, campaign.evaluate("return ipc.campaign_poll()"))
+        self.assertEqual(campaign.evaluate("return ipc.chat_put(0,0,'Alice','hi1')"), (1,))
+        self.assertEqual(scene.evaluate("return ipc.chat_next(1)"), (1, "Alice", "hi1"))
+        scene.evaluate(f"ipc.battle_send_end(41,1,{gen1}); ipc.battle_idle(7)")
+        end = campaign.evaluate("return ipc.campaign_poll()")
+        self.assertEqual(end[0], 3)
+        self.acknowledge(campaign, end)
+        scene.evaluate("return ipc.battle_poll()")
+        scene.evaluate("return ipc.battle_idle(7)")
+        # Old tavern/map messages accumulated while the scene server was idle:
+        self.assertEqual(campaign.evaluate("return ipc.chat_put(0,0,'Alice','old1')"), (1,))
+        self.assertEqual(campaign.evaluate("return ipc.chat_put(0,0,'Bob','old2')"), (1,))
+        # Starting a new scene advances M.chat_cursor past old lines; only messages sent after START appear:
+        gen2 = self.start(campaign, scene, bid=42)
+        scene.evaluate(f"return ipc.battle_send_ready(42,{gen2})")
+        self.assertEqual(scene.evaluate("return ipc.chat_next(1)"), (0, "", ""))
+        self.assertEqual(campaign.evaluate("return ipc.chat_put(0,0,'Bob','fresh')"), (1,))
+        self.assertEqual(scene.evaluate("return ipc.chat_next(1)"), (1, "Bob", "fresh"))
 
 
 if __name__ == "__main__":

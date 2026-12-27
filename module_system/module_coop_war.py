@@ -18,6 +18,7 @@ from header_mission_templates import *
 from header_presentations import *
 from module_constants import *
 from module_coop_constants import *
+from module_coop_v60 import coop_add_xp
 
 _T = coop_btl_agent_table
 _PLAYERS_END = [(store_add, ":pl_end", "p_coop_player_00", coop_max_players)]
@@ -35,6 +36,21 @@ def _key(text, i=":i", j=":j"):
 def _row(dest, base):
   """Takes the next place of a formation. dest = place before this man."""
   return [(troop_get_slot, dest, _T, base), (store_add, ":next_x", dest, 1), (troop_set_slot, _T, base, ":next_x")]
+
+
+# A battle slot can be reused while a helper is still on his way. Both
+# original sides must still belong to this encounter, including a siege.
+_live_leads = [
+    (gt, ":bid", 0),
+    (party_get_slot, ":anchor", ":meta", slot_battle_meta_lead_0),
+    (party_get_slot, ":opponent", ":meta", slot_battle_meta_lead_1),
+    (neq, ":anchor", ":opponent"),
+] + [row for side, party in enumerate((":anchor", ":opponent")) for row in (
+    (gt, party, 0), (party_is_active, party),
+    (party_slot_eq, party, slot_party_coop_battle, ":lock"),
+    (party_slot_eq, party, slot_party_coop_battle_id, ":bid"),
+    (party_slot_eq, party, slot_party_coop_battle_side, side),
+    (neg|party_slot_eq, party, slot_party_coop_beaten_party, 1))]
 
 
 _campaign = [
@@ -222,22 +238,10 @@ _campaign = [
     (party_get_slot, ":bid", ":meta", slot_battle_meta_id),
     (party_get_slot, ":start", ":meta", slot_battle_meta_start_ms),
     (store_sub, ":open", ":now", ":start"),
-    # Anybody in it marks the place.
-    (assign, ":anchor", -1),
     (party_get_slot, ":n", ":meta", slot_battle_meta_num_p),
     (val_clamp, ":n", 0, coop_battle_max_parties + 1),
-    (try_for_range, ":k", -2, ":n"),
-      (lt, ":anchor", 0),
-      (store_add, ":field", slot_battle_meta_parties_begin, ":k"),
-      (try_begin), (lt, ":k", 0), (store_add, ":field", slot_battle_meta_lead_0 + 2, ":k"), (try_end),
-      (party_get_slot, ":member", ":meta", ":field"),
-      (gt, ":member", 0),
-      (party_is_active, ":member"),
-      (party_slot_eq, ":member", slot_party_coop_battle, ":lock"),
-      (assign, ":anchor", ":member"),
-    (try_end),
     (try_begin),
-      (gt, ":anchor", 0),
+  ] + _live_leads + [
       (party_slot_eq, ":meta", slot_battle_meta_peer_kind, 0),
       (ge, ":open", coop_join_first_ms),
       (store_mul, ":window", "$g_coop_join_window", 1000),
@@ -348,10 +352,8 @@ _campaign = [
         (store_sub, ":open", ":now", ":start"),
         (store_mul, ":closed", "$g_coop_join_window", 1000),
         (val_add, ":closed", coop_war_ride_max_ms),
-        (lt, ":open", ":closed"),
-        (party_get_slot, ":anchor", ":meta", slot_battle_meta_lead_0),
-        (gt, ":anchor", 0),
-        (party_is_active, ":anchor"),
+        (is_between, ":open", 0, ":closed"),
+  ] + _live_leads + [
         (store_distance_to_party_from_party, ":distance", ":party", ":anchor"),
         (le, ":distance", coop_war_lose_dist),
         (assign, ":keep", 1),
@@ -549,13 +551,43 @@ _campaign = [
         (player_get_party_id, ":pp", ":player"),
         (gt, ":pp", 0),
         (party_is_active, ":pp"),
-        (assign, ":rows", 0),
-        (try_for_parties, ":party"), # first the number of rows, the message starts with it
-          (lt, ":rows", coop_wound_rows),
-          (call_script, "script_cf_coop_war_seen", ":party", ":pp"),
-          (troop_set_slot, "trp_temp_array_a", ":rows", ":party"),
-          (val_add, ":rows", 1),
+        (assign, ":rows", 0), (assign, ":far_next", 0),
+        (player_get_slot, ":cursor", ":player", slot_player_coop_wound_cursor), # v54b: one for each player
+        (try_begin),
+          (eq, "$g_coop_wound_near", 1),
+          (try_for_parties, ":party"), # first the number of rows, the message starts with it
+            (lt, ":rows", coop_wound_rows),
+            (call_script, "script_cf_coop_war_seen", ":party", ":pp"),
+            (troop_set_slot, "trp_temp_array_a", ":rows", ":party"),
+            (val_add, ":rows", 1),
+          (try_end),
+        (else_try),
+          # COOP v54: rolling cursor over ALL far lords across the whole map so no distant lord stays stuck on a client
+          (try_for_parties, ":party"),
+            (gt, ":party", ":cursor"),
+            (lt, ":rows", coop_wound_rows),
+            (call_script, "script_cf_coop_war_seen", ":party", ":pp"),
+            (troop_set_slot, "trp_temp_array_a", ":rows", ":party"),
+            (val_add, ":rows", 1),
+            (try_begin), (gt, ":party", ":far_next"), (assign, ":far_next", ":party"), (try_end),
+          (try_end),
+          (try_begin),
+            (lt, ":rows", coop_wound_rows),
+            (gt, ":cursor", 0),
+            (assign, ":far_next", 0),
+            (try_for_parties, ":party"),
+              (le, ":party", ":cursor"),
+              (lt, ":rows", coop_wound_rows),
+              (call_script, "script_cf_coop_war_seen", ":party", ":pp"),
+              (troop_set_slot, "trp_temp_array_a", ":rows", ":party"),
+              (val_add, ":rows", 1),
+            (try_end),
+          (else_try),
+            (lt, ":rows", coop_wound_rows),
+            (assign, ":far_next", 0),
+          (try_end),
         (try_end),
+        (try_begin), (eq, "$g_coop_wound_near", 0), (player_set_slot, ":player", slot_player_coop_wound_cursor, ":far_next"), (try_end),
         (gt, ":rows", 0),
         (multiplayer_message_init, coop_msg_reg), (multiplayer_message_put_int, coop_msg_reg, 0, coop_bits_wse2_pad),
         (multiplayer_message_put_int, coop_msg_reg, ":rows", 8),
@@ -572,7 +604,11 @@ _campaign = [
             (is_between, ":party", "p_coop_player_00", ":pl_end"),
             (party_get_slot, ":captor", ":party", slot_party_coop_captive),
             (gt, ":captor", 1),
-            (assign, ":host", ":captor"), # captor + 1 as well
+            (store_add, ":host", ":captor", coop_wound_captive), # captor + 1 as well
+          (else_try), # v54d
+            (is_between, ":party", "p_coop_player_00", ":pl_end"),
+            (party_slot_eq, ":party", slot_party_coop_player, 0), (party_slot_eq, ":party", slot_party_coop_battle, 0),
+            (val_add, ":host", coop_wound_away),
           (try_end),
           (party_get_num_companion_stacks, ":n", ":party"),
           (assign, ":hurt", 0),
@@ -684,7 +720,7 @@ _heroes = [
       (store_sub, ":more", ":goal", ":xp"),
       (gt, ":more", 0),
       (set_show_messages, 0), # nobody has gained a level here
-      (add_xp_to_troop, ":more", ":troop"),
+      ] + coop_add_xp(":more", ":troop") + [
       (set_show_messages, 1),
     (try_end),
   ]),
@@ -1696,12 +1732,58 @@ _client = [
       (multiplayer_cur_message_get_int, ":want", 16),
       (multiplayer_cur_message_get_int, ":n", 4),
       (assign, ":here", 0),
+      # v54d: a player who was captured is not one more army beside his captor, he sits among the prisoners. Only for the
+      # others: his own game needs his party.
+      (store_add, ":pl_end", "p_coop_player_00", coop_max_players),
+      (assign, ":hidden", 0), (assign, ":captive", 0), (assign, ":away", 0),
+      (try_begin), (ge, ":want", coop_wound_captive), (val_sub, ":want", coop_wound_captive), (assign, ":captive", 1), (try_end),
+      (try_begin), (ge, ":want", coop_wound_away), (val_sub, ":want", coop_wound_away), (assign, ":away", 1), (try_end),
       (try_begin),
+        (is_between, ":party", "p_coop_player_00", ":pl_end"),
+        (party_get_slot, ":shown", ":party", slot_party_coop_shown_with),
+        (store_sub, ":man", ":party", "p_coop_player_00"), (val_add, ":man", "trp_coop_player_00"),
+        (try_begin), # free again, or somebody else has him
+          (neq, ":shown", 0),
+          (this_or_next|eq, ":captive", 0), (neq, ":shown", ":want"),
+          (val_sub, ":shown", 1),
+          (try_begin),
+            (ge, ":shown", 0), (party_is_active, ":shown"), (party_count_prisoners_of_type, ":n_in", ":shown", ":man"), (gt, ":n_in", 0),
+            (party_remove_prisoners, ":shown", ":man", ":n_in"),
+          (try_end),
+          (try_begin),
+            (eq, ":away", 1), (party_set_slot, ":party", slot_party_coop_shown_with, -1),
+          (else_try),
+            (party_set_slot, ":party", slot_party_coop_shown_with, 0),
+            (enable_party, ":party"),
+          (try_end),
+        (try_end),
+        (eq, ":captive", 1), (gt, ":want", 0), (neq, ":party", "$g_coop_my_party"),
+        (store_sub, ":captor", ":want", 1), (neq, ":captor", ":party"), (party_is_active, ":captor"),
+        (assign, ":hidden", 1),
+        (try_begin),
+          (party_is_active, ":party"),
+          (try_begin), (party_get_attached_to, ":host", ":party"), (ge, ":host", 0), (party_detach, ":party"), (try_end),
+          (disable_party, ":party"),
+        (try_end),
+        (party_set_slot, ":party", slot_party_coop_shown_with, ":want"),
+        (party_count_prisoners_of_type, ":n_in", ":captor", ":man"), (eq, ":n_in", 0), # the news of the party may have taken him out
+        (party_force_add_prisoners, ":captor", ":man", 1),
+      (try_end),
+      (try_begin),
+        (eq, ":hidden", 0),
         (party_is_active, ":party"),
         (assign, ":here", 1),
         # This message and the engine's own news of who rides with whom may overtake each other. Take the host
         # the server names, so that a lord hidden in the wrong party comes back with the next message.
         (val_sub, ":want", 1),
+        # COOP v54: no AI party may ever attach to a player party on the client map
+        (store_add, ":pl_end", "p_coop_player_00", coop_max_players),
+        (try_begin),
+          (ge, ":party", ":pl_end"),
+          (this_or_next|eq, ":want", 0),
+          (is_between, ":want", "p_coop_player_00", ":pl_end"),
+          (assign, ":want", -1),
+        (try_end),
         (party_get_attached_to, ":host", ":party"),
         (try_begin),
           (ge, ":host", 0),

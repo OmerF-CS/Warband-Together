@@ -99,6 +99,9 @@ def main(module, native):
                 if name == "quick_strings.csv" and key not in turkish: continue # a name for the servers, not a text for players
                 if "{!}" in text or not re.search("[A-Za-z]{2}", re.sub(r"\{[^{}]*\}", "", text)): continue
                 found = own.get(norm(text), {}).get(language) or said.get(norm(text))
+                if not found and key.endswith("_c"): # v61b: the same text with a space before it, for the middle of a line. Only WSE2 has these
+                    base = theirs[name].get(key[:-2], "")
+                    if base.strip() and base.count("{") == base.count("}") and registers(base) <= registers(text): found = " " + base.strip()
                 if found and "str_coop_dt_" in key: found = ours(found) # the English line may not name the speaker, the other language does
                 if found: rows.append((key, found.replace("|", "/")))
                 else:

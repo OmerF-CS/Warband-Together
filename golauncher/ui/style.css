@@ -194,3 +194,4 @@ button:focus-visible, summary:focus-visible, .list li:focus-visible, select:focu
 .opt small { color: var(--muted); font-size: 12.5px; }
 .acts { display: flex; gap: 8px; }
 .tag.lan { color: #a9d79b; border-color: #3f5c36; }
+.tag.cheat { color: #f5b971; border-color: #8a5620; }

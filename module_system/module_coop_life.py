@@ -805,6 +805,8 @@ def coop_life_scripts():
           (call_script, "script_coop_duel_start", ":player", ":party"),
         (else_try),
           (party_slot_ge, ":party", slot_party_coop_note_begin, 1),
+          (player_get_slot, ":next_note", ":player", slot_player_coop_next_note_ms),
+          (ge, ":ms", ":next_note"),
           (call_script, "script_cf_coop_life_free", ":player"),
           (call_script, "script_coop_note_open", ":player", ":party"),
         (try_end),
@@ -1004,6 +1006,9 @@ def coop_life_talk_scripts():
       (else_try),
         (eq, ":window", coop_talk_win_give),
         (call_script, "script_coop_give_open", ":player", ":with"),
+      (else_try),
+        (eq, ":window", coop_talk_win_caravan), # v59
+        (call_script, "script_coop_caravan_open", ":player", ":with"),
       (else_try),
         (val_clamp, ":troop", 0, 65536),
     ] + head + [put(3, 4), put(":window", 4), put(":troop", coop_bits_troop),

@@ -26364,3 +26364,7 @@ I suppose there are plenty of bounty hunters around to get the job done . . .", 
   [anyone|plyr,"free", [[neg|in_meta_mission]], " [Leave]", "close_window",[]],
 #  [anyone,"free", [], "NO MATCHING SENTENCE!", "close_window",[]],
 ]
+
+# COOP v56: the kingdoms of the towns stand behind the others
+from module_coop_v56 import widen
+widen(dialogs)

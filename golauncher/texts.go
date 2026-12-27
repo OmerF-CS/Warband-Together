@@ -235,4 +235,5 @@ func (a *App) useLauncherLanguage() {
 	} else if written {
 		a.logf("[DIL] Oyunun dili: %s", lang)
 	}
+	writeFont(a.root, gameLanguage(lang), a.log)
 }

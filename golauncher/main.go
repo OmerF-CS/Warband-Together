@@ -21,10 +21,10 @@ import (
 var uiFS embed.FS
 
 const uiAddr = "127.0.0.1:7288"
-const appVersion = "v52"
+const appVersion = "v62"
 
 // The package a player runs. Packages of one protocol look alike otherwise.
-const buildName = "v52"
+const buildName = "v62"
 
 // Only packages for testers offer test worlds with the cheat menu:
 // go build -ldflags "-H=windowsgui -X main.testBuild=1"
@@ -281,6 +281,7 @@ func registerAPI(mux *http.ServeMux, a *App) {
 			"relay":         a.relay,
 			"busy":          a.busy,
 			"hosting":       a.serverCmd != nil,
+			"paused":        a.worldPaused,
 			"joined":        a.clientLobby != 0,
 			"waiting":       a.waitingServer,
 			"game":          game,
@@ -388,6 +389,12 @@ func registerAPI(mux *http.ServeMux, a *App) {
 			a.setStatus("st_world_closed", "")
 		}()
 		return nil
+	})
+	post("/api/pause", func(r req) interface{} {
+		if !a.SetWorldPaused(r.On) {
+			return map[string]string{"result": "error"}
+		}
+		return map[string]interface{}{"result": "ok", "paused": r.On}
 	})
 	post("/api/refresh", func(r req) interface{} {
 		go a.RefreshLobbies()

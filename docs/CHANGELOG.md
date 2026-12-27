@@ -203,3 +203,163 @@ Yalnız asker yükseltme. v51 düzeltmesi eksikti (ChatGPT incelemesi buldu, sim
 - Eski liste terfiyi geri alıyordu: v51 koruması yalnız P penceresi açıkken çalışıyordu. Artık istemcinin her birlik isteği numaralıdır, sunucu listesinde son yanıtladığı numarayı taşır. İstemci, beklediği numara gelene kadar öteki listeleri kullanmaz: pencere açıkken, kapandıktan sonra ve geç algılanan pencerede. 5 saniye yanıt gelmezse yeniden ister (`coop_party_reply_ms`).
 - Geç algılanan pencerede terfiyle birlikte asker gönderilince hiçbiri yollanmıyordu. Artık ikisi de gider. Terfi yoksa eksilen asker yine yollanmaz.
 - Aynı üst askere dönüşen iki türden biri terfi edip öteki gönderilince yanlış asker seçilebiliyordu. Harcanan para hangisinin terfi ettiğini söyler (`coop_roster_fit`). Fiyatları eşitse ayırt edilemez.
+
+## v53 (2026-12-24, oyunda denenmedi)
+
+İkinci ChatGPT incelemesi: birlik, garnizon ve envanter. Her madde kodda arandı.
+
+- Lorda asker verme penceresi kapanınca sunucudaki masa açık kalıyordu (tür 3). Artık istemci kapanışı her zaman bildirir (120, `done`), hiç asker verilmese de.
+- Kale salonunda lorda asker verme hiçbir şey yapmıyordu. Konuşma sahneden çıkarır, pencere oyuncu haritaya dönünce açılır (`slot_party_coop_give_to`, `coop_give_tick`).
+- Garnizon değişiminde 63 asker türünden ve 40 esir türünden sonrası yollanmadan "söylendi" sayılıyordu. Artık birkaç iletiye bölünür.
+- 120 numaralıdır, aynı ileti ikinci kez işlenmez.
+- Aynı pencerede iki ve daha çok basamak terfi (acemi → milis → piyade) artık kabul edilir: `coop_roster_solve` ikinci, gevşek geçişte yukarı gelenleri de sayar. Son kararı yine sunucu verir.
+- Garnizon penceresindeki terfiden sonra da numaralı birlik isteği gider.
+- Pencere kapanışı: harita art arda 3 kare çizince değil, durup yeniden çalışınca kapanmış sayılır (`coop_window_gap_ms`, `coop_window_back_ms`, `coop_window_none_ms`). I ve C de bundan yararlanır.
+- Yine de erken kapanmış sayılan I penceresinde giyilenler sonradan yollanır (`coop_client_inv_late`). Eksilen eşya bu yolla atılmaz.
+- Menüden sahneye girerken açık pencere önce sonuçlanır (`coop_client_window_flush`): giydiğin sahnede üstünde.
+- Eşya atarken yığın büyükse dokunulmaz: eskiden 9 birim atan, 40 birimlik öteki yığını kaybedebiliyordu.
+- 103 numaralıdır, 213 yanıtladığı numarayı taşır. Yolda olan eski envanter yeni giyileni geri almaz.
+- Birlik listesi 64 yığın taşır (eskiden 63).
+
+Doğru çıkmayanlar: (a) çıkış iletisinin envanterin önüne geçmesi. İletiler sıralıdır, istemci önce envanteri yollar. (b) Aynı seviyedeki iki kaynakta terfi ve gönderme karışması: sonuç ve para aynıdır.
+
+## v54 (2026-12-26)
+
+Native uyumluluk, harita/krallık/diyalog/savaş/sohbet stabilizasyonu ve yeni başlatıcı dünya kuralları.
+
+- **Native tetikleyici düzeltmeleri:** `ST[76]` co-op'ta etkinleştirildi (yıkılan krallıklar elenir, `coop_realm_lost`, `cf_coop_rebel_won`, `coop_oaths_end` çalışır). `ST[65]`/`ST[21]`/`ST[26]` oyuncu zindan/garnizonlarına dokunmaz. AI lordların dost zindanlara güvenli esir bırakması ve 72 saatlik turnuva bahis oranı yumuşaması etkinleştirildi. `ST[77]` nişan süresi ve `ST[94]` lord taraf değiştirme bildirimleri tüm oyunculara göre düzenlendi. Köy yağmasında yoldaşın Yağma (`Looting`) becerisi sayılır.
+- **Krallıklar ve vasal devri:** Kullanılmayan/kurulmamış `fac_coop_kingdom_1..16` artık başlangıçta ve her yüklemede `sfs_inactive` ve lidersiz (`-1`) tutulur (`Player Kingdom 4..16` ve bağımsız oyuncunun hükümdar görünmesi düzeltildi). Kral olan oyuncu başka bir krallığa (NPC veya oyuncu krala) katıldığında: elinde kale/şehir bulunan vasal arkadaşı varsa krallık yıkılmaz ve taht o vasala devredilir; toprağı olmayan vasal ve paralı asker oyuncular ise zorla yeni krallığa çekilmez, otomatik bağımsız maceracı olur ve bildirim alır (taht iddiacısı zaferinde isyan ekibi birlikte tahta geçer).
+- **Harita hayalet lordları, kasma ve temas mesafesi:** `248 S2C_WOUNDED` artık dönen imleçle tüm Kalradya'daki uzak lordları da eşler; istemci her saniye imkânsız yapışmaları (oyuncu/köylü/kervan/düşman merkez içindeki AI birlikleri) ayırır. `coop_party_sweep` 3+ saat kayıpsız kilitlenen `IZ-SAVAS` hayalet savaşlarını kırar, `coop_war_loosen` ayrılan lordu uzağa alır; `join_battle` `Invalid Party ID` koruması eklendi. Harita temas yarıçapı sıkılaştırıldı (`coop_touch_cm=65`, `coop_center_touch_cm=200`, `coop_bump_cm=55`, `coop_zone_max_dist=3`).
+- **Pencere, envanter, diyalog, köy yağması, savaş ve sohbet:** `I ↔ P ↔ C` doğrudan geçişinde önceki pencere önce gönderilir; dükkândan zırh aldıktan hemen sonra han/salona girilirken bekleyen envanter onayı tamamlanana kadar sahne isteği ertelenir (çıplak doğma biter); Envanter Yönetimi 10 (96–99. yuvalar) 2 parçalı gönderilir. Krallığa katılmayı bekleyen lordların boş diyalogu (`cf_coop_scene_speaker` + `coop_lord_arrives`) ve yoldaş konuşmasında eski noktaya TP (`coop_dlg_map_start` + `nr_encounter_unlock`) düzeltildi. Köy yağması `mnu_village_loot_complete` sıfıra bölme koruması ve yedek ganimet eklendi; `qst_destroy_bandit_lair` ortak görev olarak tüm ilgili oyunculara yazılır. Savaş başı ön-doğan botların scripted modu temizlenir, `mordr_hold` oyuncu konumuna sabitlenir ve `F1` basılı tutarak zemin bayrağıyla konumlandırma eklendi. Oturma animasyonu titremesi (`coop_pose_keep`) giderildi. `battle_ipc.lua` yeni sahne başlarken `M.chat_cursor`'u ileri alır (han/arena eski sohbet tekrarı biter).
+- **Başlatıcı ve ev sahibi kontrolleri:** Yeni dünya kuralları: Haydut Gelişimi (`bandit_scale`), Harita YZ (`campaign_ai`), Dövüş YZ (`combat_ai`), Harita Zaman Hızı (`time_speed`), Hile Menüsü (`cheats`: Kapalı / Sadece Ev Sahibi / Herkes + oda listesinde `Hileler Açık` rozeti). Ev sahibi (`p_coop_player_00`) için **oyun içi harita zaman kontrolü** (`Ctrl+P` duraklat/devam, `Ctrl+-` yavaşlat, `Ctrl++` hızlandır, `Ctrl+0` normal %100 + Kamp menüsü seçenekleri) ve Launcher canlı duraklat/devam (`wpause`/`wresume`). Geçersiz Warband klasörü hatasında eksik dosya adı gösterilir; Workshop dosya bütünlüğü kontrolü geçici Steam güncellemelerinde yeniden denenir. Steam SDR rölesi korunur (IP gösterilmez).
+
+## v54b (2026-12-26, oyunda denenmedi)
+
+v54'ün baştan okunması. v54 yayınlanmadığı için protokol 54 kaldı. v54 ile v54b birbirine bağlanamaz (uyum kimliği farklı).
+
+- Envanter Yönetimi 10: envanter penceresi açıkken gelen 213'ün ikinci parçası çantayı boşaltıp altını 16.777.215 gösteriyordu. Artık birinci parçanın arkasına eklenir.
+- 96-99. yuvaya konan eşya atılmış sayılıp siliniyordu, sunucu da bu yuvaları düzenlemiyordu. `coop_inv_full_slots = 100` ile ikisi de tanır.
+- Uzak lordların eşlenmesi (248) bütün oyuncular için tek imleç kullanıyordu, bir oyuncu ötekinin turunu başa alabiliyordu. Artık oyuncu başına (yuva 793).
+- Duraklatma, başka bir birliğe ya da yere bağlı birlikleri yerinden oynatmaz.
+- v54'ün 10 yeni yazısı yalnız İngilizceydi: Türkçe ve altı dil eklendi.
+- Başlatıcı: eksik Atölye indirmesinde eksik dosyanın adını ve ne yapılacağını söyler (`err_download`).
+- v53 sonrası terfi testleri (10-30 tür, iki basamak, iki oyuncu aynı anda) pakete girdi.
+
+## v54c (2026-12-26, oyunda denenmedi)
+
+- Haritadaki dakikalık donma: 24-25 Aralık kayıtlarında 150 ms'yi geçen 515 duraklamanın 500'ü otomatik kayıttı (ortanca 0,3 saniye, 60 saniyede bir). Kayıt aralığı 5 dakika oldu (`coop_save_interval_ms`), haritada giden varsa en çok 7 dakika (`coop_save_latest_ms`). Biten savaşın sonucu sahne yuvasını tuttuğu için onu bekleyen kayıt yine 1 dakikada bir yapılır (`coop_save_result_ms`). Son oyuncu çıkarken ve oda kapanırken hemen kaydedilir. Sunucu çökerse birkaç dakika gidebilir.
+- Ev sahibi, dünyaya ilk giren karakter sayılıyordu: duraklatma, hız ve "Sadece Ev Sahibi" hilesi başkasına geçebiliyordu. Başlatıcı artık sunucuya ve ev sahibinin oyununa aynı sayıyı verir (`host_key`), 100 onu taşır. Sayı gelmezse eskisi gibi ilk karakter.
+- Başlatıcının duraklat düğmesi oyundaki Ctrl+P'yi ve kamp seçeneğini izler (`PAUSE_STATE` satırı).
+- Kaçak katil görevi (gergin adam): dövüş yalnız köy menüsünde açılıyor, adam sahnede öyle duruyordu. Artık konuşma bitince oyuncu sahneden çıkarılır, menüde "Fight the murderer you have found" vardır. Görevi olmayan oyuncu bu dövüşü başlatamaz.
+
+## v54d (2026-12-26, oyunda denenmedi)
+
+- Her savaşa tam canla başlanıyordu: `player_spawn_new_agent` yalnız işaret koyar, gövdeyi motor sonra yapar. `coop_btl_spawn_player` gövdeyi hemen sorduğu için can, eşya kalitesi, sur dışına yerleştirme ve savaş çantası hiç uygulanmıyordu. Artık gövde doğunca bir kez `coop_btl_player_born` çalışır (ajan yuvası 111). Savaş sonundaki canın haritaya dönmesi değişmedi.
+- Savaş sunucusu her oyuncunun doğduğu canı ve zırhı yazar (`DOGUS`). Haritada giydiği zırh gövdeyle gelmediyse giydirir (`EKSIK_ZIRH`). Savaşta çıplak görünmenin nedeni kanıtlanmadı, bu satırlar onu gösterecek.
+- Savaşın başında emir verilememesi: oyuncunun gövdesi doğduktan sonra üç saniye boyunca hangi askerlerin onun olduğu yeniden söylenir. Verilen her emir kayda geçer (`EMIR`). Neden kanıtlanmadı.
+- Esir düşen oyuncu, onu esir alanın yanında ayrı birlik gibi değil esirler listesinde görünür. Yalnız öteki oyuncuların ekranında: sunucudaki birliği ve kendi ekranı değişmez.
+- "Hile Menüsü" kuralı yalnız test sürümünde görünür. Yayın sürümünde her dünyada 0 sayılır, eskiden hileyle açılmış dünyalarda da.
+
+## v55 (2026-12-26, oyunda denenmedi)
+
+- Toprak takası: oyuncular arası takas masasında dördüncü sayfa, "Topraklar" (`FIEF`, 141'de ne = 3). Aynı krallığa yeminli iki oyuncu (ya da kral ile vasalı) şehir, kale ve köy verip alabilir, eşya ve dinarla birlikte de olur. Kale köyüyle gider. Garnizon, zindan, yapılar ve birikmiş vergi yerinde kalır. Kuşatma, yağma, haydut, süren savaş ve bekleyen toprak isteği varken olmaz; kralın sarayı verilmez. Onaydan sonra her şey yeniden sayılır. O krallığın oyuncularına bildirilir, kayda `TOPRAK_TAKASI` yazılır.
+- Satranç: ortak sahnede (arena ve zindan dışında) başka oyuncunun yanında F10. Bahis 0, 100, 500 ya da 1000 dinar. İkisi oturur, tahta ekranı kaplar. Kuralların hepsi sahne sunucusunda (`lua/main.lua`, `coop.chess`): rok, geçerken alma, terfi, şah, mat, pat, üç tekrar, elli hamle, yetersiz taş. Hamle süresi 3 dakika. Çıkan, kopan ya da pes eden kaybeder. Yanlarında F10'a basan izler. Bahsi kampanya öder, kaybedenin kesesindekinden fazlasını almaz (`SATRANC_BAHSI`).
+- Taşlar `mesh_white_plane` parçalarından çizilir, yeni dosya yok. Kareler 16:9 ekranda kare görünür.
+- Protokol 55. Yeni betikler, yazılar ve sunum listelerin sonunda, kayıt düzeni değişmedi.
+
+## v56 (2026-12-26, oyunda denenmedi)
+
+- Kaos dünyası: dünya kurarken "Dünya" kuralı (`world_kind`, 0 normal, 1 kaos). 22 şehrin her biri şehrin adıyla ayrı krallık. Kralı olan 6 şehir Native krallığında kalır, 16 şehre yeni krallık verilir (`fac_town_realm_1..16`). Şehrin lordu kral olur. Kale eski krallığının en yakın şehrine, köy bağlı olduğu yere gider. Lordlar yerine göre, topraksızlar lordu en az olana dağılır. Hepsi birbirine düşman başlar, yapay zekâ kralları aralarında barış yapmaz, oyuncu krallarla barış yapılabilir.
+- Yeni krallıklar grup listesinin SONUNDA. WSE2 1.1.5.8 `mbGame::loadFactions` incelendi: kayıttaki grup sayısı modülünkinden azsa yüklenir, fazlaysa hata verir. Yani eski kayıt v56'da açılır, v56 kaydı v55'te açılmaz.
+- Native'in "bütün krallıklar" aralıkları derlenirken iki aralığa genişletilir (`module_coop_v56.widen`). Kaos olmayan dünyada yeni krallıklara hiç dokunulmaz.
+- Krallık başına diplomasi dizileri 220/245/270 yerine 300/360/420'de, eski kayıtta bir kez taşınır (`coop_faction_rows_move`). Merkezlerdeki son keşif saatleri 350 yerine 2300'de, eski dünyada sıfırdan başlar.
+- 229 siyaset iletisi (bayrak 8) artık krallık başına bir ileti ve kaos biti taşır. Protokol 56.
+- Kral ya da lord olarak başlama ve "Arkadaşının yanında başla" bu sürümde yok.
+
+## v56b (2026-12-26, oyunda denenmedi)
+
+- Dil: çeviri listeleri oyun klasöründe duruyordu, WSE2'nin istemcisi ise `%storage%` olarak Belgeler klasörünü okur. Listeler hiçbir oyuncuda açılmadı, yabancı dildeki sunucudan gelen yazılar boş kaldı. `text.lua` artık önce `../../../WSE/CoopCampaign/` altına bakar. Gerçek istemcide denendi.
+- Yazı tipi: launcher (`fonts.go`) oyunun batı ve Çin yazı resimlerini oyuncunun bilgisayarında birleştirir, `Modules/CoopCampaign/Data/languages/<dil>` ve `Textures/languages/<dil>` altına yazar. 3755 yaygın Çince işaret batı dillerinde, ğ/ş/Kiril de Çince oyunda görünür. Gerçek istemcide denendi.
+- Satranç: tahta sahnede gerçek bir masada durur (`module_coop_v56b.py`, `Resource/coop_chess.brf`, `tools/make_chess_brf.py`). Taşları sunucu oynatır, handa herkes görür. Oyuncu tahtaya kendi gözünden bakar. Eski pencerede taşlar yüzlerce parçaydı, oyunun çizim sınırı dolunca alt sıralar kayboluyordu.
+- Arena ve turnuva: motor, takımı 2 veya 3 olan oyuncuya asker vermez (izleyici). Turnuva dört renkten birini kurayla veriyordu. Oyuncunun takımı artık 0 veya 1 kalır, renk askerine verilir (`coop_ar_colours`). Dövüş başlarken eski askerin gitmesi "bayıldı" sayılmaz.
+- Meyhane, salon ve sokakta F1-F10 artık askerlere emir vermez.
+- Terfi: istemci, çantasını bilmediği sürece kendi pencerelerini saymıyordu. Artık çantayı gelene kadar ister, bildirilmeyen pencerenin terfilerini de gönderir. Sunucu reddettiği her terfiyi yazar (`neden=5`: savaşta veya esir).
+- Dükkân doluysa satış geri alınmaz: para ödenir, mal tüccarın deposuna gider. Sandık ve depolarda kural aynı kaldı.
+- "Harita hızı" adı "Takvim hızı" oldu. Birliklerin hızı değişmez: istemci motoru parti hızı çarpanını kendi başına hesaplar, yalnız sunucuda değiştirmek haritayı takıltır.
+- Rapor: karakter adları da gizlenir. Sahneden çıkan oyuncu ve oyunun kapanış kodu yazılır.
+- WSE2 1.1.5.9: test paketleri iki sürümü de tanır. İki sürüm aynı odada buluşamaz, launcher bunu söyler. Varsayılan 1.1.5.8.
+
+## v56c (2026-12-26, yerel aday)
+
+- Co-op katmanında hızlı P ve I geçişleri, atlı harita simgesi, handaki sarhoşun seçimleri ve kuşatma bitiş bildirimi düzeltildi.
+- Dolu dükkânda önceki sürümün bahsettiği ek depo yazımı yoktu. Artık sığmayan satış satırları oyuncuda kalıyor ve para yalnız teslim edilen mallar için aktarılıyor. Karışık sepetler tek işlem olarak kalıyor.
+- Python 2.7 Kaos koşulları, satrançta birden fazla piyon terfisi, ilk açılışta Logs dizini ve Portekizce başlatıcıdaki yazı tipi seçimi düzeltildi. Kayıt, menü ve garnizon tanı bilgileri güncellendi.
+- WSE2 1.1.5.8 ile izole v53 kayıt yükseltmesi, sahne ve kurtarma testleri geçti. Gerçek çok oyunculu kabul açık. Ayrıntılar [v56c kontrol raporunda](V56C_KONTROL_20261226.md).
+
+## v57 (2026-12-26, v61 paketiyle çıktı, oyunda denenmedi)
+
+- Birliklerin aniden katılması: motor, savaşa yakın lordu oyuncunun partisine bağlayabiliyordu. Oyuncunun partisine bağlanan yabancı birlik en geç bir saniyede çıkarılır, savaş bitene kadar kenarda bekler (`coop_guests_out`).
+- F1: motorun kendi emir tuşları sahnede kapatılır, bayrak ışını ve F1-F6 emri yeniden çalışır. Handa F1 ile oturma da bu yüzden çalışmıyordu.
+- Handa çıplak kalma: sahne sunucusu her kahramanın giydiğini üç kez bildirir (olay 146).
+- Lonca başkanı ve köy muhtarıyla sahneye girmeden, şehir ve köy menüsünden konuşma.
+- Haritadan sahneye geçerken sunucu listesi yerine resim (`Resource/coop_ui.brf`, `game_variables.txt`).
+- Haritada akıcılık: istemci, öteki oyuncuların birlik hızını motorla aynı sayılardan hesaplar (olay 147).
+
+## v58 (2026-12-26, v61 paketiyle çıktı, oyunda denenmedi)
+
+- Yeni karakter bir kralın tahtını ya da bir lordun yerini toprakları, garnizonu ve ordusuyla alabilir, ya da haritadaki bir arkadaşının yanında başlar (`module_coop_v58.py`). Ev sahibi `start_roles` kuralıyla kapatabilir.
+- Dünya kuralı "Dünya" üçüncü değeri: altı krallık savaşta başlar.
+
+## v59 (2026-12-26, v61 paketiyle çıktı, oyunda denenmedi)
+
+- Kuşatan oyuncu düşerse kuşatma iki dakika bekler. Kamptaki arkadaşı hemen, aynı krallığın lordu süre bitince devralır (`module_coop_v59.py`).
+- Haritada kimin kiminle yol aldığı birliğin adının altında yazar.
+- Kervanla ticaret: malı ve parası kervana ait ve kalıcı, fiyatlar geldiği şehrin fiyatlarıdır.
+
+## v60 (2026-12-27, v61 paketiyle çıktı, oyunda denenmedi)
+
+- 16'dan fazla kayıtlı oyuncu: yerler dolunca en uzun süredir girmeyen, toprağı olmayan karakter kaydın içindeki arşive yazılır (`trp_coop_archive_00..48`), sahibi dönünce geri okunur. En çok 48 karakter bekleyebilir. Aynı anda oynayan yine en çok 16 kişidir.
+- Yeri başkasına verilmeyenler: ev sahibi, son 10 dakikada çıkan, savaşta, esir, kuşatmada, evli ya da nişanlı, toprak ya da krallık sahibi, mareşal, taht davası güden, elinde esir lord olan, yanında yabancı kahraman taşıyan.
+- Arşiv dünyayla aynı kayıt dosyasındadır, ikisi hiçbir zaman farklı saate ait olamaz. Ev sahibi `more_players` kuralıyla kapatabilir.
+- Kampanya sunucusu yaması: `add_xp_to_troop` tek bir özel sayıyla tecrübeyi siler (`serverPatches`). Yama yoksa kimsenin yeri verilmez.
+- Native: yeni karakterin 5 nitelik ve 4 beceri puanını motor rastgele dağıtıyordu, çünkü yalnız `trp_player` ayrıcalıklıdır. Artık Native'deki gibi 4 nitelik, 4 beceri ve 10 silah puanını oyuncu kendisi verir.
+- Motor tek seferde en çok 29.999 tecrübe alır. Yeniden bağlanan yüksek seviyeli oyuncu ekranında düşük seviye görüyordu, savaş sahnesindeki kahramanların seviyesi de eksik kalıyordu. Tecrübe artık parça parça verilir (`coop_add_xp`).
+
+## v61 (2026-12-27, oyunda denenmedi)
+
+- Harita hızı: numpad 0 durdurur, 1 normal, 2 ve 3 iki ve üç kat. Birlikler, günler ve ücretler birlikte hızlanır. Launcher'da başlangıç hızı (`map_speed`) ve kimin değiştirebileceği (`map_speed_who`). "Takvim hızı" ayrı kural olarak duruyor.
+- Bir oyuncu savaşta, handa, kalede ya da başka bir sahnedeyken hız 1x'in üstüne çıkmaz, çıkmışsa 1x'e döner ve herkese yazılır.
+- Sunucu ve istemci motoru haritanın zamanını yazmaç 127 ile çarpar. İkisi birlikte yamalandığı için harita takılmaz.
+- v57–v61'in bütün yazıları tr, en, cns, ru, de, pl, fr, es dillerinde, launcher ayrıca pt.
+- Native denetimi: kurulu Native dosyalarıyla derlenmiş hâlde karşılaştırma, `docs/NATIVE_DENETIMI_V61.md`.
+- Protokol 61. Kayıt sürümü 1601 kaldı: v53–v56c kayıtları açılır, v61 kaydı eski sürümde açılmaz.
+
+## v61b (2026-12-27, oyunda denenmedi)
+
+- Kral, lord ya da arkadaşının yanında başlama: seçim penceresinden açılan isim ekranı görünüyor ama tıklama almıyordu, "Maceraya Başla" sunucuya hiç gitmiyordu. İsim ekranını artık alttaki menü (`mnu_start_phase_2`) açar.
+- Türkçede "Geri" ve "Bir saniye..." ile birkaç menü satırı, Rusçada menü düğmeleri İngilizce kalıyordu.
+- Harita hızı tuşları harflerin üstündeki 0-3. v61'de tetik yalnız beklerken ya da Ctrl basılıyken çalışıyordu, at sürerken tuşlar okunmuyordu (`module_triggers.py`).
+- Oturan oyuncunun duruşu 3 saniyede bir yeniden yollanıyor, istemci onu her seferinde kaldırıp oturtuyordu. Aynı duruş artık yeniden başlatılmaz (`coop_pose_set`).
+- Oturma duruşu 8 saniyede bitiyordu, artık son karede kalır (`amf_keep`).
+- Sunucunun diliyle görünen yazılar: birkaç cümlelik metinler (şehir ve köy tanımı) cümle cümle eşleşmediği için çevrilmiyordu (`text.lua`). Sancak ve gece satırlarının bazı dillerde çevirisi yoktu (`make_languages.py`).
+- Çince yazı tipine eklenen ğ, ş, ı, ü ve Kiril harfleri küçük, yukarıda ve yanındaki harfin parçasıyla çıkıyordu (`fonts.go`).
+- Değişken sırası v61 ile aynı, yeni değişken sona eklendi: v61 dünyaları açılır.
+- Protokol 61 aynı. Paketler farklı olduğu için herkes v61b kurmalı.
+
+## v61c (2026-12-27, oyunda denenmedi)
+
+- Harita hızı istemcide yalnız tuşa basınca işleniyordu: misafirler 1x'te kalıp takılıyor, savaştan sonra 3x'te kalınabiliyordu. Artık olay 151 gelince ve haritanın her karesinde yazılır (`pace_now`).
+- Karakter ya da krallık adı yazarken 0-3 tuşları harita hızını değiştirmez.
+
+## v61d (2026-12-27)
+
+- Yoldaş hikâyeleri (`WTstorya/b/c`): sunucu uzun paragraflar yerine hikâye bölümü ve şehir kodu yollar; istemci 16 yoldaşın tüm paragraflarını ve şehir adını kendi Native dilinde açar. Lua çevirisi CRLF/LF satır sonlarını da tanır.
+- Kaos barış teklifi kuyruğu: kendi partisine açılan bildirim menüsü kapanınca genel etkileşim beklemesi yerine yalnız sonraki mektup için 15 sn beklenir; oyuncular arada birbirine tıklayıp konuşabilir ve ticaret yapabilir.
+
+## v62 (2026-12-27, Steam Atölye yayını)
+
+- v60 karakter arşivi güvenliği: arşiv okunmadan önce yapı ve sürüm ön doğrulaması (`_archive_layout`) yapılır; okuma başarısız olursa arşivdeki kopya asla silinmez ve yuva temizlenerek geri alınır.
+- Arşiv iç işletme doğrulayıcısındaki (`_archive_list`) bozuk kayıt başa sarma ve 60.000 turluk kısır döngü hatası giderildi.
+- Arşivlenen oyuncunun yalnızca NPC krallıklarıyla değil diğer oyuncu krallıklarıyla da savaş/barış ilişkisi korunur (`kingdoms_end` + `(neq, ":fac", ":own")`).
+- Başlatıcı Dünya Kur özet kutusuna harita hızı, hızı değiştiren, başlangıç rolü ve 16+ oyuncu kuralları eklendi.
+- Protokol 62 (`testBuild=""`, hilesiz kamu Atölye sürümü). v53–v61d kayıt düzeniyle uyumludur (`variables.txt` sırası korundu).

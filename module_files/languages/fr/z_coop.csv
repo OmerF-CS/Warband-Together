@@ -1,3 +1,4 @@
+str_town_nighttime_c| Il est tard dans la nuit et les gens honnêtes ont déserté les rues.
 str_hero_taken_prisoner_c|{s1} de {s3} a été fait prisonnier par {s2}.
 str_hero_freed_c|{s1} de {s3} a été libéré de captivité par {s2}.
 str_center_captured_c|{s2} ont pris {s1} à {s3}.
@@ -5,7 +6,67 @@ str_troop_relation_increased_c|Votre relation avec {s1} est passée de {reg1} à
 str_troop_relation_detoriated_c|Votre relation avec {s1} est tombée de {reg1} à {reg2}.
 str_faction_relation_increased_c|Votre relation avec {s1} est passée de {reg1} à {reg2}.
 str_faction_relation_detoriated_c|Votre relation avec {s1} est tombée de {reg1} à {reg2}.
+str_s5_is_the_ruler_of_s51_c| {s5} est le régent de {s51}.
+str_npc2_morality_speech_c| J'espère que je puis me permettre, mais c'est difficile pour moi de nous voir {s21}. Peut-être que je devrais essayer de m'endurcir, mais si nous pouvions faire preuve d'un peu de pitié de temps à autres, je dormirais mieux.
+str_npc6_intel_mission_c| Capitaine, bien qu'on ne m'apprécie guère à {s17}, je pourrais y rencontrer mes anciens locataires. Je leur ai cédé ma propriété après mon départ précipité, et ils occupent désormais un rang important dans la société ; ils me jugent également moins sévèrement que les autres. Si vous m'accordez quelques jours, je pourrai peut-être recueillir des informations intéressantes sur {s18}.
+str_npc11_intel_mission_c| {Jeune homme/Jeune fille}, je n'ai pas rendu visite aux miens, à {s17}, depuis longtemps. Ils ont toujours été très gentils avec moi, en particulier dans les moments difficiles, aussi aimerais-je leur faire profiter de ce que je possède désormais. Les marchands de céréales de Praven me connaissent bien et me font confiance. Si cela vous intéresse, je pense qu'ils n'hésiteront pas à me révéler des informations utiles sur ce qui se passe à {s18}.
+str_npc12_intel_mission_c| Si vous le permettez, capitaine, j'aimerais rendre visite à un de mes élèves, désormais au service du seigneur de {s17}. J'avais placé de grands espoirs en lui, mais j'ai ouï dire qu'il a récemment approuvé l'usage du melon dans le traitement de la paralysie au prétexte que son essence froide compense l'abondance de bile jaune. Ce simulacre de médecine nécessite impérativement mon intervention. Une fois sur place, si cela vous intéresse, je pourrai interroger mon élève sur ce qui se passe à {s17}.
+str_npc13_intel_mission_c| {Monsieur/Madame}, avec votre permission, je souhaiterais me rendre dans les vallons voisins de {s17}. J'essaie de ne pas retourner sur mes anciens pâturages, mais je dois avouer que j'aimerais prendre des nouvelles d'une belle bergère de ma connaissance. En chemin, je pourrais m'arrêter au château. Grâce à mon charme, je ne devrais avoir aucun mal à entrer chez le seigneur afin d'y glaner pour vous quelques informations sur {s18}.
+str_npc15_intel_mission_c| Capitaine, comme vous le savez peut-être, j'aimerais me rendre à {s17} pour étudier la maçonnerie... l'un des plus beaux exemples de l'ancien style calradique. Il se trouve que l'un de mes collègues y travaille actuellement à la réparation du mur d'enceinte. Bien que son professionnalisme l'empêche, selon moi, de me divulguer la moindre faiblesse dans ses défenses, ce qui est tout à son honneur, je pense qu'il me donnerait volontiers sont avis sur l'état général de {s18}, si cela vous intéresse.
+str_comment_you_give_castle_in_my_control_c| Vous ne regretterez pas de m'avoir confié {s51}. Vous pouvez compter sur moi pour assurer sa protection.
+str_comment_you_enfiefed_a_commoner_nasty_c| Je crois savoir que vous avez confié {s51} à {un roturier/une roturière} répondant au nom de {s54}. Attention ! Les chiens se retournent parfois contre leur maître.
+str_lord_info_string_c| {reg6?:{reg4?{s54} est le dirigeant de {s56}.^:{s54} est un vassal de {s55} du {s56}.^}}Renommée : {reg5}. Controverse : {reg15}.^{reg9?{reg3?Elle:Il} est {reg3?la dame: le seigneur} de {s58}.:{reg3?Elle:Il} n'a pas de fief.}{s59}^{s49}
+str__however_the_truce_is_no_longer_binding_on_the_s14_c| Mais la trêve n'entrave plus {s14}
+str_the_s5_is_ruled_by_s6_it_occupies_s8_its_vassals_are_s10__s21_c| {s5} est dirigé par {s6}.^Il occupe {s8}.^Ses vassaux sont {s10}.^^{s21}
+str__i_must_attend_to_this_matter_before_i_worry_about_the_affairs_of_the_realm_c| Je dois m'occuper de cette affaire avant de me soucier de celles du royaume.
+str__i_am_acting_independently_because_no_marshal_is_appointed_c| J'agis en toute indépendance, car aucun maréchal n'est nommé.
+str__i_am_acting_independently_because_our_marshal_is_currently_indisposed_c| J'agis en toute indépendance, car notre maréchal est souffrant.
+str__i_am_acting_independently_because_our_realm_is_currently_not_on_campaign_c| J'agis en toute indépendance, car notre royaume n'est actuellement pas en campagne.
+str__i_am_not_accompanying_the_marshal_because_i_fear_that_he_may_lead_us_into_disaster_c| Je n'accompagne pas le maréchal, car je crains qu'il ne nous mène au désastre.
+str__s16_has_kept_us_on_campaign_on_far_too_long_and_there_are_other_pressing_matters_to_which_i_must_attend_c| {s16} a assez abusé de notre temps. C'en est fini des campagnes lointaines, j'ai des affaires pressantes à régler.
+str__i_am_not_participating_in_the_marshals_campaign_because_i_do_not_know_where_to_find_our_main_army_c| Je ne participe pas à la campagne du maréchal, car j'ignore où se trouve notre armée principale.
+str__the_needs_of_the_realm_must_come_first_c| Les besoins du royaume doivent être prioritaires.
+str__this_castle_is_temporarily_under_royal_control_c| Ce château est temporairement sous contrôle royal.
+str__this_castle_does_not_seem_to_be_under_anyones_control_c| Il semble que personne ne contrôle ce château.
+str__this_town_is_temporarily_under_royal_control_c| Ce bourg est temporairement sous contrôle royal.
+str__the_townspeople_seem_to_have_declared_their_independence_c| Les citadins semblent avoir déclaré leur indépendance.
+str__you_see_the_banner_of_your_wifehusband_s7_over_the_castle_gate_c| Vous voyez la bannière de votre {femme/mari}, {s7}, flotter au-dessus de la porte du château.
+str__the_banner_of_your_wifehusband_s7_flies_over_the_town_gates_c| La bannière de votre {femme/mari}, {s7}, flotte au-dessus des portes du bourg.
+str__join_the_feast_c| (rejoindre le banquet)
+str_s8_wishes_to_inform_you_that_the_lords_of_s9_will_be_gathering_for_a_feast_at_his_great_hall_in_s10_and_invites_you_to_be_part_of_this_august_assembly_c| {s8} souhaite vous informer que les seigneurs de {s9} assisteront à un banquet dans sa grande salle de {s10} et vous invite à vous joindre à cette auguste assemblée.
+str__alas_as_we_know_my_s11_s16_will_not_permit_me_to_see_you_however_i_believe_that_i_can_arrange_away_for_you_to_enter_undetected_c| Hélas, {mon/ma} {s11} {s16} ne m'autorisera jamais à vous voir. Mais je crois savoir comment vous faire entrer incognito.
+str__as_my_s11_s16_has_already_granted_permission_for_you_to_see_me_i_shall_expect_your_imminent_arrival_c| Comme {mon/ma} {s11} {s16} vous a déjà accordé la permission de venir me voir, j'attends votre arrivée imminente.
+str_visit_s3_who_was_last_at_s4s18_c| Rendez visite à {s3} qui, la dernière fois, se trouvait à {s4}{s18}
+str_s4_ready_to_voice_objection_to_s3s_mission_if_in_party_c| {s4} sur le point d'exprimer son objection à la mission de {s3}, si dans le groupe
+str__s15_is_also_being_held_here_and_you_may_wish_to_see_if_reg4shehe_will_join_us_c| {s15} se tient également ici et vous pouvez avoir envie de voir {reg4?si elle:s'il} se joindra à vous.
+str_one_thing_in_our_favor_is_that_s12s_grip_is_very_shaky_he_rules_over_a_labyrinth_of_rivalries_and_grudges_lords_often_fail_to_cooperate_and_many_would_happily_seek_a_better_liege_c| Heureusement pour nous, l'emprise de {s12} est très vacillante. Il règne sur un labyrinthe de rivalités et de rancunes. Les seigneurs refusent souvent de coopérer et beaucoup chercheraient volontiers un meilleur suzerain.
+str_you_intend_to_challenge_s13_to_force_him_to_retract_an_insult_c| Vous avez l'intention de défier {s13} pour l'obliger à ravaler une insulte.
+str_that_s14_is_the_rightful_ruler_of_calradia_c| Que {s14} est le souverain légitime de Calradia ?
+str_that_s14_will_rule_this_land_justly_c| Que {s14} règnera équitablement sur ce pays ?
+str_that_s14_will_protect_our_rights_as_nobles_c| Que {s14} protégera les droits de la noblesse ?
+str_that_s14_will_unify_this_land_and_end_this_war_c| Que {s14} unifiera ce pays et mettra un terme à cette guerre ?
+str_that_s14_will_reward_me_with_a_fief_c| Que {s14} me récompensera en me confiant un fief ?
+str__however_that_may_change_shortly_s14_c| Mais cela peut rapidement changer. {s14}
+str_ah_my_gentle_playername_how_much_good_it_does_my_heart_to_see_you_again_c| Ah, {mon cher/ma chère} {playername}. Quelle joie de vous revoir !
+str_playername__i_am_so_glad_to_see_you_again_i_must_say_i_do_envy_your_freedom_to_ride_out_and_experience_the_world_c| {playername}, c'est pour moi un bonheur de vous revoir. Je dois avouer que j'envie votre liberté de parcourir le monde.
+str_playername__i_am_so_glad_to_see_you_i_trust_that_you_have_been_behaving_honorably_since_last_we_met_c| {playername}, c'est pour moi un bonheur de vous voir. J'espère que vous avez eu un comportement honorable depuis notre dernière rencontre.
+str_playername__i_am_so_glad_that_you_were_able_to_come_c| {playername}, quel plaisir que vous ayez pu venir !
+str_s12_s11_to_s14_c| {s12} {s11} to {s14}
+str__do_come_and_see_me_again_soon_c| Revenez vite me voir.
+str___we_believe_that_there_is_money_to_be_made_selling__c| Nous pensons qu'il y a de l'argent à gagner en vendant
+str__we_carry_a_selection_of_goods_although_the_difference_in_prices_for_each_is_not_so_great_we_hope_to_make_a_profit_off_of_the_whole_c| Nous transportons différentes marchandises. Bien que la différence de prix unitaire soit minime, nous espérons faire un profit sur l'ensemble.
+str__have_you_not_signed_a_truce_with_our_lord_c| N'avez-vous pas conclu une trêve avec notre seigneur ?
+str__meanwhile_s51_reg2areis_being_held_in_the_castle_but_reg2havehas_made_pledges_not_to_escape_and_reg2areis_being_held_in_more_comfortable_quarters_c| Pendant ce temps, {s51} {reg2?sont détenu(e)s:est détenu(e)} au château, mais {reg2?ont:a} promis de ne pas s'évader en échange de cellules plus confortables.
+str__of_course_the_land_is_currently_at_peace_so_you_may_have_better_luck_in_other_realms_c| Le pays étant actuellement en paix, vous aurez peut-être plus de chances dans d'autres royaumes.
 str_you_intend_to_bring_gift_for_s14|You intend to bring velvet and furs to {s12}. Then, speak to {s14}, to see if {s12} was able to arrange a reconciliation.
+str_center_far_away_reason_c| {s6} est plus loin de nos centres que {s5}, par conséquent nous aurions plus de mal à assurer sa protection après sa capture.
+str_center_closer_but_this_is_not_enought_c| {s6} est plus proche de nos frontières que {s5}, mais pour d'autres raisons, nous n'attaquerons pas {s6} pour le moment.
+str_but_if_this_goes_badly_c| J'apprécie vos conseils. Mais si les choses tournent mal, je vous tiendrai personnellement responsable.
+str_i_realize_that_you_are_on_good_terms_with_s4_but_we_ask_you_to_do_this_for_the_good_of_the_realm_c| Je sais que vous êtes en bons termes avec {s4}, mais c'est pour le bien du royaume.
+str_find_the_lair_near_s9_and_free_the_brother_of_the_prominent_s10_merchant_c| Trouvez le repaire des bandits près de {s9} et libérez le frère du marchand de {s10}.
+str_unfortunately_reg0_civilians_wounded_during_fight_more_c| Malheureusement, environ {reg0} de mes gars ont été blessés. Je devrais aller veiller sur eux.
+str_unfortunately_reg0_civilians_wounded_during_fight_c| Hélas, un de mes gars a été sérieusement blessé. Je devrais aller voir comment il va.
+str_also_one_another_good_news_is_any_civilians_did_not_wounded_during_fight_c| Et aucun des nôtres n'a été trop gravement blessé. C'est une bonne nouvelle.
 str_forget_it|Oubliez cela.
 str_oim_ms_construct_only_one_instanse_for_player|combattre
 str_oim_ms_construct_party_has_merchant_guild|combattre
@@ -27,6 +88,8 @@ str_oim_script_ms_event_notification_about_gold_usage|combattre
 str_coop_open_chest|Ouvrir le coffre
 str_coop_already_opened|Déjà ouvert !
 str_ccoop_cancel|Annuler
+str_ccoop_king_name|Roi {s0}
+str_ccoop_queen_name|Reine {s0}
 str_coop_dt_8|Comme vous voudrez, {reg63?madame:monsieur}. {reg6?Je:{reg7?Vous :{s11}}} {reg63?régnerez:régnerai} désormais sur {s1}.
 str_coop_dt_9|{s1} n'est géré par personne. À qui vais-je confier cette responsabilité ?
 str_coop_dt_11|S'il vous plaît {s65}, je voudrais être à la tête de {s1}. (fiefs : {s0})
@@ -2894,7 +2957,7 @@ str_coop_v44_wed_vow_2|Alors donnez-vous votre parole, pour les bons et les mauv
 str_coop_v44_wed_done|{s1} et {s2} sont mari et femme ! Puissiez-vous vieillir ensemble.
 str_coop_v44_wed_feast|Le festin commence dans la salle du château. Quittez l'église avec Tab et entrez de nouveau dans la salle. Il dure deux jours.
 str_coop_v44_feast|On festoie dans cette salle. Mangez, buvez et dansez !
-str_coop_v44_keys_2|Avec quelqu'un près de vous : F7 : trinquer ensemble. F8 : bras de fer. F9 : concours de boisson.
+str_coop_v44_keys_2|Avec quelqu'un près de vous : F7 : trinquer ensemble. F8 : bras de fer. F9 : concours de boisson. F10 : échecs.
 str_coop_v44_ask_toast|{s1} lève son verre à votre santé. Appuyez sur F7 pour boire ensemble.
 str_coop_v44_ask_wrestle|{s1} veut faire un bras de fer avec vous. Appuyez sur F8 pour accepter.
 str_coop_v44_ask_drink|{s1} vous défie à un concours de boisson. Appuyez sur F9 pour accepter.
@@ -2945,6 +3008,91 @@ str_coop_v49_lord_asks_later|{s55} a quitté son roi et demande à vous servir. 
 str_coop_v49_gate_shut|La place est assiégée et ses portes sont fermées, personne n'entre maintenant. Quand l'assaut commencera, vous pourrez rejoindre le combat de l'extérieur.
 str_coop_v49_arena_keys|Approchez-vous d'un autre joueur et appuyez sur F pour le défier en duel. Le maître du tournoi organise les autres combats.
 str_coop_v50_worn|{s1} (porté)
+str_coop_v55_lands|Terres
+str_coop_v55_town|{s1} (ville)
+str_coop_v55_castle|{s1} (château et son village)
+str_coop_v55_village|{s1} (village)
+str_coop_v55_lands_why|Deux vassaux du même royaume peuvent échanger des terres. Pas pendant un siège ou un pillage. La cour du roi reste.
+str_coop_v55_land_given|{s2} a cédé {s1} à {s3} lors d'un échange.
+str_coop_v55_nobody|Personne n'est assez près pour jouer aux échecs. Approchez-vous d'un autre joueur.
+str_coop_v55_busy|{s1} est occupé.
+str_coop_v55_poor|L'un de vous n'a pas autant d'argent.
+str_coop_v55_asked|Vous proposez une partie d'échecs à {s1}. En attente de réponse.
+str_coop_v55_ask|{s1} vous propose une partie d'échecs pour {reg1} deniers. Appuyez sur F10 pour accepter.
+str_coop_v55_ask_free|{s1} vous propose une partie d'échecs. Appuyez sur F10 pour accepter.
+str_coop_v55_won|{s1} bat {s2} aux échecs !
+str_coop_v55_won_stake|{s1} bat {s2} aux échecs et gagne la mise de {reg1} deniers !
+str_coop_v55_draw|La partie d'échecs entre {s1} et {s2} se termine par une nulle.
+str_coop_v55_title|Échecs avec {s1}
+str_coop_v55_stake_ask|Que jouez-vous ?
+str_coop_v55_friendly|Sans mise
+str_coop_v55_stake|{reg1} deniers
+str_coop_v55_white|Blancs : {s1}
+str_coop_v55_black|Noirs : {s2}
+str_coop_v55_your_move|À vous de jouer
+str_coop_v55_thinks|{s1} réfléchit
+str_coop_v55_check|Échec !
+str_coop_v55_clock|Temps pour ce coup : {reg1}
+str_coop_v55_help|Cliquez sur votre pièce, puis sur la case.
+str_coop_v55_looks_on|Vous regardez la partie.
+str_coop_v55_becomes|Votre pion devient :
+str_coop_v55_queen|Dame
+str_coop_v55_rook|Tour
+str_coop_v55_bishop|Fou
+str_coop_v55_knight|Cavalier
+str_coop_v55_give_up|Abandonner
+str_coop_v55_sure|Si vous partez, vous perdez. Appuyez encore.
+str_coop_v55_you_won|Vous avez gagné !
+str_coop_v55_you_lost|Vous avez perdu.
+str_coop_v55_he_won|{s1} a gagné !
+str_coop_v55_is_draw|Partie nulle
+str_coop_v55_why_0|Échec et mat.
+str_coop_v55_why_1|Un camp a abandonné ou est parti.
+str_coop_v55_why_2|Le temps est écoulé.
+str_coop_v55_why_3|Pat.
+str_coop_v55_why_4|La même position est survenue trois fois.
+str_coop_v55_why_5|Cinquante coups sans prise ni coup de pion.
+str_coop_v55_why_6|Plus personne ne peut gagner.
+str_coop_v56_realm|Royaume de {s1}
+str_coop_v56_king|Roi {s0}
+str_coop_v56_queen|Reine {s0}
+str_coop_v57_guild|Parler au maître de guilde.
+str_coop_v57_elder|Parler à l'ancien du village.
+str_coop_v58_ask_friend|Auprès de qui commencez-vous ?
+str_coop_v58_ask_king|Quel trône prenez-vous ?
+str_coop_v58_ask_realm|Dans quel royaume êtes-vous seigneur ?
+str_coop_v58_ask_lord|De qui prenez-vous la place ?
+str_coop_v58_friend|{s3}   Hommes : {reg3}
+str_coop_v58_realm|Villes et châteaux : {reg1}   Villages : {reg2}   Seigneurs : {reg3}
+str_coop_v58_lord|Villes et châteaux : {reg1}   Villages : {reg2}   Hommes : {reg3}   Renommée : {reg4}
+str_coop_v58_captive|Il est prisonnier.
+str_coop_v58_landless|Il n'a pas de terres.
+str_coop_v58_fights|Il est en pleine bataille.
+str_coop_v58_claimed|Des rebelles se battent pour ce trône.
+str_coop_v58_gone|Cette place est prise.
+str_coop_v58_wait|Un instant...
+str_coop_v58_nobody|Il n'y a personne à choisir.
+str_coop_v58_up|Précédent
+str_coop_v58_down|Suivant
+str_coop_v58_back|Précédent(e)
+str_coop_v58_again|Cette place n'est plus libre. Choisissez à nouveau.
+str_coop_v58_beside|{s1}, votre aventure commence aux côtés de {s3} !
+str_coop_v58_crowned|{s1} monte sur le trône. {s3} a un nouveau souverain.
+str_coop_v58_sworn|{s1} prend la place de {s2}. {s3} a un nouveau seigneur.
+str_coop_v59_siege_waits|{s55} a perdu la connexion. Le siège de {s56} se poursuit pendant deux minutes.
+str_coop_v59_siege_heir|{s55} mène désormais le siège de {s56}.
+str_coop_v59_rides|(chevauche avec {s1})
+str_coop_v59_goods|Montrez-moi vos marchandises.
+str_coop_v59_no_trade|La caravane ne commerce pas avec vous pour le moment.
+str_coop_v60_waiting|Les seize places de ce monde sont prises. Votre personnage est en sécurité et vous attend, réessayez plus tard.
+str_coop_v61_runs|{s1} règle la vitesse de la carte sur {reg1}x.
+str_coop_v61_stops|{s1} a arrêté la carte.
+str_coop_v61_back|{s1} est dans une bataille ou une scène, la carte reprend sa vitesse normale.
+str_coop_v61_busy|La carte ne peut pas accélérer tant que {s1} est dans une bataille ou une scène.
+str_coop_v61_host|Seul l'hôte de ce monde peut changer la vitesse de la carte.
+mno_coop_start_friend|commencez aux côtés d'un ami déjà présent.
+mno_coop_start_lord|prenez la place d'un seigneur, avec ses fiefs et son armée.
+mno_coop_start_king|montez sur le trône d'un royaume.
 mno_apprentice|A craftsman's apprentice.
 mno_stockboy|A shop assistant.
 mno_urchin|A street urchin.
@@ -3081,6 +3229,8 @@ mno_coop_garrison_move_5|Transférer jusqu'à cinq soldats.
 mno_coop_garrison_move_0|Transférer toute l'unité.
 mno_coop_garrison_back|Retourner à la localité.
 mno_coop_test_army_back|Précédent(e)
+mno_coop_test_step_0|Précédent
+mno_coop_test_step_1|Suivant
 mno_coop_test_map_back|Précédent(e)
 menu_coop_camp_action|Choisir une action :
 mno_coop_camp_recruit_pris|Recruter des soldats parmi vos prisonniers.
@@ -3097,6 +3247,7 @@ mno_coop_fr_skills|Que pouvez-vous me dire au sujet de vos compétences ?
 mno_coop_fr_part|Nous devons nous séparer pour le moment.
 mno_coop_fr_back|Retour.
 mno_coop_fr_go|Reprendre le voyage.
+qstr_{s2}_heard_his_vassa|{s2} a écouté le conseil de ses vassaux et nomme {s1} maréchal de {s3}.
 qstr_Town|Ville
 qstr_Castle|Château
 qstr_Village|Village
@@ -3197,6 +3348,7 @@ qstr_Waiting_for_the_campai|En attente de la troupe.
 qstr_Offer_recruitment|Proposer de recruter
 qstr_Release_one_prisoner|Libérer un prisonnier
 qstr_Promote:_{s10}__{reg|Promouvoir : {s10} ({reg10}d)
+qstr_{s51}_is_held_by_{s1|{s51} est tenu par {s1} ({s2}).^
 qstr_Relationship_improve|Relation améliorée avec {s1} ({reg1} -> {reg2}).
 qstr_Relationship_worsene|Relation dégradée avec {s1} ({reg1} -> {reg2}).
 qstr_You_owe_{reg2}_denar|Vous devez maintenant {reg2} deniers à {s1}.
@@ -3206,7 +3358,6 @@ qstr_Cannot_recruit_troop|Recrutement impossible (or, place ou recrues insuffisa
 qstr_You_have_joined_the_|Vous avez rejoint la campagne.
 qstr_Going_inside...|Vous entrez...
 qstr_The_battle_begins._T|La bataille commence. En route vers le champ...
-qstr_This_merchant_is_una|Ce marchand n'est pas disponible en coop.
 qstr_[WEEKLY_BUDGET]_Taxe|[BUDGET HEBDOMADAIRE] Impôts : +{reg1} / Entreprises : {reg2} / Solde : -{reg3} / Net : {reg4} deniers
 qstr_This_world_is_full_n|Ce monde est plein, il ne peut accueillir d'autre personnage.
 qstr_Your_version_of_the_|Votre version du mod n'est pas celle de l'hôte. Mettez-la à jour et rejoignez de nouveau.
@@ -3215,6 +3366,8 @@ qstr_The_campaign_did_not_|La campagne n'a pas répondu à temps. Rejoignez de n
 qstr_The_connection_to_th|La connexion à la campagne a été perdue (code {reg1}).
 qstr_Attacker|Attaquant
 qstr_Defender|Défenseur
+qstr_[PAUSE]_The_host_pau|[PAUSE] L'hôte a mis la carte en pause.
+qstr_[PAUSE]_The_host_res|[PAUSE] L'hôte a relancé la carte.
 qstr_Your_trades_were_del|Vos échanges ont été livrés ({reg1}).
 qstr_You_have_entered_{s6|Vous êtes entré dans {s61}.
 qstr_Some_or_all_voluntee|Certains volontaires ne sont plus là (un autre joueur les a peut-être recrutés).
@@ -3314,6 +3467,8 @@ qstr_{s54}_has_engaged_{s|{s54} a engagé le combat contre {s55} sur la carte ! 
 qstr_Please_wait_10_secon|Attendez 10 secondes avant de rétablir de nouveau la carte.
 qstr_Map_recovery_attempt|Carte rétablie. Cliquez sur un terrain dégagé pour avancer.
 qstr_Map_recovery_is_unav|Impossible pendant une bataille, une captivité, une visite ou une conversation.
+qstr_[TIME]_The_host_paus|[TIME] L'hôte a mis la carte en pause.
+qstr_[TIME]_The_host_resu|[TIME] L'hôte a relancé la carte.
 qstr_{reg14}_prisoners_jo|{reg14} prisonniers ont rejoint votre troupe.
 qstr_Stopped_reading.|Lecture arrêtée.
 qstr_You_will_read_{s55}_|Vous lirez {s55} pendant vos repos.
@@ -3364,6 +3519,7 @@ qstr_Equipment_change_rej|Équipement non changé. Vérifiez les exigences de l'
 qstr_You_finished_reading|Vous avez fini de lire {s55} et gagné son bonus.
 qstr_{reg14}_soldiers_des|{reg14} soldats ont déserté à cause du moral trop bas.
 qstr_Transfer_rejected._C|Transfert refusé. Vérifiez la place et le nombre de soldats.
+qstr_The_shop_is_full._Un|La boutique est pleine. Les objets invendus restent dans votre inventaire.
 qstr_The_trade_was_undone|L'échange a été annulé : {s55} n'est plus dans le même état. Rien n'est perdu.
 qstr_The_trade_was_undone:|L'échange a été annulé : pas assez d'argent. Rien n'est perdu.
 qstr_The_trade_was_undone:_|L'échange a été annulé : il n'y a plus de place pour les marchandises. Rien n'est perdu.
@@ -3388,7 +3544,11 @@ qstr_[VILLAGE]_The_rescue|[VILLAGE] Le sauvetage n'a pas pu commencer. Restez pr
 qstr_[VILLAGE]_{s55}_has_b|[VILLAGE] {s55} a été libéré des bandits !
 qstr_The_battle_could_not|La bataille n'a pas pu commencer. Éloignez-vous et réessayez.
 qstr_Another_player_is_de|Un autre joueur s'occupe de cette troupe en ce moment.
+qstr_Host:_Resume_campaig|Hôte : relancer la carte (Ctrl+P).
+qstr_Host:_Pause_campaign|Hôte : mettre la carte en pause (Ctrl+P).
 qstr_You_have_encountered_{|Vous rencontrez {s1}.
+qstr__Over_the_castle_gat| Vous apercevez la bannière du {s7} au-dessus de la porte du château.
+qstr__Over_the_town_gates| Vous apercevez la bannière du {s7} au-dessus des portes du bourg.
 qstr_You_have_come_to_{s2|Vous êtes arrivé à {s2}.
 qstr_Items_added_to_your_|Objets mis dans vos sacs : {reg58}. Pas de place pour : {reg59}.
 qstr_You_are_a_prisoner._|Vous êtes prisonnier. Heures avant un changement : {reg58}.
@@ -3458,6 +3618,8 @@ qstr_Duel_wager_void:_a_p|Mise annulée : un joueur s'est retiré ou a été dé
 qstr_Duel_wager_void:_the|Mise annulée : le duel n'a pas été mené à terme.
 qstr_Duel_wager_void:_the_|Mise annulée : le serveur de scène ou le résultat était indisponible.
 qstr_You_are_free_from_ca|Vous n'êtes plus captif.
+qstr_{s55}_joined_{s56}._|{s55} a rejoint {s56}. {s57} règne désormais sur {s58} !
+qstr_This_man_is_wanted_b|Un seigneur recherche cet homme. Seul celui qui a reçu la mission peut le combattre.
 qstr_Kingdom_of_{s55}|Royaume de {s55}
 qstr_You_do_not_have_enou|Vous n'avez pas assez d'argent pour promouvoir ces soldats.
 qstr_These_soldiers_were_|Ces soldats n'ont pas été promus, car votre troupe a changé. Réessayez.
@@ -3467,6 +3629,7 @@ qstr_Only_you_know_exactly|Only you know exactly what caused you to give up your
 qstr_Only_you_know_exactly_|Only you know exactly what caused you to give up your old life and become an adventurer. You're not even sure when your home became a prison, when the familiar became mundane, but your dreams of wandering have taken over your life. Whether you yearn for some faraway place or merely for the open road and the freedom to travel, you could no longer bear to stay in the same place. You simply went and never looked back...
 qstr_Only_you_know_exactly_w|Only you know exactly what caused you to give up your old life and become an adventurer. However, you know you cannot go back. There's nothing to go back to. Whatever home you may have had is gone now, and you must face the fact that you're out in the wide wide world. Alone to sink or swim...
 qstr_Only_you_know_exactly_wh|Only you know exactly what caused you to give up your old life and become an adventurer. To everyone else, it's clear that you're now motivated solely by personal gain. You want to be rich, powerful, respected, feared. You want to be the one whom others hurry to obey. You want people to know your name, and tremble whenever it is spoken. You want everything, and you won't let anyone stop you from having it...
+qstr_This_merchant_is_una|Ce marchand n'est pas disponible en coop.
 qstr_Select_goods_from_th|Choisissez une marchandise du marchand ou de votre sac pour voir un prix.
 qstr_{s10}__{reg10}__for_|{s10} ({reg10}) pour {reg11} deniers.
 qstr_Waiting_for_the_cons|En attente du devis de construction.
@@ -3490,3 +3653,4 @@ qstr_{s10}_ready_to_promo|{s10} prêts à être promus : {reg15}.
 qstr_Field_party._Choose_|Votre troupe. Choisissez qui envoyer à la garnison.
 qstr_Garrison._Choose_a_s|Garnison. Choisissez qui prendre dans votre troupe.
 qstr_{s10}:_{reg1}_total_|{s10} : {reg1} au total, {reg2} blessés, {reg3} prêts à être promus.
+qstr_Betrothal_to_{s5}_exp|Les fiançailles avec {s5} ont expiré.

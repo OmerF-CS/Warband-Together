@@ -206,10 +206,10 @@ slot_faction_morale_of_player_troops    = 99
 
 #diplomacy
 # COOP: Native leaves 10 slots for each array. With the 16 player kingdoms there are 23 factions and the arrays overlapped.
-slot_faction_truce_days_with_factions_begin 			= 220
-slot_faction_provocation_days_with_factions_begin 		= 245
-slot_faction_war_damage_inflicted_on_factions_begin 	= 270
-slot_faction_sum_advice_about_factions_begin 			= 295
+slot_faction_truce_days_with_factions_begin 			= 300 #COOP v56: 220 until v55
+slot_faction_provocation_days_with_factions_begin 		= 360 #COOP v56: 245
+slot_faction_war_damage_inflicted_on_factions_begin 	= 420 #COOP v56: 270
+slot_faction_sum_advice_about_factions_begin 			= 480 #COOP v56: 295
 
 #revolts -- notes for self
 #type 1 -- minor revolt, aimed at negotiating change without changing the ruler
@@ -540,7 +540,7 @@ slot_party_temp_slot_1			            = 248 #right now used only within a single 
 slot_party_under_player_suggestion			= 249 #move this up a bit
 slot_town_trade_good_prices_begin 			= 250
 
-slot_center_last_reconnoitered_by_faction_time 				= 350
+slot_center_last_reconnoitered_by_faction_time 				= 2300 #COOP v56: 350, 39 kingdoms would reach 400
 #slot_center_last_reconnoitered_by_faction_cached_strength 	= 360
 #slot_center_last_reconnoitered_by_faction_friend_strength 	= 370
 

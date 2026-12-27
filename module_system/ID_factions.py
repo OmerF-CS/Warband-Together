@@ -48,5 +48,22 @@ fac_slavers = 46
 fac_peasant_rebels = 47
 fac_noble_refugees = 48
 fac_ccoop_all_stars = 49
+fac_town_realm_1 = 50
+fac_town_realm_2 = 51
+fac_town_realm_3 = 52
+fac_town_realm_4 = 53
+fac_town_realm_5 = 54
+fac_town_realm_6 = 55
+fac_town_realm_7 = 56
+fac_town_realm_8 = 57
+fac_town_realm_9 = 58
+fac_town_realm_10 = 59
+fac_town_realm_11 = 60
+fac_town_realm_12 = 61
+fac_town_realm_13 = 62
+fac_town_realm_14 = 63
+fac_town_realm_15 = 64
+fac_town_realm_16 = 65
+fac_town_realms_end = 66
 
 

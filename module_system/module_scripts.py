@@ -20830,6 +20830,7 @@ scripts = [
         (str_store_troop_name, s5, ":troop_no"),
         (party_set_name, ":troop_party", "str_s5_s_party"),
       (try_end),
+      (call_script, "script_coop_chaos_title", ":troop_no", ":faction_no"), # COOP v56
       ]),
 
   # script_give_center_to_lord
@@ -25586,6 +25587,7 @@ scripts = [
 					(call_script, "script_coop_peace_offered", ":cur_kingdom", ":cur_kingdom_2"),
 				(try_end),
 				(neg|is_between, ":cur_kingdom_2", coop_kingdoms_begin, coop_kingdoms_end), # COOP: no peace behind a player's back
+				(eq, "$g_coop_chaos", 0), # COOP v56: in chaos only a player makes peace
 								
 	            (try_begin),
 	                (eq, ":cur_kingdom_2", "fac_player_supporters_faction"),
@@ -33729,57 +33731,74 @@ scripts = [
 	 (party_template_set_slot, "pt_sea_raiders", slot_party_template_lair_spawnpoint, "p_sea_raider_spawn_point_1"),
 	 (party_template_set_slot, "pt_desert_bandits", slot_party_template_lair_spawnpoint, "p_desert_bandit_spawn_point"),
 		
+     (assign, ":bcap", 16),
+     (assign, ":lcap", 42),
+     (assign, ":bbonus_xp", 0),
+     (try_begin),
+       (multiplayer_is_campaign),
+       (assign, ":bscale", "$g_coop_rule_bandit"),
+       (try_begin), (le, ":bscale", 0), (assign, ":bscale", 100), (try_end),
+       (store_mul, ":bcap", 16, ":bscale"), (val_div, ":bcap", 100), (val_clamp, ":bcap", 8, 33),
+       (store_mul, ":lcap", 42, ":bscale"), (val_div, ":lcap", 100), (val_clamp, ":lcap", 20, 71),
+       (try_begin), (gt, ":bscale", 100), (store_sub, ":bbonus_xp", ":bscale", 100), (val_mul, ":bbonus_xp", 30), (try_end),
+     (try_end),
      (try_begin),
        (store_num_parties_of_template, ":num_parties", "pt_mountain_bandits"),
-       (lt,":num_parties",16), #was 14 at mount&blade, 18 in warband, 16 last decision
+       (lt,":num_parties",":bcap"), #was 14 at mount&blade, 18 in warband, 16 last decision
        (store_random,":spawn_point",num_mountain_bandit_spawn_points),
        (val_add,":spawn_point","p_mountain_bandit_spawn_point"),
        (set_spawn_radius, 25),
        (spawn_around_party,":spawn_point","pt_mountain_bandits"),
+       (try_begin), (gt, ":bbonus_xp", 0), (gt, reg0, 0), (party_upgrade_with_xp, reg0, ":bbonus_xp", 0), (try_end),
      (try_end),
      (try_begin),
        (store_num_parties_of_template, ":num_parties", "pt_forest_bandits"),
-       (lt,":num_parties",16), #was 14 at mount&blade, 18 in warband, 16 last decision
+       (lt,":num_parties",":bcap"), #was 14 at mount&blade, 18 in warband, 16 last decision
        (store_random,":spawn_point",num_forest_bandit_spawn_points),
        (val_add,":spawn_point","p_forest_bandit_spawn_point"),
        (set_spawn_radius, 25),
        (spawn_around_party,":spawn_point","pt_forest_bandits"),
+       (try_begin), (gt, ":bbonus_xp", 0), (gt, reg0, 0), (party_upgrade_with_xp, reg0, ":bbonus_xp", 0), (try_end),
      (try_end),
      (try_begin),
        (store_num_parties_of_template, ":num_parties", "pt_sea_raiders"),
-       (lt,":num_parties",16), #was 14 at mount&blade, 18 in warband, 16 last decision
+       (lt,":num_parties",":bcap"), #was 14 at mount&blade, 18 in warband, 16 last decision
        (store_random,":spawn_point",num_sea_raider_spawn_points),
        (val_add,":spawn_point","p_sea_raider_spawn_point_1"),
        (set_spawn_radius, 25),
        (spawn_around_party,":spawn_point","pt_sea_raiders"),
+       (try_begin), (gt, ":bbonus_xp", 0), (gt, reg0, 0), (party_upgrade_with_xp, reg0, ":bbonus_xp", 0), (try_end),
      (try_end),
      (try_begin),
        (store_num_parties_of_template, ":num_parties", "pt_steppe_bandits"),
-       (lt,":num_parties",16), #was 14 at mount&blade, 18 in warband, 16 last decision
+       (lt,":num_parties",":bcap"), #was 14 at mount&blade, 18 in warband, 16 last decision
        (store_random,":spawn_point",num_steppe_bandit_spawn_points),
        (val_add,":spawn_point","p_steppe_bandit_spawn_point"),
        (set_spawn_radius, 25),
        (spawn_around_party,":spawn_point","pt_steppe_bandits"),
+       (try_begin), (gt, ":bbonus_xp", 0), (gt, reg0, 0), (party_upgrade_with_xp, reg0, ":bbonus_xp", 0), (try_end),
      (try_end),
      (try_begin),
        (store_num_parties_of_template, ":num_parties", "pt_taiga_bandits"),
-       (lt,":num_parties",16), #was 14 at mount&blade, 18 in warband, 16 last decision
+       (lt,":num_parties",":bcap"), #was 14 at mount&blade, 18 in warband, 16 last decision
        (store_random,":spawn_point",num_taiga_bandit_spawn_points),
        (val_add,":spawn_point","p_taiga_bandit_spawn_point"),
        (set_spawn_radius, 25),
        (spawn_around_party,":spawn_point","pt_taiga_bandits"),
+       (try_begin), (gt, ":bbonus_xp", 0), (gt, reg0, 0), (party_upgrade_with_xp, reg0, ":bbonus_xp", 0), (try_end),
      (try_end),
      (try_begin),
        (store_num_parties_of_template, ":num_parties", "pt_desert_bandits"),
-       (lt,":num_parties",16), #was 14 at mount&blade, 18 in warband, 16 last decision
+       (lt,":num_parties",":bcap"), #was 14 at mount&blade, 18 in warband, 16 last decision
        (store_random,":spawn_point",num_desert_bandit_spawn_points),
        (val_add,":spawn_point","p_desert_bandit_spawn_point"),
        (set_spawn_radius, 25),
        (spawn_around_party,":spawn_point","pt_desert_bandits"),
+       (try_begin), (gt, ":bbonus_xp", 0), (gt, reg0, 0), (party_upgrade_with_xp, reg0, ":bbonus_xp", 0), (try_end),
      (try_end),
      (try_begin),
        (store_num_parties_of_template, ":num_parties", "pt_looters"),
-       (lt,":num_parties",42), #was 33 at mount&blade, 50 in warband, 42 last decision
+       (lt,":num_parties",":lcap"), #was 33 at mount&blade, 50 in warband, 42 last decision
        (store_random_in_range,":spawn_point",villages_begin,villages_end), #spawn looters twice to have lots of them at the beginning       
        (set_spawn_radius, 25),
        (spawn_around_party,":spawn_point","pt_looters"),
@@ -51202,6 +51221,7 @@ scripts += [
 	(try_begin),
 		(multiplayer_is_campaign),
 		(neg|multiplayer_is_server),
+		(this_or_next|eq, ":window_no", window_party),
 		(eq, "$g_coop_inv_known", 1),
 		(multiplayer_get_my_player, ":me"),
 		(player_get_troop_id, ":actor", ":me"),
@@ -51212,6 +51232,8 @@ scripts += [
 			(eq, ":window_no", window_inventory),
 			(eq, ":window_param_1", iwm_view),
 			(eq, ":window_param_2", 0),
+			(try_begin), (gt, "$nr_window", 0), (neq, "$nr_window", ":window_no"), (call_script, "script_coop_client_window_flush"), (try_end),
+			(call_script, "script_coop_client_inv_late"),
 			(call_script, "script_nr_personal_begin", ":actor", ":window_no"),
 		(else_try),
 			(eq, ":window_no", window_party),
@@ -51222,12 +51244,16 @@ scripts += [
 			(store_add, ":own_party", "p_coop_player_00", ":index"),
 			(eq, "$g_coop_my_party", ":own_party"),
 			(party_is_active, "$g_coop_my_party"),
+			(try_begin), (gt, "$nr_window", 0), (neq, "$nr_window", ":window_no"), (call_script, "script_coop_client_window_flush"), (try_end),
+			# A second P can arrive before the first free map tick. Preserve any unreported promotion.
+			(call_script, "script_coop_client_party_late"),
 			(call_script, "script_nr_personal_begin", ":actor", ":window_no"),
 		(else_try),
 			(eq, ":window_no", window_character),
 			(eq, ":window_param_1", cwm_edit),
 			(this_or_next|eq, ":window_param_2", "trp_player"),
 			(eq, ":window_param_2", ":actor"),
+			(try_begin), (gt, "$nr_window", 0), (neq, "$nr_window", ":window_no"), (call_script, "script_coop_client_window_flush"), (try_end),
 			(call_script, "script_nr_personal_begin", ":actor", ":window_no"),
 		(try_end),
 		(set_trigger_result, ":replacement"),
@@ -51454,3 +51480,20 @@ from module_coop_v48 import coop_v48_scripts
 scripts += coop_v48_scripts
 from module_coop_v49 import coop_v49_scripts
 scripts += coop_v49_scripts
+from module_coop_v55 import coop_v55_scripts
+scripts += coop_v55_scripts
+from module_coop_v56 import coop_v56_scripts, widen
+scripts += coop_v56_scripts
+from module_coop_v56b import coop_v56b_scripts
+scripts += coop_v56b_scripts
+from module_coop_v57 import coop_v57_scripts
+scripts += coop_v57_scripts
+from module_coop_v58 import coop_v58_scripts
+scripts += coop_v58_scripts
+from module_coop_v59 import coop_v59_scripts, coop_v59_words
+scripts += coop_v59_scripts + coop_v59_words()
+from module_coop_v60 import coop_v60_scripts
+scripts += coop_v60_scripts
+from module_coop_v61 import coop_v61_scripts
+scripts += coop_v61_scripts
+widen(scripts) # COOP v56: last, behind every list

@@ -434,6 +434,8 @@ _client = [
       (try_begin), (gt, ":tb", 0), (str_store_troop_name, s2, ":tb"), (else_try), (str_store_string_reg, s2, s54), (try_end),
       (is_between, ":line", 0, len(L)),
       (call_script, "script_coop_client_line", ":line"),
+    (else_try),
+      (eq, ":type", 6), (call_script, "script_coop_client_chess_recv"), # v55
     (try_end),
   ]),
 

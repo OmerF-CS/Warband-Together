@@ -14,6 +14,7 @@ from header_triggers import *
 from header_presentations import *
 from module_constants import *
 from module_coop_constants import *
+from module_coop_v60 import coop_add_xp
 from header_items import *
 from module_coop_war import _hk
 
@@ -37,12 +38,20 @@ _world = [
       (troop_get_xp, ":xp", ":actor"),
       (val_max, ":best", ":xp"),
     (try_end),
+    # COOP v54: scale world bandit progression level by [Coop] bandit_scale (50/100/150/200)
+    (assign, ":bscale", "$g_coop_rule_bandit"),
+    (try_begin), (le, ":bscale", 0), (assign, ":bscale", 100), (try_end),
+    (try_begin),
+      (neq, ":bscale", 100),
+      (val_mul, ":best", ":bscale"),
+      (val_div, ":best", 100),
+    (try_end),
     (troop_get_xp, ":now", "trp_player"),
     (try_begin),
       (gt, ":best", ":now"),
       (store_character_level, ":old", "trp_player"),
       (store_sub, ":more", ":best", ":now"),
-      (add_xp_to_troop, ":more", "trp_player"),
+      ] + coop_add_xp(":more", "trp_player") + [
       (store_character_level, ":new", "trp_player"),
       (neq, ":old", ":new"),
       (assign, reg1, ":old"), (assign, reg2, ":new"),

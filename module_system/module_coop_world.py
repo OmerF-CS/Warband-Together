@@ -17,8 +17,9 @@ _BANDITS = ("pt_looters", "pt_deserters")  # bandit templates, "pt_manhunters" b
 _CARRIERS = (spt_village_farmer, spt_kingdom_caravan)
 
 
-def _tell_all():
-  return [(try_for_players, ":all", 1), (player_is_active, ":all"),
+def _tell_all(except_player=None):
+  skip = [(neq, ":all", except_player)] if except_player else []
+  return [(try_for_players, ":all", 1), (player_is_active, ":all")] + skip + [
           (call_script, "script_coop_server_notice", ":all"), (try_end)]
 
 
@@ -204,12 +205,13 @@ _siege = [
     (call_script, "script_lift_siege", ":center", 0),
     (call_script, "script_coop_siege_calm", ":center", ":quiet"),
     (call_script, "script_coop_siege_tell", ":center", ":fac", coop_mail_held),
+    (assign, ":notified", reg0),
     (try_begin),
       (call_script, "script_coop_siege_owner", ":center"),
       (gt, reg0, 0),
       (str_store_party_name, s55, ":center"),
       (str_store_string, s61, "@[SIEGE] The siege of {s55} has ended."),
-  ] + _tell_all() + [
+  ] + _tell_all(":notified") + [
     (try_end),
     (assign, reg1, ":center"), (assign, reg2, ":besieger"),
   ] + _log("@[COOP] KUSATMA_KALKTI: merkez=#{reg1} kusatan=#{reg2}") + [
@@ -274,13 +276,14 @@ _siege = [
     (try_end),
   ]),
 
-  # Tell the owner now or when he comes back. INPUT: center, enemy faction, kind
+  # Tell the owner now or when he comes back. OUTPUT: reg0 = notified player or -1.
   ("coop_siege_tell", [
     (store_script_param, ":center", 1),
     (store_script_param, ":fac", 2),
     (store_script_param, ":kind", 3),
     (call_script, "script_coop_siege_owner", ":center"),
     (assign, ":owner", reg0),
+    (assign, ":recipient", -1),
     (try_begin),
       (gt, ":owner", 0),
       (assign, ":here", 0),
@@ -290,7 +293,10 @@ _siege = [
         (val_sub, ":holder", 1),
         (player_is_active, ":holder"),
         (player_slot_ge, ":holder", slot_player_coop_state, coop_state_hello_ok),
+        (player_get_party_id, ":current_party", ":holder"),
+        (eq, ":current_party", ":owner"),
         (assign, ":here", 1),
+        (assign, ":recipient", ":holder"),
         (call_script, "script_coop_siege_text", ":kind", ":center", ":fac"),
         (call_script, "script_coop_server_notice", ":holder"),
       (try_end),
@@ -318,6 +324,7 @@ _siege = [
       (val_add, ":row", 1),
       (party_set_slot, ":owner", ":row", ":fac"),
     (try_end),
+    (assign, reg0, ":recipient"),
   ]),
 
   # INPUT: player who is on the map
@@ -628,15 +635,7 @@ _siege = [
       (try_end),
     (else_try),
       (is_between, ":besieger", "p_coop_player_00", ":pl_end"),
-      (assign, ":camp", 0),
-      (try_begin),
-        (party_is_active, ":besieger"),
-        (store_distance_to_party_from_party, ":distance", ":besieger", ":center"),
-        (le, ":distance", coop_siege_lord_dist),
-        (assign, ":camp", 1),
-      (try_end),
-      (eq, ":camp", 0),
-      (call_script, "script_coop_siege_lift", ":center", 0),
+      (call_script, "script_coop_siege_player", ":center", ":besieger"), # v59
     (else_try),
       (neg|is_between, ":besieger", "p_coop_player_00", ":pl_end"),
       (call_script, "script_coop_siege_leader", ":center", ":besieger"),
@@ -748,9 +747,33 @@ _parties = [
       (try_end),
       (party_get_num_companions, ":men", ":party"),
       (le, ":men", 0), # taken by storm
-      (check_quest_active, "qst_destroy_bandit_lair"),
-      (quest_slot_eq, "qst_destroy_bandit_lair", slot_quest_target_party, ":party"),
-      (call_script, "script_succeed_quest", "qst_destroy_bandit_lair"),
+      (try_begin),
+        (multiplayer_is_campaign),
+        # COOP v54: credit qst_destroy_bandit_lair to EVERY player who holds that quest for this hideout
+        (assign, ":saved_pt", "$g_coop_dlg_pt"),
+        (try_for_range, ":qidx", 0, coop_max_players),
+          (store_add, ":qpp", "p_coop_player_00", ":qidx"),
+          (store_add, ":qpt", "trp_coop_player_00", ":qidx"),
+          (party_slot_ge, ":qpp", slot_party_coop_owner_uid, 1),
+          (call_script, "script_coop_quest_state", "qst_destroy_bandit_lair", ":qpt"),
+          (eq, "$g_coop_q_state", coop_quest_active),
+          (assign, "$g_coop_dlg_pt", ":qpt"),
+          (call_script, "script_coop_quest_locate", "qst_destroy_bandit_lair", slot_quest_target_party),
+          (quest_slot_eq, "qst_destroy_bandit_lair", "$g_coop_q_slot", ":party"),
+          (try_begin), (call_script, "script_cf_coop_quest_op", "qst_destroy_bandit_lair", 2), (try_end),
+          (party_get_slot, ":qholder", ":qpp", slot_party_coop_player),
+          (gt, ":qholder", 0), (val_sub, ":qholder", 1), (player_is_active, ":qholder"),
+          (str_store_quest_name, s61, "qst_destroy_bandit_lair"),
+          (str_store_string, s61, "@Quest succeeded: {s61}"),
+          (call_script, "script_coop_server_notice", ":qholder"),
+          (call_script, "script_coop_server_quest_sync", ":qholder"),
+        (try_end),
+        (assign, "$g_coop_dlg_pt", ":saved_pt"),
+      (else_try),
+        (check_quest_active, "qst_destroy_bandit_lair"),
+        (quest_slot_eq, "qst_destroy_bandit_lair", slot_quest_target_party, ":party"),
+        (call_script, "script_succeed_quest", "qst_destroy_bandit_lair"),
+      (try_end),
     (try_end),
     (try_begin),
       (party_is_active, ":party"),
@@ -849,6 +872,7 @@ _parties = [
 
   # Every campaign hour and after every load.
   ("coop_party_sweep", [
+    (store_current_hours, ":hour"),
     (assign, ":lost", 0), (assign, ":freed", 0), (assign, ":woken", 0), (assign, ":guests", 0),
     (assign, ":resting", 0), (assign, ":again", 0),
     (assign, ":spared", 0), (assign, ":spared_foe", -1), (assign, ":spared_why", 0),
@@ -928,8 +952,20 @@ _parties = [
         (party_set_slot, ":party", slot_party_coop_interact_with, 0),
       (try_end),
       (party_slot_eq, ":party", slot_party_coop_interact_with, 0),
+      # A disconnect/load can close the talk before the owner's next beaten_tick.
+      (try_begin),
+        (party_slot_eq, ":party", slot_party_coop_beaten_party, 1),
+        (eq, ":template", "pt_looters"), (eq, ":type", 0),
+        (try_for_range, ":pp", "p_coop_player_00", ":pl_end"),
+          (party_slot_eq, ":pp", slot_party_coop_beaten_party, ":party"),
+          (party_set_slot, ":pp", slot_party_coop_beaten_party, 0),
+        (try_end),
+        (call_script, "script_coop_party_remove", ":party"),
+      (try_end),
+      (party_is_active, ":party"),
       (party_slot_eq, ":party", slot_party_coop_mnu_gang, 0),
       (party_slot_eq, ":party", slot_party_coop_beaten_party, 0),
+      (party_slot_eq, ":party", slot_party_coop_aside, 0), # v57: coop_aside_tick sends him on
       (party_slot_eq, ":party", slot_party_coop_rescue_center, 0),
       (neq, ":party", "$qst_follow_spy_spy_party"),
       (neq, ":party", "$qst_follow_spy_spy_partners_party"),
@@ -945,6 +981,7 @@ _parties = [
       (try_begin),
         (party_slot_eq, ":party", slot_party_coop_encounter_locked, 1),
         (call_script, "script_nr_encounter_unlock", ":party"),
+        (call_script, "script_coop_def_unlocked", ":party"),
         (assign, ":still", 1),
       (try_end),
       (assign, "$g_coop_still_why", ":still"), # 1 = lock, 2 = enemy gone, 3 = enemy is a player, 4 = enemy in a co-op battle, 5 = host
@@ -966,14 +1003,74 @@ _parties = [
         (else_try),
           (party_slot_ge, ":foe", slot_party_coop_battle, 1),
           (assign, ":real", 4),
+        (else_try),
+          (eq, ":foe", ":party"),
+          (assign, ":real", 6),
+        (else_try),
+          # An active ID can have been reused. Do not disturb sieges, attached
+          # reinforcements or a reciprocal Native battle.
+          (neg|is_between, ":foe", centers_begin, centers_end),
+          (party_get_attached_to, ":parent", ":party"), (lt, ":parent", 0),
+          (party_get_attached_to, ":parent", ":foe"), (lt, ":parent", 0),
+          (party_get_battle_opponent, ":reverse", ":foe"), (neq, ":reverse", ":party"),
+          (store_distance_to_party_from_party, ":gap", ":party", ":foe"),
+          (gt, ":gap", coop_zone_max_dist),
+          (assign, ":real", 6),
+        (try_end),
+        (try_begin),
+          (eq, ":real", 1),
+          (party_slot_ge, ":party", slot_party_coop_phantom_cnt, 1),
+          (party_set_slot, ":party", slot_party_coop_phantom_cnt, 0),
         (try_end),
         (neq, ":real", 1),
-        (try_begin), (eq, ":fights", 1), (val_add, ":spared", 1), (assign, ":spared_foe", ":foe"), (assign, ":spared_why", ":real"), (try_end),
+        (try_begin),
+          (eq, ":fights", 1),
+          # Require three elapsed campaign hours against the SAME local target.
+          # The opponent on our side may be wrong while the other side is correct.
+          (get_party_ai_current_object, ":ai_obj", ":party"),
+          (party_get_battle_opponent, ":reverse", ":ai_obj"),
+          (party_get_num_companions, ":sig", ":party"),
+          (val_mul, ":sig", 10000),
+          (party_get_num_companions, ":osig", ":ai_obj"), (val_add, ":sig", ":osig"),
+          (party_get_slot, ":pcnt", ":party", slot_party_coop_phantom_cnt),
+          (party_get_slot, ":last", ":party", slot_party_coop_phantom_hour),
+          (store_sub, ":elapsed", ":hour", ":last"),
+          (try_begin),
+            (eq, ":reverse", ":party"),
+            (assign, ":pcnt", 0),
+          (else_try),
+            (gt, ":pcnt", 0),
+            (is_between, ":elapsed", 0, 2),
+            (party_slot_eq, ":party", slot_party_coop_phantom_foe, ":ai_obj"),
+            (party_slot_eq, ":party", slot_party_coop_phantom_sig, ":sig"),
+            (val_add, ":pcnt", ":elapsed"),
+          (else_try),
+            (assign, ":pcnt", 1),
+            (party_set_slot, ":party", slot_party_coop_phantom_foe, ":ai_obj"),
+            (party_set_slot, ":party", slot_party_coop_phantom_sig, ":sig"),
+          (try_end),
+          (party_set_slot, ":party", slot_party_coop_phantom_hour, ":hour"),
+          (party_set_slot, ":party", slot_party_coop_phantom_cnt, ":pcnt"),
+          (try_begin),
+            (ge, ":pcnt", 4),
+            (party_set_slot, ":party", slot_party_coop_phantom_cnt, 0),
+            (assign, ":fights", 0),
+          (else_try),
+            (val_add, ":spared", 1), (assign, ":spared_foe", ":foe"), (assign, ":spared_why", ":real"),
+          (try_end),
+        (try_end),
         (eq, ":fights", 0),
+        (party_set_slot, ":party", slot_party_coop_phantom_cnt, 0),
         (assign, "$g_coop_still_why", ":real"),
         (party_leave_cur_battle, ":party"),
         (assign, ":foe", -1),
         (assign, ":still", 1),
+      (else_try),
+        # A failed (eq, ":fights", 0) also enters this branch on Warband.
+        # Never erase a live observation just because we spared the fight.
+        (lt, ":foe", 0),
+        (party_slot_ge, ":party", slot_party_coop_phantom_cnt, 1),
+        (party_set_slot, ":party", slot_party_coop_phantom_cnt, 0),
       (try_end),
       (lt, ":foe", 0),
       (party_get_attached_to, ":host", ":party"),
@@ -981,11 +1078,23 @@ _parties = [
         (ge, ":host", 0),
         (neg|is_between, ":host", centers_begin, centers_end),
         (assign, ":fight", -1),
-        (try_begin), (party_is_active, ":host"), (party_get_battle_opponent, ":fight", ":host"), (try_end),
+        (try_begin),
+          (party_is_active, ":host"),
+          (assign, ":fight", 0),
+          (party_slot_eq, ":host", slot_party_coop_battle, 0),
+          (party_slot_eq, ":host", slot_party_coop_interact_with, 0),
+          (party_get_battle_opponent, ":fight", ":host"),
+        (try_end),
         (lt, ":fight", 0),
         (call_script, "script_coop_sweep_fights", ":host"),
         (eq, reg0, 0),
         (party_detach, ":party"),
+        (try_begin),
+          (party_is_active, ":host"),
+          (store_distance_to_party_from_party, ":dsep", ":party", ":host"),
+          (le, ":dsep", 1),
+          (party_relocate_near_party, ":party", ":host", 2),
+        (try_end),
         (assign, "$g_coop_still_why", 5),
         (assign, "$g_coop_still_foe", ":host"),
         (assign, ":host", -1),
@@ -1030,7 +1139,7 @@ _parties = [
     (try_begin),
       (gt, ":spared", 0),
       (assign, reg1, ":spared"), (assign, reg2, ":spared_foe"), (assign, reg3, ":spared_why"),
-  ] + _log("@[COOP] IZ-SAVAS: {reg1} birlik savasiyor, motor rakibi yanlis soyluyor (son rakip=#{reg2} dal={reg3}: 2 yok, 3 oyuncu, 4 sahnede). Savasta birakildi.") + [
+  ] + _log("@[COOP] IZ-SAVAS: {reg1} birlik savasiyor, motor rakibi yanlis soyluyor (son rakip=#{reg2} dal={reg3}: 2 yok, 3 oyuncu, 4 sahnede, 6 gecersiz bag). Savasta birakildi.") + [
     (try_end),
     (store_add, ":all", ":lost", ":freed"),
     (val_add, ":all", ":guests"),
@@ -1340,16 +1449,24 @@ _rest = [
 ]
 
 _save = [
-  # A save is wanted. Is it time? OUTPUT: reg0
+  # A save is wanted. Is it time? OUTPUT: reg0, reg1 = how far apart two saves are now
   ("coop_save_may", [
-    (assign, reg0, 0),
+    (assign, reg0, 0), (assign, reg1, coop_save_interval_ms),
     (try_begin),
       (gt, "$g_coop_autosave_due", 0),
       (store_application_time, ":now"),
       (store_sub, ":since", ":now", "$g_coop_save_last_ms"),
+      # v54c: the result of a battle holds its scene until it is saved, so it does not wait as long as the rest.
+      (assign, ":every", coop_save_interval_ms),
+      (try_for_range, ":scene", 0, coop_battle_max_slots),
+        (store_add, ":meta", "p_coop_player_00", ":scene"),
+        (party_slot_eq, ":meta", slot_battle_meta_active, 0), (party_slot_eq, ":meta", slot_battle_meta_peer_pending, 1),
+        (assign, ":every", coop_save_result_ms),
+      (try_end),
+      (assign, reg1, ":every"),
       (this_or_next|eq, "$g_coop_save_now", 1),
       (this_or_next|lt, ":since", 0), # an earlier server process
-      (ge, ":since", coop_save_interval_ms),
+      (ge, ":since", ":every"),
       (assign, reg0, 1),
       (is_between, ":since", 0, coop_save_latest_ms), (eq, "$g_coop_save_now", 0),
       (call_script, "script_coop_save_quiet"), # v47

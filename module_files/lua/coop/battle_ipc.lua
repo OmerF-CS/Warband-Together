@@ -621,6 +621,8 @@ function M.battle_init(slot)
   if not worker then return 0 end
   M.role, M.my_slot, M.worker = "battle", slot, worker
   M.bid, M.generation, M.ending, M.idle_mission = 0, 0, false, false
+  M.chat_cursor = nil
+  M.chat_advance()
   M.last_hb = now_sec()
   return 1
 end
@@ -648,6 +650,7 @@ function M.battle_poll()
       return CMD_NONE, 0, 0, 0, 0, 0
     end
     M.bid, M.generation, M.ending, M.idle_mission = a, generation, false, false
+    M.chat_advance() -- v54: advance chat cursor at START so old idle messages never replay, while post-START messages arrive
   elseif cmd == CMD_WARM then
     if M.generation ~= 0 then return CMD_NONE, 0, 0, 0, 0, 0 end
   elseif cmd == CMD_REINFORCE or cmd == CMD_WITHDRAW then
@@ -991,6 +994,11 @@ local function chat_ready()
   if not row then return false end
   M.chat_cursor = tonumber(row[1]) or 0
   return true
+end
+
+function M.chat_advance()
+  M.chat_cursor = nil
+  return chat_ready()
 end
 
 function M.chat_put(src, kind, who, body)

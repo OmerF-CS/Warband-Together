@@ -7,7 +7,7 @@ from module_skills import skills as _native_skills
 
 # Surum bilgileri
 coop_mod_version      = 1
-coop_protocol_version = 52
+coop_protocol_version = 62
 
 # Oyuncu havuzu (trp_coop_player_00 .. _15 ve p_coop_player_00 .. _15)
 coop_max_players = 16
@@ -341,7 +341,7 @@ coop_bits_troop  = 16
 coop_bits_amount = 10
 coop_bits_gold   = 24
 coop_bits_ptype  = 4
-coop_bits_stacks = 6   # en fazla 63 yigin
+coop_bits_stacks = 7   # en fazla 63 yigin
 coop_bits_count  = 10  # yigin basi en fazla 1023
 
 # Adim 2a ekonomi
@@ -547,7 +547,7 @@ slot_party_coop_last_delta_ms = 447 # son SQLite fark (delta) kayit zamani
 
 coop_map_interact_timeout_ms  = 120000
 coop_map_interact_cd_ms       = 3000
-coop_zone_max_dist            = 4
+coop_zone_max_dist            = 3
 
 coop_ev_c2s_map_dlg_pick      = 110
 coop_ev_c2s_camp_action       = 111
@@ -1011,8 +1011,9 @@ slot_party_old_volunteers = 1300
 slot_party_old_rescue = 1320
 slot_party_old_gang = 1417
 slot_party_old_beaten = 1868
-coop_save_interval_ms = 60000         # iki kayit arasi en az sure
-coop_save_latest_ms = 180000          # v47: biri haritada gidiyorsa kayit en cok bu kadar bekler
+coop_save_interval_ms = 300000        # v54c: iki kayit arasi en az sure (60 saniyeydi, her kayit haritayi 0,3 sn durduruyor)
+coop_save_result_ms = 60000           # v54c: biten savasin sonucu kaydi bekliyorsa. O zamana kadar sahne yuvasi dolu kalir
+coop_save_latest_ms = 420000          # v47: biri haritada gidiyorsa kayit en cok bu kadar bekler
 coop_stall_ms = 150                   # v47: oyun dongusunun bu kadar durmasi kayda yazilir
 # p_main_party: kayit bekleyen savas sonuclarinin dosyalari (sahne yuvasi + 1, generation). Kayda girer.
 slot_party_coop_done_begin = 1940
@@ -1222,7 +1223,7 @@ coop_lord_help_relation   = 5        # baska krallikta en az bu iliski, kendi kr
 coop_menu_act_prisoner    = 18       # kamp: esir oyuncuyla konus
 coop_menu_act_oath        = 19       # kamp: kral oyuncuya yemin et
 coop_dlg_reply_ms         = 1500     # secimden sonra konusma penceresi yanit icin bu kadar acik kalir
-coop_wound_far_dist       = 45       # 248: uzaktaki lordlarin kimin yaninda oldugu
+coop_wound_far_dist       = 10000    # 248: v54 tum haritadaki lordlarin baglilik durumu sirayla senkronlanir
 slot_agent_coop_stuck_x   = 60       # sunucu: kusatmada yuruyen askerin son yeri
 slot_agent_coop_stuck_y   = 61
 slot_agent_coop_stuck_n   = 62       # kac saniyedir ayni yerde
@@ -1271,6 +1272,8 @@ slot_party_coop_sale_troop = 2043
 # v41. The player's own events (module_coop_life.py).
 slot_party_coop_note_begin = 2060     # 16 x (menu + 1 or coop_note_talk + troop, value, value)
 coop_note_max             = 16
+slot_player_coop_next_note_ms = 799  # session time, separate from encounter protection
+coop_note_interval_ms = 15000
 coop_note_talk            = 100000
 slot_party_coop_life_hour = 2110      # last hour of the campaign that ran for him
 slot_party_coop_life_ms   = 2111
@@ -1345,7 +1348,7 @@ coop_menu_act_gate_meet    = 33
 coop_menu_act_gate_talk    = 34
 slot_party_coop_bumped = 2161          # v41: who touched him last on the map + 1, asks again only after they parted
 coop_gate_out        = 50             # 0,50 birim: yerden cikan bu kadar yaninda durur
-coop_bump_cm         = 60             # haritada bu kadar yaklasan carpmis sayilir
+coop_bump_cm         = 55             # haritada bu kadar yaklasan carpmis sayilir
 coop_bump_part_cm    = 250
 coop_bump_ms         = 200
 coop_bump_leave_ms   = 2500           # yerden ciktiktan sonra
@@ -1456,9 +1459,12 @@ coop_talk_bar_morale     = 202
 coop_talk_bar_step       = 65536      # sahne paketinde askerin ustunde yolculuk eder
 slot_troop_coop_dlg_bar  = 1482
 coop_scene_business      = 7          # his own enterprise, never shared
+coop_market_no_shelf     = -2         # v56b: a row of a trade that finds no room in a full shop
 coop_market_works        = 6          # the warehouse of his enterprise, without prices
 coop_talk_win_works      = 4
 coop_talk_win_leave      = 5          # Native finish_mission
+coop_talk_win_dismiss_drunk = 6       # only the NPC leaves the scene
+coop_dlg_dismiss_drunk = 768          # campaign to scene, close code 3
 slot_player_coop_btl_bye = 269        # sahne sunucusu: konusma bitince haritaya doner
 slot_troop_coop_works_holder = 1990   # usta: heybesi kimin deposu, oyuncu sirasi + 1
 slot_troop_coop_works_order  = 1970   # +0..15: 1 = goods stay in the warehouse
@@ -1519,3 +1525,132 @@ coop_clock_slack = 5000 # v50: three minutes of the campaign, a fifth of a secon
 coop_first_order_ms = 6000 # v51: so long after the start of a battle the first order is looked after
 coop_party_reply_ms = 5000 # v52: so long the client waits for the party with the number of his last request
 slot_player_coop_party_ack = 790 # v52: number of the last request for the party that was answered
+# v53
+slot_player_coop_inv_ack    = 791   # number of the last layout (103) that was answered
+slot_player_coop_gar_serial = 792   # number of the last garrison exchange (120) that was carried out
+slot_party_coop_give_to     = 2190  # the lord he promised men in a hall + 1, the window opens when he is back on the campaign server
+slot_party_coop_give_ticks  = 2191
+coop_window_gap_ms  = 200           # the map stood still so long: a window was open
+coop_window_back_ms = 250           # and so long it has to run again before the window counts as closed
+coop_window_none_ms = 3000          # the map never stood still: no window came
+# v54
+coop_touch_cm                = 65   # haritada tiklanan birlige gercek temas mesafesi (0.65 birim)
+coop_center_touch_cm         = 200  # yerlesim kapisina gercek temas mesafesi (2.00 birim)
+slot_party_coop_phantom_sig  = 2192 # hayalet savas kilitlenme imzasi (asker sayisi)
+slot_party_coop_phantom_foe  = 2197 # actual local target, not the stale engine opponent
+slot_party_coop_phantom_hour = 2198 # same campaign hour must not advance the counter
+slot_party_coop_phantom_cnt  = 2193 # ust uste degismeyen saat sayaci
+slot_party_coop_pause_x      = 2194 # host duraklatma x (cm)
+slot_party_coop_pause_y      = 2195 # host duraklatma y (cm)
+# v54b
+coop_inv_full_slots          = 100  # inventory management 10: 10 worn + 90 in the bag. coop_inv_max_slots stays the most rows of one message
+coop_inv_append_gold         = 16777215 # 213: only the slots behind the first message, the gold does not count
+slot_player_coop_wound_cursor = 793 # how far the far lords were told to him (248)
+# v54c
+slot_agent_coop_born         = 111  # v54d: the body of a player got his health, his place and his baggage. The engine makes it after player_spawn_new_agent
+slot_party_coop_shown_with   = 2196 # v54d client: this captured player is shown among the prisoners of that party (+ 1), his own party is hidden. -1 = free, but not in the game
+coop_wound_captive           = 32768 # 248, on top of the host: he is a prisoner there
+coop_wound_away              = 16384 # 248: he is not in the game, his party stays off the map
+slot_player_coop_btl_retell  = 794   # v54d: so many times more he is told whose men they all are
+coop_btl_retell_times        = 3
+# v56: every town a kingdom (module_coop_v56.py)
+coop_town_realms_begin       = "fac_town_realm_1"
+coop_town_realms_end         = "fac_town_realms_end"
+slot_faction_coop_rows_wide  = 204   # fac_kingdom_1: the rows of diplomacy were moved to 300, 360, 420
+coop_town_realm_colors = (0xC23B22, 0x2E86C1, 0xD4AC0D, 0x7D3C98, 0x1E8449, 0xE67E22, 0x5DADE2, 0xAF601A,
+                          0x9B59B6, 0x45B39D, 0xEC7063, 0xA9CC3D, 0x5F6A9A, 0xE59FC8, 0x8E6B4E, 0x76D7C4)
+# v55: chess in a shared scene (module_coop_v55.py)
+coop_act_chess               = 13   # 144: F10. what (4): 0 the key, 1 invites (stake), 2 a move, 3 he gives up or closes; from (6), to (6), becomes (3)
+coop_center_act_chess        = 19   # Scene -> campaign (SOCIAL): the winner, arg = stake, instead of the place the unique id of the loser
+slot_player_coop_ch_table    = 7640 # number of the white player + 1, 0 = plays no chess
+slot_player_coop_ch_side     = 7641 # 0 white, 1 black, 2 looks on
+slot_player_coop_ch_with     = 7642 # number of the other one
+slot_player_coop_ch_uid      = 7643 # his unique id: the number may belong to somebody else later
+slot_player_coop_ch_stake    = 7644
+slot_player_coop_ch_until    = 7645 # ms, the move has to be made before
+slot_player_coop_ch_ask      = 7646 # who asks him + 1
+slot_player_coop_ch_ask_uid  = 7647
+slot_player_coop_ch_ask_stake = 7648
+slot_player_coop_ch_ask_till = 7649
+coop_ch_move_ms              = 180000
+coop_ch_near_cm              = 350
+coop_ch_stakes               = (0, 100, 500, 1000)
+# v56b: a real board in the scene (module_coop_v56b.py)
+slot_player_coop_ch_board    = 7650 # server: his board + 1
+coop_ch_board_ms             = 20000 # the last position stays that long
+coop_ch_cells                = 30000 # client, trp_temp_array_a: what stands on a square
+coop_ch_eye                  = (11, -38, 127, -54) # cm from the middle of the board, degrees
+coop_bits_host_key           = 24   # 100: the number that the launcher gave to the server and to the game of the host, 0 = a guest
+# v57 (module_coop_v57.py)
+coop_ev_btl_s2c_dress        = 146  # agent (16), head, body, foot, gloves + 1 (16 each): what a hero wears on the scene server
+slot_agent_coop_told_wear    = 112  # client, 112-115: what he wears on the scene server + 1, 0 = nobody told, 1 = nothing
+slot_agent_coop_dress_sig    = 116  # scene server: what was told of his clothes
+slot_agent_coop_dress_left   = 117  # so many times more
+slot_player_coop_btl_dress   = 795  # so many times more he is told what everybody wears
+coop_btl_dress_times         = 3
+coop_flag_hold_ms            = 300  # the engine shows its flag after the same time
+slot_party_coop_aside        = 2199 # he waits beside the battle of this party (+ 1), without it he goes on
+slot_party_coop_aside_bid    = 2200 # the battle for which he was sent in once already
+coop_menu_act_elder          = 39   # speak with the guild master or the village elder without the walk through the scene
+coop_ev_s2c_travel           = 147  # player party (5), morale (7), goods in kg (14), horses in the bags (8), heroes (5): troop (16), riding, athletics, path-finding (4 each), rides (1)
+slot_party_coop_travel_sig   = 2201 # what was told of the speed of this player party
+slot_player_coop_travel_left = 796  # so many player parties he still has to hear about
+coop_travel_step_ms          = 400  # one player party after the other
+coop_travel_rows             = 32000 # trp_temp_array_b, only within one script
+
+# ---------- v58: begin as a king, as a lord or beside a friend (module_coop_v58.py) ----------
+coop_ev_c2s_start            = 148  # kind (4), of which kingdom (16): who can be chosen?
+coop_ev_s2c_start            = 149  # one line: kind (4), number (8, 255 = that is all), whom (16), state (4), troop (16), numbers (8, 8, 12, 12), name (str)
+coop_start_adventurer, coop_start_friend, coop_start_king, coop_start_realm, coop_start_lord = 0, 1, 2, 3, 4
+coop_start_free, coop_start_gone, coop_start_captive, coop_start_landless, coop_start_fights, coop_start_claimed, coop_start_off = 0, 1, 2, 3, 4, 5, 6
+coop_start_may_friend, coop_start_may_office = 1, 2 # S2C_NEED_CHAR
+coop_start_king_right, coop_start_lord_right = 50, 5 # right to rule
+slto_coop_gone               = 15   # slot_troop_occupation: a player has his place
+
+# ---------- v59: sieges that go on, who rides with whom, caravans (module_coop_v59.py) ----------
+coop_ev_s2c_ride             = 150  # 16 times 5 bits: whom this player follows, 0 = nobody
+slot_party_coop_siege_wait_ms = 2202 # center: its besieger has lost the connection since
+slot_party_coop_ride_told    = 2203 # client: something of this stands under the name of the party
+coop_siege_wait_ms           = 120000
+coop_market_caravan          = 7    # "center" is the party of the caravan
+coop_talk_pick_caravan       = 32   # coop_talk_trade_base + this
+coop_talk_win_caravan        = 7
+slot_troop_coop_shop_of      = 300  # trp_coop_caravan_NN: the caravan + 1
+slot_troop_coop_shop_home    = 301  # where it comes from, its prices
+slot_troop_coop_shop_hours   = 302  # its goods are from then
+slot_player_coop_caravan     = 797  # the caravan he trades with + 1
+slot_player_coop_caravan_ms  = 798  # until then
+coop_caravan_ms              = 180000
+coop_caravan_hours           = 72
+
+# ---------- v60: more than sixteen players (module_coop_v60.py) ----------
+coop_archive_count           = 48   # trp_coop_archive_00..47: so many characters can wait for a place, one sheet more for the exchange
+coop_archive_format          = 1    # how the numbers stand in the archive
+coop_archive_end             = 606060 # the last number of a character
+coop_archive_most            = 60000 # rows of one kind
+coop_archive_slots           = 3000 # slots of a player's troop and party that are looked at
+coop_archive_quiet_ms        = 600000 # so long nobody takes the place of one who has just left
+slot_troop_coop_ar_uid       = 400  # trp_coop_archive_NN: whose character, 0 = nobody
+slot_troop_coop_ar_format    = 401
+slot_troop_coop_ar_count     = 402
+slot_troop_coop_ar_hours     = 403  # when he was put here
+slot_troop_coop_ar_level     = 404
+slot_troop_coop_ar_men       = 405
+slot_troop_coop_ar_begin     = 420
+slot_party_coop_left_ms      = 2204 # when he left, 0 = before this start of the server
+slot_party_coop_left_no      = 2205 # the smaller, the longer he has been away
+coop_ar_ok, coop_ar_here, coop_ar_just_left, coop_ar_busy, coop_ar_family, coop_ar_king, coop_ar_land, coop_ar_office, coop_ar_captor, coop_ar_guest = range(10)
+coop_kick_waiting            = 6    # his character waits, all places are taken
+coop_xp_wipe                 = -15081508 # add_xp_to_troop with this amount: no experience, level 1 (server patch, golauncher/files.go)
+coop_skill_count             = 42
+coop_personal_fields         = 6    # slot_troop_coop_personal_begin: _PERSONAL in module_coop_dialogs.py
+coop_begin_attribute         = 4    # Native, trp_player
+coop_begin_weapon            = 15
+coop_begin_points            = (4, 4, 10) # attributes, skills, weapons: the player gives them himself
+
+# ---------- v61: how fast the map runs (module_coop_v61.py) ----------
+coop_ev_s2c_pace             = 151  # 0 it stands, 1 Native, 2, 3 (4 bits)
+coop_pace_register           = 127  # the patched programs multiply the time of the map with it, nothing else may use it
+coop_pace_most               = 3
+coop_pace_first              = 994  # C2S_CAMP_ACTION 6: this + 0..3
+coop_pace_host, coop_pace_all = 1, 2 # who may change it

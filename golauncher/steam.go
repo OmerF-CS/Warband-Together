@@ -7,7 +7,7 @@ const (
 	appIDWarband    = 48700
 	lobbyTagKey     = "coop_app"
 	lobbyTagVal     = "WARBAND_COOP_V1"
-	versionTag      = "v52"
+	versionTag      = "v62"
 	lobbyTypePublic = 2
 )
 
@@ -25,6 +25,7 @@ type Lobby struct {
 	Name        string `json:"name"`
 	HostName    string `json:"host"`
 	HasPassword bool   `json:"locked"`
+	Cheats      bool   `json:"cheats,omitempty"`
 	Version     string `json:"version"`
 	LAN         bool   `json:"lan,omitempty"` // found in the same network
 }

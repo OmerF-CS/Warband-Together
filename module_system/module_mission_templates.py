@@ -16017,3 +16017,7 @@ mission_templates = [
 from module_coop_mission_templates import coop_mission_templates
 mission_templates += coop_mission_templates
 # COOP_CAMPAIGN END
+
+# COOP v56: the kingdoms of the towns stand behind the others
+from module_coop_v56 import widen
+widen(mission_templates)

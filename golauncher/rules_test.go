@@ -3,26 +3,100 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 )
 
+// v54d: only the test build has the cheat rule.
+func asBuild(t *testing.T, kind string) {
+	old := testBuild
+	testBuild = kind
+	t.Cleanup(func() { testBuild = old })
+}
+
+func TestPublicReleaseHasNoCheats(t *testing.T) {
+	r := defaultRules()
+	r.Cheats = 2
+	asBuild(t, "")
+	if got := r.clean().Cheats; got != 0 {
+		t.Fatalf("the public release keeps cheats=%d", got)
+	}
+	out, err := rulesConfig([]byte("[Coop]\r\ncheats=2\r\n"), &r)
+	if err != nil || !strings.Contains(string(out), "\ncheats=0") || strings.Contains(string(out), "cheats=2") {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	asBuild(t, "1")
+	if got := r.clean().Cheats; got != 2 {
+		t.Fatalf("the test build lost its cheats: %d", got)
+	}
+}
+
+func TestSixKingdomsWarIsAnInitialWorldChoice(t *testing.T) {
+	for kind, want := range map[int]string{0: "0", 1: "1", 2: "2", 3: "0", -1: "0"} {
+		out, err := rulesConfig([]byte("[Coop]\nworld_kind=1\n"), &Rules{WorldKind: kind})
+		if err != nil || strings.Count(string(out), "world_kind=") != 1 || !strings.Contains(string(out), "world_kind="+want) {
+			t.Fatalf("kind %d: %v %s", kind, err, out)
+		}
+	}
+}
+
+// v58: a world from before knows nothing of it and keeps the default.
+func TestStartRolesIsOnUnlessTheHostSaysNo(t *testing.T) {
+	for value, want := range map[int]string{0: "1", 1: "1", 2: "2", 3: "1", -1: "1"} {
+		out, err := rulesConfig([]byte("[Coop]\nstart_roles=2\n"), &Rules{StartRoles: value})
+		if err != nil || strings.Count(string(out), "start_roles=") != 1 || !strings.Contains(string(out), "start_roles="+want) {
+			t.Fatalf("value %d: %v %s", value, err, out)
+		}
+	}
+}
+
+// v60: the same for the characters that wait for a place.
+func TestMorePlayersIsOnUnlessTheHostSaysNo(t *testing.T) {
+	for value, want := range map[int]string{0: "1", 1: "1", 2: "2", 3: "1", -1: "1"} {
+		out, err := rulesConfig([]byte("[Coop]\nmore_players=2\n"), &Rules{MorePlayers: value})
+		if err != nil || strings.Count(string(out), "more_players=") != 1 || !strings.Contains(string(out), "more_players="+want) {
+			t.Fatalf("value %d: %v %s", value, err, out)
+		}
+	}
+}
+
+// v61: the map never begins faster than three times, and only the host may change it unless he says so.
+func TestMapSpeedIsNativeUnlessTheHostSaysMore(t *testing.T) {
+	for value, want := range map[int]string{0: "1", 1: "1", 2: "2", 3: "3", 4: "1", 5: "1", -1: "1"} {
+		out, err := rulesConfig([]byte("[Coop]\nmap_speed=2\nmap_speed_who=2\n"), &Rules{MapSpeed: value, MapSpeedWho: value})
+		if err != nil || strings.Count(string(out), "map_speed=") != 1 || !strings.Contains(string(out), "map_speed="+want+"\n") {
+			t.Fatalf("value %d: %v %s", value, err, out)
+		}
+		who := "1"
+		if value == 2 {
+			who = "2"
+		}
+		if strings.Count(string(out), "map_speed_who=") != 1 || !strings.Contains(string(out), "map_speed_who="+who) {
+			t.Fatalf("value %d: %s", value, out)
+		}
+	}
+}
+
 func TestWorldRulesReachTheServers(t *testing.T) {
+	asBuild(t, "1")
 	config, err := os.ReadFile("../module_files/server/server_config.ini")
 	if err != nil {
 		t.Fatal(err)
 	}
-	rules := &Rules{BattleSize: 400, CombatSpeed: 3, PlayerDamage: 50, FriendlyFire: 50, LordHelp: 0, Loot: 300, Soldier: 5}
+	rules := &Rules{BattleSize: 400, CombatSpeed: 3, PlayerDamage: 50, FriendlyFire: 50, LordHelp: 0, Loot: 300, Soldier: 5,
+		BanditScale: 150, CampaignAI: 3, CombatAI: 1, TimeSpeed: 150, WorldKind: 1, Cheats: 1, StartRoles: 2, MorePlayers: 2, MapSpeed: 3, MapSpeedWho: 2}
 	out, err := rulesConfig(config, rules)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if out, err = campaignSessionConfig(out, 2, false, ""); err != nil {
+	if out, err = campaignSessionConfig(out, 2, false, "", 77); err != nil {
 		t.Fatal(err)
 	}
 	coop := string(out)[strings.Index(string(out), "[Coop]"):]
-	for _, want := range []string{"battle_size=400", "player_damage=50", "friendly_fire=50", "lord_help=0", "loot=300", "soldier=5", "save_slot=2", "native_menus=1"} {
+	for _, want := range []string{"battle_size=400", "player_damage=50", "friendly_fire=50", "lord_help=0", "loot=300", "soldier=5",
+		"bandit_scale=150", "campaign_ai=3", "combat_ai=1", "time_speed=150", "world_kind=1", "cheats=1", "start_roles=2", "more_players=2", "map_speed=3", "map_speed_who=2", "save_slot=2", "native_menus=1"} {
 		if strings.Count(coop, "\n"+want) != 1 {
 			t.Fatalf("%s is not there exactly once:\n%s", want, coop)
 		}
@@ -63,20 +137,33 @@ func TestWorldRulesAreCleanedAndKept(t *testing.T) {
 	localSaves := func(dir string, slot int) ([]string, error) {
 		return findWorldSaves([]string{dir}, slot)
 	}
-	w, ok := a.newWorld("w", false, Rules{BattleSize: 9999, CombatSpeed: -1, PlayerDamage: 33, FriendlyFire: 7, LordHelp: 5, Loot: 7, Soldier: 0}, localSaves)
+	w, ok := a.newWorld("w", false, Rules{BattleSize: 9999, CombatSpeed: -1, PlayerDamage: 33, FriendlyFire: 7, LordHelp: 5, Loot: 7, Soldier: 0, WorldKind: 9}, localSaves)
 	if !ok || w.Slot != 7 {
 		t.Fatalf("expected first free slot 7, got %+v (ok=%v)", w, ok)
 	}
 	if w.Rules == nil || *w.Rules != defaultRules() {
 		t.Fatalf("%+v", w.Rules)
 	}
-	want := Rules{BattleSize: 500, CombatSpeed: 4, PlayerDamage: 25, FriendlyFire: 100, LordHelp: 2, Loot: 200, Soldier: 2}
+	asBuild(t, "1")
+	want := Rules{BattleSize: 500, CombatSpeed: 4, PlayerDamage: 25, FriendlyFire: 100, LordHelp: 2, Loot: 200, Soldier: 2,
+		BanditScale: 200, CampaignAI: 3, CombatAI: 1, TimeSpeed: 50, Cheats: 2, StartRoles: 2, MorePlayers: 2, MapSpeed: 2, MapSpeedWho: 2}
 	if !a.SetRules(w.Slot, want) || a.SetRules(8, want) {
 		t.Fatal("rules went to the wrong world")
 	}
 	read := loadSettings(root)
 	if len(read.Worlds) != 2 || read.Worlds[0].Rules != nil || read.Worlds[1].Slot != w.Slot || read.Worlds[1].Rules == nil || *read.Worlds[1].Rules != want {
 		t.Fatalf("%+v", read.Worlds)
+	}
+	if got := warbandRootProblem(root); got != "Modules" {
+		t.Fatalf("expected missing Modules, got %q", got)
+	}
+	_ = os.MkdirAll(filepath.Join(root, "Modules", "Native"), 0o755)
+	if got := warbandRootProblem(root); got != "mb_warband.exe" {
+		t.Fatalf("expected missing mb_warband.exe, got %q", got)
+	}
+	_ = os.WriteFile(filepath.Join(root, "mb_warband.exe"), []byte("ok"), 0o600)
+	if got := warbandRootProblem(root); got != "" {
+		t.Fatalf("expected valid root, got %q", got)
 	}
 }
 
@@ -97,4 +184,69 @@ func TestCoveredWindowDoesNotCloseTheWorld(t *testing.T) {
 			t.Fatalf("%+v", c)
 		}
 	}
+}
+
+// The server and the game of the host get the same number, a guest gets none.
+func TestHostKeyReachesBothSides(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "Modules", modName, "client", "rgl_config.ini")
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
+	for _, end := range []string{"\n", "\r\n"} {
+		plain := strings.ReplaceAll("[Network]\niServerPort=7240\n\n[Coop]\nnative_orders=1\nkill_list=1\n", "\n", end)
+		_ = os.WriteFile(path, []byte(plain), 0o644)
+		for _, key := range []int{4711, 99, 0} {
+			if err := setClientHostKey(root, key); err != nil {
+				t.Fatal(err)
+			}
+			b, _ := os.ReadFile(path)
+			want := plain
+			if key > 0 {
+				want = strings.Replace(plain, "[Coop]"+end, "[Coop]"+end+"host_key="+strconv.Itoa(key)+end, 1)
+			}
+			if string(b) != want {
+				t.Fatalf("key %d: %q", key, b)
+			}
+		}
+	}
+	_ = os.WriteFile(path, []byte("[Network]\r\n"), 0o644)
+	_ = setClientHostKey(root, 5)
+	if b, _ := os.ReadFile(path); !strings.HasSuffix(string(b), "[Coop]\r\nhost_key=5\r\n") {
+		t.Fatalf("%q", b)
+	}
+	cfg, err := campaignSessionConfig([]byte("[Coop]\nhost_key=1\nloot=100\n"), 2, false, "", 4711)
+	if err != nil || strings.Count(string(cfg), "host_key=") != 1 || !strings.Contains(string(cfg), "host_key=4711\n") {
+		t.Fatalf("%q %v", cfg, err)
+	}
+	for i := 0; i < 1000; i++ {
+		if k := newHostKey(); k < 1 || k >= 1<<24 {
+			t.Fatal(k)
+		}
+	}
+}
+
+// Ctrl+P in the game changes the button of the launcher as well.
+func TestPauseButtonFollowsTheServer(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "log")
+	add := func(s string) {
+		f, _ := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+		_, _ = f.WriteString(s)
+		_ = f.Close()
+	}
+	look := func(from int64, paused, found bool) int64 {
+		t.Helper()
+		data, next := newLines(path, from)
+		if p, f := lastPause(data); p != paused || f != found {
+			t.Fatalf("%q: %v %v", data, p, f)
+		}
+		return next
+	}
+	at := look(0, false, false)
+	add("18:00:00 - [COOP] PAUSE STATE: 1\r\n18:00:01 - [COOP] PAUSE")
+	at = look(at, true, true)
+	at = look(at, false, false) // half a line waits
+	add("_STATE: 0\n")
+	at = look(at, false, true)
+	at = look(at, false, false)
+	_ = os.WriteFile(path, []byte("[COOP] PAUSE_STATE: 1\n"), 0o600) // the server was started again
+	look(at, true, true)
 }

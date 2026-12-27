@@ -2635,6 +2635,23 @@ troops += [
    0x000000018000000136db6db6db6db6db00000000001db6db0000000000000000]
   for i in range(coop_max_players)
 ]
+troops += [ # v59: who sells for a caravan, see module_coop_v59.py
+  ["coop_caravan_%02d" % i, "Caravan Master", "Caravan Masters",
+   tf_hero|tf_is_merchant, no_scene, reserved, fac_commoners,
+   [],
+   def_attrib|level(2), wp(20), knows_inventory_management_10,
+   0x000000018000000136db6db6db6db6db00000000001db6db0000000000000000]
+  for i in range(16)
+]
+from module_coop_constants import coop_archive_count
+troops += [ # v60: characters that wait for a place, see module_coop_v60.py
+  ["coop_archive_%02d" % i, "Player", "Player",
+   tf_hero|tf_unmoveable_in_party_window, no_scene, reserved, fac_commoners,
+   [],
+   str_4|agi_4|int_4|cha_4, wp(15), 0,
+   0x000000018000000136db6db6db6db6db00000000001db6db0000000000000000]
+  for i in range(coop_archive_count + 1)
+] + [["coop_archive_end", "{!}Player", "{!}Player", tf_hero, no_scene, reserved, fac_commoners, [], str_4|agi_4|int_4|cha_4, wp(15), 0, 0x000000018000000136db6db6db6db6db00000000001db6db0000000000000000]]
 # COOP_CAMPAIGN END
 
 

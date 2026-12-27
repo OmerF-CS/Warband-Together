@@ -101,13 +101,23 @@ func checkModuleDestination(path, boundary string) error {
 
 // ---------------------------------------------------------------- Warband klasoru
 
+// warbandRootProblem returns the missing file/folder name, or "" when p is a valid Warband root.
+func warbandRootProblem(p string) string {
+	if st, err := os.Stat(filepath.Join(p, "Modules")); err != nil || !st.IsDir() {
+		return "Modules"
+	}
+	if native, err := os.Stat(filepath.Join(p, "Modules", "Native")); err != nil || !native.IsDir() {
+		return filepath.Join("Modules", "Native")
+	}
+	if requireRegularFile(filepath.Join(p, "mb_warband.exe")) != nil {
+		return "mb_warband.exe"
+	}
+	return ""
+}
+
 // isWarbandRoot: Warband klasoru (WSE2 kurulu olmasa da tanınır)
 func isWarbandRoot(p string) bool {
-	if st, err := os.Stat(filepath.Join(p, "Modules")); err != nil || !st.IsDir() {
-		return false
-	}
-	native, err := os.Stat(filepath.Join(p, "Modules", "Native"))
-	return err == nil && native.IsDir() && requireRegularFile(filepath.Join(p, "mb_warband.exe")) == nil
+	return warbandRootProblem(p) == ""
 }
 
 // findWarbandRoot: once programin kendi konumundan yukari (Modules\CoopCampaign\...), sonra
@@ -190,6 +200,11 @@ func syncModule(srcDir, dstDir string, log func(string)) (int, error) {
 	return syncModuleFiles(srcDir, dstDir, nil, log)
 }
 
+// incompleteDownload: a file of the package is missing or damaged, so the installed mod is left as it is.
+type incompleteDownload struct{ file string }
+
+func (e *incompleteDownload) Error() string { return "Workshop file failed integrity check: " + e.file }
+
 func syncWorkshopModule(srcDir, dstDir string, log func(string)) (int, error) {
 	raw, err := os.ReadFile(filepath.Join(srcDir, "build-manifest.json"))
 	if err != nil {
@@ -219,9 +234,19 @@ func syncWorkshopModule(srcDir, dstDir string, log func(string)) (int, error) {
 			continue // Restored from the player's Native installation.
 		}
 		path := filepath.Join(srcDir, filepath.FromSlash(name))
-		info, err := os.Lstat(path)
-		if err != nil || !info.Mode().IsRegular() || fileSHA256(path) != hash {
-			return 0, fmt.Errorf("Workshop file failed integrity check")
+		ok := false
+		for attempt := 0; attempt < 3; attempt++ {
+			info, err := os.Lstat(path)
+			if err == nil && info.Mode().IsRegular() && fileSHA256(path) == hash {
+				ok = true
+				break
+			}
+			if attempt < 2 {
+				time.Sleep(400 * time.Millisecond)
+			}
+		}
+		if !ok {
+			return 0, &incompleteDownload{name}
 		}
 		allowed[name] = true
 	}
@@ -234,12 +259,18 @@ var gameLanguages = []string{"tr", "en", "cns", "pl", "de", "fr", "es", "ru"}
 // ownTexts is read after the files of Native: one file for each language but Turkish, which has three of its own.
 const ownTexts = "z_coop.csv"
 
+// The launcher also offers Portuguese. WSE2 uses English assets for that selection.
+func gameLanguage(lang string) string {
+	if slices.Contains(gameLanguages, lang) {
+		return lang
+	}
+	return "en"
+}
+
 // setGameLanguage writes the file from which WSE2 (game and servers) takes the language at its start.
 // Called when the player picks a language here and before the servers or the game start. False: nothing to change.
 func setGameLanguage(lang string) (bool, error) {
-	if !slices.Contains(gameLanguages, lang) {
-		lang = "en" // the launcher speaks it, the game does not (Portuguese): never in whatever it spoke before
-	}
+	lang = gameLanguage(lang)
 	dir := filepath.Join(filepath.Dir(settingsDir()), "Mount&Blade Warband WSE2")
 	path := filepath.Join(dir, "language.txt")
 	if old, err := os.ReadFile(path); err == nil && strings.TrimSpace(string(old)) == lang {
@@ -261,8 +292,8 @@ func validWorkshopPath(name string) bool {
 		"lua/main.lua", "lua/coop/battle_ipc.lua", "lua/coop/text.lua", "server/campaign.txt", "server/server_config.ini",
 		"server/battle_0.txt", "server/battle_1.txt", "server/battle_config_0.ini", "server/battle_config_1.ini",
 		"server/migrations/001_v17_fsm_txlog.sql",
-		"Resource/coop_social.brf", // v44: sitting, eating, dancing
-		"Sounds/coop_clap.ogg",     // v46
+		"Resource/coop_chess.brf", "Resource/coop_social.brf", "Resource/coop_ui.brf", // v44: sitting, eating, dancing; v57: the picture between map and scene
+		"Sounds/coop_clap.ogg", // v46
 		"actions.txt", "conversation.txt", "dialog_states.txt", "factions.txt", "game_variables.txt",
 		"info_pages.txt", "item_kinds1.txt", "map_icons.txt", "map.txt", "menus.txt", "meshes.txt",
 		"mission_templates.txt", "music.txt", "particle_systems.txt", "parties.txt", "party_templates.txt",
@@ -592,7 +623,7 @@ func copyTree(src, dst string) {
 
 const (
 	origSHA    = "deee000a11e534acbc8d768896b3dbb8df14041759568c51b14f8317748bfeda"
-	patchedSHA = "94fb0f21dbb7ae40bec910e0f8a906601040c7757dd9a1a6ee16892a4840ab65"
+	patchedSHA = "78b59e1eb584a36886b02a182f426e62d9dc34437d226d6307de84f792c12d70"
 	clientExe  = "mb_warband_wse2_x64_coop5.exe"
 	origExe    = "mb_warband_wse2_x64.exe"
 	serverExe  = "mb_warband_wse2_dedicated_campaign_x64.exe"
@@ -600,7 +631,8 @@ const (
 
 	patchedServerExe = "mb_warband_wse2_dedicated_campaign_x64_coop.exe"
 	serverOrigSHA    = "fb06a2a39de838f699f30236194d62d313f3803dfc23439b319d470cec505000"
-	serverPatchedSHA = "6501e03567a6f83a6c88aa8edff4ceb2af4b11f31eed1f3da8ae5f28b60951b3"
+	serverPatchedSHA = "113f671aaeddb03691ea09bdd8797c9c02c6144434e6b69da407eb39636acf4d"
+	serverLeaveSHA   = "6501e03567a6f83a6c88aa8edff4ceb2af4b11f31eed1f3da8ae5f28b60951b3" // serverLeavePatches, v56
 	serverSaveSHA    = "dc8fc99b3e229ed277f8b4c1d1eef828c521eaf9d238cfe823a23f84a3f14628" // serverSavePatches, v31
 	serverPaceSHA    = "64b766bd0b7ada7789384c7a8b24190f7cdd515bd20b62ccb858ac9c4a22504f" // serverPacePatches, v31
 	patchedBattleExe = "mb_warband_wse2_dedicated_x64_coop.exe"
@@ -631,7 +663,8 @@ var battlePatches = []patch{{0xF87EC, "74", "eb"}}
 
 // battleServerExe returns the scene server to start. The original file is never changed.
 func battleServerExe(root string) (name, problem string) {
-	if problem = buildPatched(filepath.Join(root, battleExe), filepath.Join(root, patchedBattleExe), battleOrigSHA, battlePatchedSHA, battlePatches); problem != "" {
+	b := wseOf(root)
+	if problem = buildPatched(filepath.Join(root, battleExe), filepath.Join(root, patchedBattleExe), b.battle, b.battleSum, b.battleList); problem != "" {
 		return battleExe, problem
 	}
 	return patchedBattleExe, ""
@@ -650,13 +683,25 @@ var serverSavePatches = append(append([]patch{}, serverPacePatches...),
 // off at that moment (22.12.2026: two players after a duel). The number is soon given to a battle of others. Then
 // the party stands still for good, and party_leave_cur_battle ended the battle of the others instead of freeing it.
 // Now mbParty::leaveBattle ends a battle only for one of its two sides. Everybody else just leaves.
-var serverPatches = append(append([]patch{}, serverSavePatches...),
+var serverLeavePatches = append(append([]patch{}, serverSavePatches...),
 	patch{0xDD543, "e8284ff9ff", "e818d21e00"},
 	patch{0x2CA760, "0000000000000000000000000000000000000000000000000000000000000000", "83791001750d8b570c395148740d39514c74088b570ce9558adaffe9f07cdaff"},
 )
 
+// v60: sixteen places, more players than that. A place changes hands while its character waits in the savegame, and
+// scripts can give experience but never take any. One amount that nothing else uses (coop_xp_wipe in the module)
+// now means "back to level 1 without experience". Every other negative amount still counts as 0.
+var serverPatches = append(append([]patch{}, serverLeavePatches...),
+	patch{0x8504E, "4533c0eb10", "e92d572400"},
+	patch{0x2CA780, "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "4181f8dcdf19ff75224969fc280a00004803b9003e0100c7878401000000000000c78798010000010000004533c0e9b0a8dbff"},
+	// v61: the time of the map (time_multiplier in module.ini) times register 127, if that is 1, 2 or 3. Everything on
+	// the map keeps step: parties, days, wages. Scripts set the register on both sides (module_coop_v61.py).
+	patch{0x7f72f, "f30f100509e92d00", "e88cb024000f1f00"},
+	patch{0x2ca7c0, "0000000000000000000000000000000000000000000000000000000000000000", "f30f1005783809008b055a0b0a00ffc883f802770affc0f30f2ad0f30f59c2c3"},
+)
+
 var patches = []patch{
-	{0x250, "05", "42"},
+	{0x250, "05", "80"}, // .text covers the added code
 	{0x106e3b, "44883db5925700", "90909090909090"},
 	{0x106e8d, "04", "06"},
 	{0x18a0c2, "0f86c9030000", "909090909090"},
@@ -675,14 +720,19 @@ var patches = []patch{
 	// with the same count of connections who went into a scene together were one client to it: nobody got in
 	// (22.12.2026, three times). The row now starts from the clock of the processor.
 	{0x180d78, "ba71150000", "0f31929090"},
+	// v61: the map runs two or three times as fast, see serverPatches. The client moves the parties between two
+	// messages of the server by itself and has to use the same pace.
+	{0xdbd5c, "f30f1005bc3f5500", "e8ef8f43000f1f00"},
+	{0x514d50, "0000000000000000000000000000000000000000000000000000000000000000", "f30f1005c8af11008b05aa691600ffc883f802770affc0f30f2ad0f30f59c2c3"},
 }
 
 func sha(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
 
-// ensurePatchedClient: oyuncunun kendi WSE2 1.1.5.8 exe'sinden yamali istemciyi uretir.
+// ensurePatchedClient: oyuncunun kendi WSE2 exe'sinden (bkz. wse2.go) yamali istemciyi uretir.
 // Donus: "" basari, aksi halde hata anahtari (err_wse2_missing / err_wse2_version / err_patch)
 func ensurePatchedClient(root string) string {
-	return buildPatched(filepath.Join(root, origExe), filepath.Join(root, clientExe), origSHA, patchedSHA, patches)
+	b := wseOf(root)
+	return buildPatched(filepath.Join(root, origExe), filepath.Join(root, clientExe), b.client, b.clientSum, b.clientList)
 }
 
 // campaignServerExe returns the campaign server to start. Every crash seen so far was an AI party
@@ -690,11 +740,9 @@ func ensurePatchedClient(root string) string {
 // patched copy makes the party skip that battle. The original file is never changed, and another
 // WSE2 build keeps using it.
 func campaignServerExe(root string) (name, problem string) {
-	for _, set := range []struct {
-		sum  string
-		list []patch
-	}{{serverPatchedSHA, serverPatches}, {serverSaveSHA, serverSavePatches}, {serverPaceSHA, serverPacePatches}, {serverCrashSHA, serverCrashPatches}} {
-		problem = buildPatched(filepath.Join(root, serverExe), filepath.Join(root, patchedServerExe), serverOrigSHA, set.sum, set.list)
+	b := wseOf(root)
+	for _, set := range b.serverSets {
+		problem = buildPatched(filepath.Join(root, serverExe), filepath.Join(root, patchedServerExe), b.server, set.sum, set.list)
 		if problem != "err_patch" { // the crash must stay away even if a later change does not fit
 			break
 		}
@@ -755,6 +803,16 @@ type Rules struct {
 	LordHelp     int `json:"lord_help"`     // who joins a running battle: 0 nobody, 1 friends, 2 everybody, 3 who follows the player
 	Loot         int `json:"loot"`          // percent of the Native spoils after a battle: 100, 200, 300
 	Soldier      int `json:"soldier"`       // who falls goes on as one of his own soldiers: 1 any, 2 not at all, 3 a weak one, 4 a middling one, 5 the best
+	BanditScale  int `json:"bandit_scale"`  // bandit progression & density percent: 50, 100, 150, 200
+	CampaignAI   int `json:"campaign_ai"`   // map/NPC AI: 1 poor, 2 average, 3 good
+	CombatAI     int `json:"combat_ai"`     // battle AI: 1 poor, 2 average, 3 good
+	TimeSpeed    int `json:"time_speed"`    // campaign map time speed percent: 50, 100, 150, 200
+	WorldKind    int `json:"world_kind"`    // only read when a world is made: 0 Calradia, 1 chaos, 2 six kingdoms start at war
+	Cheats       int `json:"cheats"`        // cheat menu: 0 off, 1 host only, 2 everyone
+	StartRoles   int `json:"start_roles"`   // a new character may begin as a king or a lord: 1 yes, 2 no
+	MorePlayers  int `json:"more_players"`  // more than 16 characters, those without land wait in the savegame: 1 yes, 2 no
+	MapSpeed     int `json:"map_speed"`     // how fast the map runs when the world is opened: 1, 2, 3 times
+	MapSpeedWho  int `json:"map_speed_who"` // who may change it in the game: 1 the host, 2 everybody
 }
 
 const (
@@ -763,7 +821,8 @@ const (
 )
 
 func defaultRules() Rules {
-	return Rules{BattleSize: 200, CombatSpeed: 2, PlayerDamage: 100, FriendlyFire: 0, LordHelp: 3, Loot: 100, Soldier: 1}
+	return Rules{BattleSize: 200, CombatSpeed: 2, PlayerDamage: 100, FriendlyFire: 0, LordHelp: 3, Loot: 100, Soldier: 1,
+		BanditScale: 100, CampaignAI: 2, CombatAI: 2, TimeSpeed: 100, Cheats: 0, StartRoles: 1, MorePlayers: 1, MapSpeed: 1, MapSpeedWho: 1}
 }
 
 // clean replaces whatever the interface cannot have sent with the default.
@@ -790,6 +849,39 @@ func (r Rules) clean() Rules {
 	if r.Soldier < 1 || r.Soldier > 5 { // a world from before v49 has none
 		r.Soldier = d.Soldier
 	}
+	if r.BanditScale != 50 && r.BanditScale != 100 && r.BanditScale != 150 && r.BanditScale != 200 {
+		r.BanditScale = d.BanditScale
+	}
+	if r.CampaignAI < 1 || r.CampaignAI > 3 {
+		r.CampaignAI = d.CampaignAI
+	}
+	if r.CombatAI < 1 || r.CombatAI > 3 {
+		r.CombatAI = d.CombatAI
+	}
+	if r.TimeSpeed != 50 && r.TimeSpeed != 100 && r.TimeSpeed != 150 && r.TimeSpeed != 200 {
+		r.TimeSpeed = d.TimeSpeed
+	}
+	if r.WorldKind < 0 || r.WorldKind > 2 {
+		r.WorldKind = d.WorldKind
+	}
+	if r.Cheats < 0 || r.Cheats > 2 {
+		r.Cheats = d.Cheats
+	}
+	if r.StartRoles != 1 && r.StartRoles != 2 { // a world from before v58 has none
+		r.StartRoles = d.StartRoles
+	}
+	if r.MorePlayers != 1 && r.MorePlayers != 2 { // a world from before v60 has none
+		r.MorePlayers = d.MorePlayers
+	}
+	if r.MapSpeed < 1 || r.MapSpeed > 3 { // a world from before v61 has none
+		r.MapSpeed = d.MapSpeed
+	}
+	if r.MapSpeedWho != 1 && r.MapSpeedWho != 2 {
+		r.MapSpeedWho = d.MapSpeedWho
+	}
+	if testBuild != "1" { // v54d: the public release has no cheats, also not in a world that was made with them
+		r.Cheats = 0
+	}
 	return r
 }
 
@@ -799,12 +891,13 @@ func rulesConfig(data []byte, rules *Rules) ([]byte, error) {
 		return data, nil
 	}
 	r := rules.clean()
-	text := regexp.MustCompile(`(?mi)^[ \t]*(battle_size|player_damage|friendly_fire|lord_help|loot|soldier)[ \t]*=.*\r?\n?`).ReplaceAllString(string(data), "")
+	text := regexp.MustCompile(`(?mi)^[ \t]*(battle_size|player_damage|friendly_fire|lord_help|loot|soldier|bandit_scale|campaign_ai|combat_ai|time_speed|world_kind|cheats|start_roles|more_players|map_speed|map_speed_who)[ \t]*=.*\r?\n?`).ReplaceAllString(string(data), "")
 	at := regexp.MustCompile(`(?mi)^\[Coop\][ \t]*\r?$`).FindStringIndex(text)
 	if at == nil {
 		return nil, fmt.Errorf("missing Coop section")
 	}
-	lines := fmt.Sprintf("\nbattle_size=%d\nplayer_damage=%d\nfriendly_fire=%d\nlord_help=%d\nloot=%d\nsoldier=%d", r.BattleSize, r.PlayerDamage, r.FriendlyFire, r.LordHelp, r.Loot, r.Soldier)
+	lines := fmt.Sprintf("\nbattle_size=%d\nplayer_damage=%d\nfriendly_fire=%d\nlord_help=%d\nloot=%d\nsoldier=%d\nbandit_scale=%d\ncampaign_ai=%d\ncombat_ai=%d\ntime_speed=%d\nworld_kind=%d\ncheats=%d\nstart_roles=%d\nmore_players=%d\nmap_speed=%d\nmap_speed_who=%d",
+		r.BattleSize, r.PlayerDamage, r.FriendlyFire, r.LordHelp, r.Loot, r.Soldier, r.BanditScale, r.CampaignAI, r.CombatAI, r.TimeSpeed, r.WorldKind, r.Cheats, r.StartRoles, r.MorePlayers, r.MapSpeed, r.MapSpeedWho)
 	return []byte(text[:at[1]] + lines + text[at[1]:]), nil
 }
 
@@ -1074,9 +1167,44 @@ func backupWorldSave(path string) error {
 	return os.Rename(path, filepath.Join(backup, filepath.Base(path)))
 }
 
+// newHostKey: a number of 24 bits, never 0. The server and the game of the host get the same one, so the server
+// knows the host whichever place his character has in the world.
+func newHostKey() int {
+	b := make([]byte, 3)
+	if _, err := rand.Read(b); err != nil {
+		return int(time.Now().UnixNano()&0xfffffe) + 1
+	}
+	return max(int(b[0])<<16|int(b[1])<<8|int(b[2]), 1)
+}
+
+// setClientHostKey writes the number into the settings of the game, 0 takes it out (a guest).
+func setClientHostKey(root string, key int) error {
+	path := filepath.Join(root, "Modules", modName, "client", "rgl_config.ini")
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	text := regexp.MustCompile(`(?mi)^[ \t]*host_key[ \t]*=.*(?:\n|$)`).ReplaceAllString(string(b), "")
+	if key > 0 {
+		line := "host_key=" + strconv.Itoa(key)
+		if at := regexp.MustCompile(`(?mi)^\[Coop\][ \t]*\r?$`).FindStringIndex(text); at != nil {
+			text = text[:at[1]] + "\n" + line + "\r" + text[at[1]:]
+			if !strings.Contains(string(b), "\r\n") {
+				text = strings.Replace(text, line+"\r", line, 1)
+			}
+		} else {
+			text = strings.TrimRight(text, "\r\n") + "\r\n\r\n[Coop]\r\n" + line + "\r\n"
+		}
+	}
+	if text == string(b) {
+		return nil
+	}
+	return os.WriteFile(path, []byte(text), 0o644)
+}
+
 // campaignSessionConfig produces a per-process server INI without modifying the source.
-func campaignSessionConfig(data []byte, slot int, testMode bool, testers string) ([]byte, error) {
-	text := regexp.MustCompile(`(?mi)^[ \t]*(test_world|test_uids|save_slot)[ \t]*=.*\r?\n`).ReplaceAllString(string(data), "")
+func campaignSessionConfig(data []byte, slot int, testMode bool, testers string, hostKey int) ([]byte, error) {
+	text := regexp.MustCompile(`(?mi)^[ \t]*(test_world|test_uids|save_slot|host_key)[ \t]*=.*\r?\n`).ReplaceAllString(string(data), "")
 	section := regexp.MustCompile(`(?mi)^\[Coop\][ \t]*\r?$`)
 	at := section.FindStringIndex(text)
 	if at == nil {
@@ -1098,7 +1226,7 @@ func campaignSessionConfig(data []byte, slot int, testMode bool, testers string)
 	if slot < 0 || slot >= maxWorlds {
 		return nil, fmt.Errorf("invalid save slot")
 	}
-	return []byte(text[:at[1]] + "\n" + "save_slot=" + strconv.Itoa(slot) + "\n" + "test_world=" + flag + "\n" + "test_uids=" + strings.Join(allowed, ",") + text[at[1]:]), nil
+	return []byte(text[:at[1]] + "\n" + "save_slot=" + strconv.Itoa(slot) + "\n" + "host_key=" + strconv.Itoa(hostKey) + "\n" + "test_world=" + flag + "\n" + "test_uids=" + strings.Join(allowed, ",") + text[at[1]:]), nil
 }
 
 // genAdminPassword: her oturum icin kriptografik rastgele 12 karakterli admin sifresi uretir

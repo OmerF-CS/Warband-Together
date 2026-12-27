@@ -182,13 +182,17 @@ func askLAN(targets []*net.UDPAddr, wait time.Duration) ([]Lobby, error) {
 // lanRoom is what this PC tells about its own world.
 func (a *App) lanRoom() (Lobby, bool) {
 	a.mu.Lock()
-	lid, name, pass, ht := a.hostLobby, a.hostRoom, a.hostPass, a.hostTun
+	lid, name, pass, ht, rules := a.hostLobby, a.hostRoom, a.hostPass, a.hostTun, a.hostWorld.Rules
 	a.mu.Unlock()
 	if lid == 0 || ht == nil {
 		return Lobby{}, false
 	}
+	cheats := false
+	if rules != nil {
+		cheats = rules.clean().Cheats > 0
+	}
 	return Lobby{LobbyID: lid, OwnerID: a.steam.SteamID(), Members: 1 + ht.Guests(), MaxMembers: 16, Name: cleanName(name, 64),
-		HostName: cleanName(a.steam.PersonaName(), 64), HasPassword: pass != "", Version: versionTag}, true
+		HostName: cleanName(a.steam.PersonaName(), 64), HasPassword: pass != "", Cheats: cheats, Version: versionTag}, true
 }
 
 // lanTick opens and closes the beacon with the world and with the box in the settings. Only pollLoop calls it.

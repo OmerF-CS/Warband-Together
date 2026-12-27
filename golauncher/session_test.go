@@ -74,7 +74,10 @@ func TestReportContainsOnlyThisSessionAndHidesPeople(t *testing.T) {
 	crashed := []string{"13:59:59 - [COOP] onceki dunya", "14:14:30 - WARNING: gurultu",
 		"14:15:01 - [COOP] KATILDI: player no=2, ad=ALICIM280, uid=3537736, ip=198.51.100.7, wse2=1158",
 		"14:15:02 - ChatPlayer: merhaba ozel mesaj", "14:15:03 - set_pass_admin gizlisifre [COOP]",
-		"14:15:04 - [COOP] DIYALOG: ALICIM280 -> Lord", "14:15:05 - [COOP] ALICIM2800 baska"}
+		"14:15:04 - [COOP] DIYALOG: ALICIM280 -> Lord", "14:15:05 - [COOP] ALICIM2800 baska",
+		// v56b: since v46 the servers write the name of the character, KATILDI no longer says it
+		"14:15:06 - [COOP]   -> #6 Mac Kukus [ip=127.0.0.1]: ping=89ms, durum=2", "14:15:07 - [COOP] SAVAS_DESTEK: id=#1 slot=2 parti=Mac Kukus taraf=0",
+		"14:15:08 - [COOP] MENU_AC: player_no=6 (Uzun Mehmet) -> Yalen", "14:15:09 - [COOP] HARITA_ETKILESIM: Uzun Mehmet <-> Haydutlar"}
 	for i := 0; i < 100; i++ {
 		crashed = append(crashed, fmt.Sprintf("14:16:%02d - SCRIPT ERROR: Invalid Party ID: %d", i%60, i))
 	}
@@ -100,7 +103,7 @@ func TestReportContainsOnlyThisSessionAndHidesPeople(t *testing.T) {
 			t.Errorf("missing %q", want)
 		}
 	}
-	for _, private := range []string{"onceki dunya", "dunku", "tarihsiz", "gurultu", "merhaba", "gizlisifre", "3537736", "198.51", "7656119", "Ahmet", root, "ALICIM280 ", "Loading textures"} {
+	for _, private := range []string{"onceki dunya", "dunku", "tarihsiz", "gurultu", "merhaba", "gizlisifre", "3537736", "198.51", "7656119", "Ahmet", root, "ALICIM280 ", "Loading textures", "Kukus", "Mehmet"} {
 		if strings.Contains(body, private) {
 			t.Errorf("leaked or unrelated: %q", private)
 		}
@@ -125,6 +128,34 @@ func TestLogLinesAfterMidnight(t *testing.T) {
 	got := sessionLines(strings.NewReader(log), modified, modified.Add(-time.Hour), modified)
 	if len(got) != 2 {
 		t.Fatalf("%q", got)
+	}
+}
+
+func TestPrepareServerLogs(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "Logs")
+	if err := prepareServerLogs(root); err != nil {
+		t.Fatal(err)
+	}
+	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 0 {
+		t.Fatalf("fresh Logs: %v %v", entries, err)
+	}
+	path := filepath.Join(dir, "coop_campaign_server.log")
+	if err := os.WriteFile(path, []byte("previous"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := prepareServerLogs(root); err != nil {
+		t.Fatal(err)
+	}
+	if data, err := os.ReadFile(path); err != nil || string(data) != "previous" {
+		t.Fatal("existing log changed")
+	}
+	blocked := t.TempDir()
+	if err := os.WriteFile(filepath.Join(blocked, "Logs"), []byte("keep"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := prepareServerLogs(blocked); err == nil {
+		t.Fatal("accepted a file in place of the log directory")
 	}
 }
 

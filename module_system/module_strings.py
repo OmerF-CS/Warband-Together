@@ -4399,3 +4399,17 @@ from module_coop_v48 import coop_v48_strings
 strings += coop_v48_strings
 from module_coop_v49 import coop_v49_strings
 strings += coop_v49_strings
+from module_coop_v55 import coop_v55_strings
+strings += coop_v55_strings
+from module_coop_v56 import coop_v56_strings
+strings += coop_v56_strings
+from module_coop_v57 import coop_v57_strings
+strings += coop_v57_strings
+from module_coop_v58 import coop_v58_strings
+strings += coop_v58_strings
+from module_coop_v59 import coop_v59_strings
+strings += coop_v59_strings
+from module_coop_v60 import coop_v60_strings
+strings += coop_v60_strings
+from module_coop_v61 import coop_v61_strings
+strings += coop_v61_strings

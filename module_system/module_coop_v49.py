@@ -399,6 +399,7 @@ _lords = [
         (remove_party, ":party"), (troop_set_slot, ":lord", slot_troop_leaded_party, -1),
       (try_end),
       (call_script, "script_coop_lord_hall", ":fac"), (assign, ":hall", reg0),
+      (try_begin), (ge, ":hall", 0), (troop_set_slot, ":lord", slot_troop_cur_center, ":hall"), (try_end), # COOP v54: place lord in hall for scene speaker check
       (str_store_troop_name, s55, ":lord"), (str_store_string, s61, "str_coop_v49_lord_asks_later"),
       (try_begin), (ge, ":hall", 0), (str_store_party_name, s56, ":hall"), (str_store_string, s61, "str_coop_v49_lord_asks"), (try_end),
       (store_sub, ":pp", ":king", "trp_coop_player_00"), (val_add, ":pp", "p_coop_player_00"),
@@ -637,7 +638,7 @@ _promote = [
   ("coop_client_party_watch", [
     (assign, "$g_coop_party_watch", 0),
     (try_begin),
-      (multiplayer_is_campaign), (neg|multiplayer_is_server), (eq, "$g_coop_inv_known", 1),
+      (multiplayer_is_campaign), (neg|multiplayer_is_server),
       (gt, "$g_coop_my_party", 0), (party_is_active, "$g_coop_my_party"),
       (multiplayer_get_my_player, ":me"), (ge, ":me", 0), (player_get_troop_id, ":actor", ":me"), (gt, ":actor", 0),
       (assign, ":open", "$nr_window"), # the inventory may be open while the party changes
@@ -653,10 +654,9 @@ _promote = [
     (assign, ":sent", 0),
     (try_begin),
       (eq, "$g_coop_party_watch", 1), (eq, "$nr_window", 0), (eq, "$g_coop_gar_wait", 0), (eq, "$g_coop_gar_own", 0),
-      (eq, "$g_coop_inv_known", 1), (eq, "$nr_party", "$g_coop_my_party"), (party_is_active, "$nr_party"),
+      (eq, "$nr_party", "$g_coop_my_party"), (party_is_active, "$nr_party"),
       (multiplayer_get_my_player, ":me"), (ge, ":me", 0), (player_get_troop_id, ":actor", ":me"), (eq, ":actor", "$nr_owner"),
-      (assign, "$g_coop_solve_last", 0),
-      (call_script, "script_coop_roster_solve", ":actor"),
+      (call_script, "script_coop_roster_fit", ":actor"),
       (assign, ":valid", reg0), (assign, ":moves", reg1),
       (call_script, "script_coop_roster_undo", ":actor", ":moves"),
       (eq, ":valid", 1), (gt, ":moves", 0),
@@ -685,17 +685,26 @@ _promote = [
       (neg|is_between, ":since", 0, coop_party_reply_ms),
       (call_script, "script_coop_client_party_request"),
     (try_end),
+    # v56b: without his things no window of his counts (P, I). Ask for them until they come.
+    (try_begin),
+      (multiplayer_is_campaign), (neg|multiplayer_is_server), (eq, "$g_coop_inv_known", 0), (gt, "$g_coop_my_party", 0),
+      (store_application_time, ":now"), (store_sub, ":since", ":now", "$g_coop_inv_sent_ms"),
+      (neg|is_between, ":since", 0, coop_party_reply_ms),
+      (assign, "$g_coop_inv_sent_ms", ":now"),
+      (multiplayer_message_init, coop_msg_reg), (multiplayer_message_put_int, coop_msg_reg, 0, coop_bits_wse2_pad),
+      (multiplayer_message_put_int, coop_msg_reg, coop_friend_trade_why, 4),
+      (multiplayer_message_put_int, coop_msg_reg, 0, coop_bits_troop),
+    ] + [(multiplayer_message_put_int, coop_msg_reg, 2, 16)] + [(multiplayer_message_put_int, coop_msg_reg, 0, 16)] * 6 + [
+      (multiplayer_send_composite_message_to_server, coop_ev_c2s_friend, coop_msg_reg),
+    (try_end),
   ]),
 
-  # Client. The solver used up the men who are ready, give them back. INPUT: actor, moves
+  # Client. The solver used up the men who are ready, put back what was ready when the window opened. INPUT: actor, moves
   ("coop_roster_undo", [
-    (store_script_param, ":actor", 1), (store_script_param, ":moves", 2),
-    (try_for_range, ":move", 0, ":moves"),
-      (store_mul, ":slot", ":move", 4), (val_add, ":slot", 6500), # _nr_roster_moves
-      (troop_get_slot, ":unit", ":actor", ":slot"),
-      (val_add, ":slot", 2), (troop_get_slot, ":gain", ":actor", ":slot"),
-      (store_mul, ":slot", ":unit", 3), (val_add, ":slot", 6000),
-      (troop_get_slot, ":room", ":actor", ":slot"), (val_add, ":room", ":gain"), (troop_set_slot, ":actor", ":slot", ":room"),
+    (store_script_param, ":actor", 1),
+    (try_for_range, ":unit", soldiers_begin, soldiers_end),
+      (store_mul, ":slot", ":unit", 3), (val_add, ":slot", 6002), (troop_get_slot, ":room", ":actor", ":slot"),
+      (val_sub, ":slot", 2), (troop_set_slot, ":actor", ":slot", ":room"),
     (try_end),
   ]),
 
@@ -720,7 +729,14 @@ _promote = [
     (assign, "$g_coop_solve_last", 0),
     (call_script, "script_coop_roster_solve", ":actor"),
     (assign, ":valid", reg0), (assign, ":moves", reg1), (assign, ":left", reg2),
-    (try_begin),
+    (try_begin), # v53: two steps up in one window
+      (eq, ":valid", 0), (eq, "$cheat_mode", 0),
+      (call_script, "script_coop_roster_undo", ":actor", ":moves"),
+      (assign, "$g_coop_solve_loose", 1),
+      (call_script, "script_coop_roster_solve", ":actor"),
+      (assign, "$g_coop_solve_loose", 0),
+      (assign, ":valid", reg0), (assign, ":moves", reg1), (assign, ":left", reg2),
+    (else_try),
       (eq, ":valid", 1), (eq, ":left", 1), (gt, ":moves", 0),
       (troop_get_slot, ":spent", ":actor", 5999), (store_troop_gold, ":gold", ":actor"), (val_sub, ":spent", ":gold"),
       (call_script, "script_coop_roster_cost", ":actor", ":moves"),
@@ -738,9 +754,116 @@ _promote = [
     (try_end),
     (assign, reg0, ":valid"), (assign, reg1, ":moves"), (assign, reg2, ":left"),
   ]),
+
+  # Client. How his things lie, without the money. OUTPUT: reg0 = signature, reg1 = things
+  ("coop_client_inv_look", [
+    (store_script_param_1, ":actor"),
+    (call_script, "script_coop_client_inv_sig", ":actor"),
+    (store_troop_gold, ":gold", ":actor"), (store_sub, ":sig", reg0, ":gold"),
+    (assign, ":n", 0),
+    (troop_get_inventory_capacity, ":cap", ":actor"), (val_min, ":cap", coop_inv_full_slots),
+    (try_for_range, ":i", 0, ":cap"), (troop_get_inventory_slot, ":item", ":actor", ":i"), (gt, ":item", 0), (val_add, ":n", 1), (try_end),
+    (assign, reg0, ":sig"), (assign, reg1, ":n"),
+  ]),
+
+  # Client. The inventory is closed, or the map only believes so. Remember how it looks.
+  ("coop_client_inv_watch", [
+    (assign, "$g_coop_inv_watch", 0),
+    (try_begin),
+      (multiplayer_is_campaign), (neg|multiplayer_is_server), (eq, "$g_coop_inv_known", 1),
+      (eq, "$nr_window", 0), (eq, "$nr_merchant", 0),
+      (multiplayer_get_my_player, ":me"), (ge, ":me", 0), (player_get_troop_id, ":actor", ":me"), (gt, ":actor", 0),
+      (call_script, "script_nr_inventory_copy", ":actor", 0),
+      (call_script, "script_coop_client_inv_look", ":actor"),
+      (assign, "$g_coop_inv_watch_sig", reg0), (assign, "$g_coop_inv_watch_n", reg1),
+      (assign, "$g_coop_inv_watch", 1), (assign, "$nr_owner", ":actor"),
+    (try_end),
+  ]),
+
+  # Client. He dressed in a window that no one reported. Only when the very same things lie in another order: what is missing
+  # may have gone another way and is never thrown away here. OUTPUT: reg0 = 1 sent
+  ("coop_client_inv_late", [
+    (assign, ":sent", 0),
+    (try_begin),
+      (eq, "$nr_draft", 0), (eq, "$g_coop_board_waiting", 0),
+      (eq, "$g_coop_inv_watch", 1), (eq, "$nr_window", 0), (eq, "$nr_merchant", 0), (eq, "$g_coop_inv_known", 1),
+      (multiplayer_get_my_player, ":me"), (ge, ":me", 0), (player_get_troop_id, ":actor", ":me"), (eq, ":actor", "$nr_owner"),
+      (call_script, "script_coop_client_inv_look", ":actor"),
+      (neq, reg0, "$g_coop_inv_watch_sig"),
+      (assign, "$g_coop_inv_watch", 0),
+      (eq, reg1, "$g_coop_inv_watch_n"),
+      (assign, "$g_coop_discard_dry", 1),
+      (call_script, "script_coop_client_send_discards", ":actor", 0), (assign, ":missing", reg0),
+      (assign, "$g_coop_discard_dry", 0),
+      (eq, ":missing", 0),
+      (assign, "$nr_window", window_inventory),
+      (call_script, "script_nr_personal_finish"),
+      (assign, ":sent", 1),
+    (try_end),
+    (try_begin), (eq, ":sent", 1), (call_script, "script_coop_client_inv_watch"), (try_end),
+    (assign, reg0, ":sent"),
+  ]),
+
+  # Client. He goes somewhere: what he did in a personal window has to be on its way first.
+  ("coop_client_window_flush", [
+    (try_begin), (gt, "$nr_window", 0), (call_script, "script_nr_personal_finish"), (assign, "$nr_window", 0), (try_end),
+    (call_script, "script_coop_client_party_late"),
+    (call_script, "script_coop_client_inv_late"),
+  ]),
+
+  # Campaign server, four times a second. He promised a lord some men in a hall, that window needs the campaign. INPUT: player
+  ("coop_give_tick", [
+    (store_script_param_1, ":player"),
+    (try_begin),
+      (player_get_party_id, ":party", ":player"), (ge, ":party", 0),
+      (party_get_slot, ":with", ":party", slot_party_coop_give_to), (gt, ":with", 0), (val_sub, ":with", 1),
+      (party_slot_eq, ":party", slot_party_coop_battle, 0),
+      (player_slot_eq, ":player", slot_player_coop_table, 0),
+      (party_get_slot, ":ticks", ":party", slot_party_coop_give_ticks), (val_add, ":ticks", 1),
+      (party_set_slot, ":party", slot_party_coop_give_ticks, ":ticks"),
+      (ge, ":ticks", 8), # his menu comes first
+      (party_set_slot, ":party", slot_party_coop_give_to, 0),
+      (party_is_active, ":with"),
+      (call_script, "script_coop_give_open", ":player", ":with"),
+    (try_end),
+  ]),
 ]
 
-coop_v49_scripts = _arena + _names + _lords + _siege + _fled + _clock + _v51 + _promote
+_v54d = [
+  # Scene server, once for every body of a player in a battle: as healthy as on the map, outside the walls if he came late,
+  # his baggage behind him. Until v54c this ran before the body was there and did nothing. INPUT: player, agent
+  ("coop_btl_player_born", [
+    (store_script_param, ":player", 1), (store_script_param, ":agent", 2),
+    (agent_set_slot, ":agent", slot_agent_coop_born, 1),
+    (player_get_unique_id, ":uid", ":player"),
+    (assign, ":outside", 0),
+    (try_begin),
+      (gt, "$g_coop_btl_dict", 0), (gt, ":uid", 0),
+      (this_or_next|eq, "$g_coop_ar_state", 0), (player_slot_eq, ":player", slot_player_coop_ar_in, 0),
+      (call_script, "script_coop_hero_born", "$g_coop_btl_dict", 1, ":uid", ":agent"),
+      (player_get_slot, ":row", ":player", slot_player_coop_btl_pidx), (ge, ":row", 0),
+      (call_script, "script_coop_btl_outside", ":row", 2), (assign, ":outside", reg0),
+      (eq, ":outside", 1),
+      (player_get_slot, ":side", ":player", slot_player_coop_battle_side),
+      (player_get_slot, ":place", ":player", slot_player_coop_btl_troop), (val_sub, ":place", "trp_coop_player_00"),
+      (call_script, "script_coop_btl_outer_place", ":side", ":place"),
+      (try_begin), (agent_get_horse, ":horse", ":agent"), (ge, ":horse", 0), (agent_set_position, ":horse", pos50), (try_end),
+      (agent_set_position, ":agent", pos50),
+      (agent_set_slot, ":agent", slot_agent_coop_outside, 1),
+    (try_end),
+    (call_script, "script_coop_btl_dress_player", ":player", ":agent"), # v57: what he wears on the map and did not come with his body
+    (player_set_slot, ":player", slot_player_coop_btl_retell, coop_btl_retell_times),
+    (call_script, "script_coop_btl_bag_place", ":player"),
+    (store_agent_hit_points, reg2, ":agent", 0), (assign, reg1, ":uid"),
+    (agent_get_item_slot, reg3, ":agent", ek_head), (agent_get_item_slot, reg4, ":agent", ek_body),
+    (agent_get_item_slot, reg5, ":agent", ek_foot), (agent_get_item_slot, reg6, ":agent", ek_gloves),
+    (assign, reg7, ":outside"),
+    (str_store_string, s60, "@[COOP] DOGUS: uid={reg1} can={reg2} bas={reg3} govde={reg4} ayak={reg5} el={reg6} disarida={reg7}"),
+    (call_script, "script_coop_server_log"),
+  ]),
+]
+
+coop_v49_scripts = _arena + _names + _lords + _siege + _fled + _clock + _v51 + _promote + _v54d
 
 coop_v49_strings = [
   ("coop_v49_ad_talk", "{s1} stands beside you in the arena."),

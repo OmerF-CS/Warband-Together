@@ -1881,13 +1881,13 @@ animations = [
    [0.3, "equip_pistol", 0, 10, arf_blend_in_0],
  ],
  # v44 Warband Together, module_coop_v44.py. coop_social.brf is written by tools/make_social_animations.py
- ["coop_sit", acf_lock_rotation, amf_play|amf_priority_die,
+ ["coop_sit", acf_lock_rotation, amf_play|amf_keep|amf_priority_die, # v61b: he stays as he sits when it is over
   [8.0, "coop_social", 0, 240, arf_cyclic|arf_blend_in_8]],
  ["coop_sit_eat", acf_lock_rotation, amf_play|amf_priority_die,
   [6.0, "coop_social", 300, 480, arf_cyclic|arf_blend_in_8]],
  ["coop_sit_drink", acf_lock_rotation, amf_play|amf_priority_die,
   [6.0, "coop_social", 600, 780, arf_cyclic|arf_blend_in_8]],
- ["coop_ground", acf_lock_rotation, amf_play|amf_priority_die,
+ ["coop_ground", acf_lock_rotation, amf_play|amf_keep|amf_priority_die, # v61b: he stays as he sits when it is over
   [8.0, "coop_social", 2000, 2240, arf_cyclic|arf_blend_in_8]],
  ["coop_ground_eat", acf_lock_rotation, amf_play|amf_priority_die,
   [6.0, "coop_social", 2300, 2480, arf_cyclic|arf_blend_in_8]],

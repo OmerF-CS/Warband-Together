@@ -851,3 +851,15 @@ qstr__Over_the_town_gates| Şehir kapılarının üzerinde {s7} sancağının da
 qstr_You_have_come_to_{s2|{s2}'e geldin.
 qstr_But_since_you_are_no|Ne var ki, {s9}'nin yeminli bir {adamı/takipçisi} olmadığından,  seni bu {reg8?şehrin:kalenin} {lordu/hanımı} olarak tanımasına imkan yok.
 qstr_You_can_trade_with_m|Benimle şehir menüsünden ticaret yapabilirsin. Sahneden çık ve pazar yerine git.
+qstr_[PAUSE]_The_host_pau|[DURAKLATMA] Ev sahibi seferi duraklattı.
+qstr_[PAUSE]_The_host_res|[DURAKLATMA] Ev sahibi seferi devam ettirdi.
+qstr_[TIME]_The_host_paus|[ZAMAN] Ev sahibi seferi duraklattı.
+qstr_[TIME]_The_host_resu|[ZAMAN] Ev sahibi seferi devam ettirdi.
+qstr_[TIME]_The_calendar_|[ZAMAN] Takvim %{reg1} hızda akıyor. Birliklerin yürüyüşü değişmez.
+qstr_Host:_Resume_campaig|Ev sahibi: Seferi devam ettir (Ctrl+P).
+qstr_Host:_Pause_campaign|Ev sahibi: Seferi duraklat (Ctrl+P).
+qstr_Host:_Calendar_speed|Ev sahibi: Takvim hızı %{reg1} -> %{reg2} (Ctrl+-/+).
+qstr_{s55}_joined_{s56}._|{s55}, {s56} saflarına katıldı. {s58} artık {s57} tarafından yönetiliyor!
+qstr_Betrothal_to_{s5}_exp|{s5} ile nişanın sona erdi.
+qstr_This_man_is_wanted_b|Bu adamı bir lord arıyor. Onunla yalnız görevi alan kişi dövüşebilir.
+qstr_The_shop_is_full._Un|Dükkân dolu. Satılmayan eşyalar çantanda kaldı.

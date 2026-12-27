@@ -83,6 +83,7 @@
         <div class="meter"><span data-t="scene_servers"></span><b id="battle-count"></b></div>
         <div class="row">
           <button class="btn primary" id="btn-play" data-t="btn_play_again"></button>
+          <button class="btn" id="btn-pause" data-t="btn_pause_map"></button>
           <button class="btn danger" id="btn-stop" data-t="btn_stop_world"></button>
         </div>
       </div>
@@ -149,6 +150,23 @@
       <div class="rule"><div class="rule-h" data-t="rule_lord_help"></div><div class="seg" data-rule="lord_help" data-key="help" data-values="0,3,1,2"></div><small data-t="rule_lord_help_note"></small></div>
       <div class="rule"><div class="rule-h" data-t="rule_loot"></div><div class="seg" data-rule="loot" data-key="loot" data-values="100,200,300"></div></div>
       <div class="rule"><div class="rule-h" data-t="rule_soldier"></div><div class="seg" data-rule="soldier" data-key="soldier" data-values="2,1,3,4,5"></div><small data-t="rule_soldier_note"></small></div>
+      <div class="rule2">
+        <div class="rule"><div class="rule-h" data-t="rule_bandit_scale"></div><div class="seg" data-rule="bandit_scale" data-key="bandit" data-values="50,100,150,200"></div></div>
+        <div class="rule"><div class="rule-h" data-t="rule_time_speed"></div><div class="seg" data-rule="time_speed" data-key="time" data-values="50,100,150,200"></div></div>
+      </div>
+      <div class="rule2">
+        <div class="rule"><div class="rule-h" data-t="rule_map_speed"></div><div class="seg" data-rule="map_speed" data-key="map_speed" data-values="1,2,3"></div></div>
+        <div class="rule"><div class="rule-h" data-t="rule_map_speed_who"></div><div class="seg" data-rule="map_speed_who" data-key="map_speed_who" data-values="1,2"></div></div>
+      </div>
+      <div class="rule"><small data-t="rule_map_speed_note"></small></div>
+      <div class="rule2">
+        <div class="rule"><div class="rule-h" data-t="rule_campaign_ai"></div><div class="seg" data-rule="campaign_ai" data-key="ai" data-values="1,2,3"></div></div>
+        <div class="rule"><div class="rule-h" data-t="rule_combat_ai"></div><div class="seg" data-rule="combat_ai" data-key="ai" data-values="1,2,3"></div></div>
+      </div>
+      <div class="rule" id="rule-world" hidden><div class="rule-h" data-t="rule_world"></div><div class="seg" data-rule="world_kind" data-key="world_kind" data-values="0,1,2"></div><small data-t="rule_world_note"></small></div>
+      <div class="rule"><div class="rule-h" data-t="rule_start"></div><div class="seg" data-rule="start_roles" data-key="start_roles" data-values="1,2"></div><small data-t="rule_start_note"></small></div>
+      <div class="rule"><div class="rule-h" data-t="rule_more"></div><div class="seg" data-rule="more_players" data-key="more_players" data-values="1,2"></div><small data-t="rule_more_note"></small></div>
+      <div class="rule" id="rule-cheats" hidden><div class="rule-h" data-t="rule_cheats"></div><div class="seg" data-rule="cheats" data-key="cheats" data-values="0,1,2"></div><small data-t="rule_cheats_note"></small></div>
       <small class="rules-note" data-t="rules_note"></small>
     </form>
     <label id="test-label" hidden><input type="checkbox" id="test-mode"> <span data-t="test_mode"></span></label>

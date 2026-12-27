@@ -90,6 +90,14 @@ _server = [
       (is_between, ":mask", 1, 512),
       (ge, ":kept", 0),
       (call_script, "script_coop_btl_let_go", ":player", ":mask"),
+      (assign, ":has_hpos", 0),
+      (try_begin),
+        (eq, ":order", mordr_hold),
+        (player_get_agent_id, ":pag", ":player"),
+        (ge, ":pag", 0), (agent_is_active, ":pag"), (agent_is_alive, ":pag"),
+        (agent_get_position, pos50, ":pag"),
+        (assign, ":has_hpos", 1),
+      (try_end),
       (assign, ":bit", 1),
       (try_for_range, ":class", 0, 9),
         (store_div, ":told", ":mask", ":bit"),
@@ -100,6 +108,11 @@ _server = [
         (player_set_slot, ":player", ":slot", ":kept"),
         (store_add, ":slot", slot_player_coop_btl_div_ord_begin, ":class"),
         (player_set_slot, ":player", ":slot", coop_btl_order_charge), # = nothing of ours stands in its way
+        # COOP v54: anchor Hold position to the player's actual spot so missed engine events never send troops to (0,0)
+        (try_begin),
+          (eq, ":order", mordr_hold), (eq, ":has_hpos", 1),
+          (team_set_order_position, ":player", ":class", pos50),
+        (try_end),
         # Absolute orders are safe to repeat if the engine's original event was missed.
         # Advance/fall back are relative and must not be issued twice.
         (try_begin),
@@ -110,7 +123,10 @@ _server = [
         (try_end),
       (try_end),
       (assign, reg1, ":player"), (assign, reg2, ":order"), (assign, reg3, ":mask"),
-  ] + _log("@[COOP-BTL] IZ-EMIR oyuncu={reg1} emir={reg2} (0 dur, 1 izle, 2 hucum, 11 yerinde dur, 14 cekil) siniflar={reg3}") + [
+      (store_application_time, reg4), (try_begin), (gt, "$g_coop_btl_fight_ms", 0), (val_sub, reg4, "$g_coop_btl_fight_ms"), (else_try), (assign, reg4, -1), (try_end),
+      # v54d: into the file, players say that the first orders are lost
+      (str_store_string, s60, "@[COOP] EMIR: oyuncu={reg1} emir={reg2} (0 dur, 1 izle, 2 hucum, 11 yerinde dur, 14 cekil) siniflar={reg3} an={reg4}ms"),
+      (call_script, "script_coop_server_log"),
     (try_end),
   ]),
 
@@ -1017,8 +1033,7 @@ _client = [
     (try_end),
   ] + sum([[(try_begin), (game_key_clicked, key), (assign, "$g_coop_ord_mask", 1 << k), (try_end)] for k, key in enumerate(
       (gk_group0_hear, gk_group1_hear, gk_group2_hear, gk_group3_hear, gk_group4_hear, gk_group5_hear, gk_group6_hear,
-       gk_group7_hear, gk_group8_hear))], []) + [
-  ]),
+       gk_group7_hear, gk_group8_hear))], [])), # v57: the flag of F1 is coop_client_flag_frame
 
   # ---- order screen
   # Backspace. Native common_battle_order_panel.

@@ -106,13 +106,22 @@ coop_profile_scripts = [
     (multiplayer_cur_message_get_int, ':value', coop_bits_slotval), (val_sub, ':value', coop_slotval_offset),
     (troop_set_slot, ':actor', slot, ':value'))] + [
     (troop_set_note_available, ':actor', 1),
-    (try_begin), (is_between, ':fac', kingdoms_begin, kingdoms_end), (troop_set_faction, ':actor', ':fac'), (try_end),
     (troop_get_slot, ':own', ':actor', slot_troop_coop_own_kingdom_fac),
+    (try_begin),
+      (is_between, ':fac', kingdoms_begin, kingdoms_end),
+      (try_begin),
+        (eq, ':fac', ':own'), (eq, ':active', 0),
+        (troop_set_faction, ':actor', 'fac_commoners'),
+      (else_try),
+        (troop_set_faction, ':actor', ':fac'),
+      (try_end),
+    (try_end),
     (try_begin), (is_between, ':own', coop_kingdoms_begin, coop_kingdoms_end),
       (faction_set_slot, ':own', slot_faction_coop_owner_troop, ':actor'),
       (try_begin), (eq, ':active', 1), (faction_set_slot, ':own', slot_faction_state, sfs_active),
         (faction_set_slot, ':own', slot_faction_leader, ':actor'), (faction_set_note_available, ':own', 1),
-      (else_try), (faction_set_slot, ':own', slot_faction_state, sfs_inactive), (faction_set_note_available, ':own', 0), (try_end),
+      (else_try), (faction_set_slot, ':own', slot_faction_state, sfs_inactive),
+        (faction_set_slot, ':own', slot_faction_leader, -1), (faction_set_note_available, ':own', 0), (try_end),
     (try_end),
     (call_script, 'script_coop_profile_notes', ':party', ':actor', ':fac'),
     (try_begin),
@@ -186,11 +195,23 @@ coop_profile_scripts += [("cf_coop_kingdom_color", [
 coop_test_scripts = [("cf_coop_test_allowed", [
     (store_script_param, ":player", 1),
     (multiplayer_is_server), (multiplayer_is_campaign),
-    (party_slot_eq, "p_main_party", slot_party_coop_world_test_mode, 1),
-    (eq, "$g_coop_test_world_enabled", 1),
     (player_is_active, ":player"), (player_get_unique_id, ":uid", ":player"), (gt, ":uid", 0),
-    (lua_set_top, 0), (lua_push_int, ":uid"), (lua_call, "@coop_test_allowed", 1),
-    (lua_to_int, ":allowed", 1), (lua_set_top, 0), (eq, ":allowed", 1),
+    (assign, ":allowed", 0),
+    (try_begin),
+      # COOP v54: world rule cheats (2 = Everyone, 1 = Host only)
+      (eq, "$g_coop_rule_cheats", 2),
+      (assign, ":allowed", 1),
+    (else_try),
+      (eq, "$g_coop_rule_cheats", 1),
+      (party_slot_eq, "$g_coop_host_party", slot_party_coop_owner_uid, ":uid"), # v54c
+      (assign, ":allowed", 1),
+    (else_try),
+      (party_slot_eq, "p_main_party", slot_party_coop_world_test_mode, 1),
+      (eq, "$g_coop_test_world_enabled", 1),
+      (lua_set_top, 0), (lua_push_int, ":uid"), (lua_call, "@coop_test_allowed", 1),
+      (lua_to_int, ":allowed", 1), (lua_set_top, 0),
+    (try_end),
+    (eq, ":allowed", 1),
   ])]
 
 coop_test_scripts += [("coop_test_world_init", [
@@ -221,13 +242,12 @@ _politics_header = [(multiplayer_message_init, coop_msg_reg), (multiplayer_messa
 coop_politics_scripts = [
   ('coop_server_send_politics', [
     (store_script_param, ':player', 1),
-    (try_for_range, ':start', npc_kingdoms_begin, kingdoms_end),
-      (store_sub, ':offset', ':start', npc_kingdoms_begin), (val_mod, ':offset', 4), (eq, ':offset', 0),
-      (store_add, ':end', ':start', 4), (val_min, ':end', kingdoms_end),
-      (store_sub, ':count', ':end', ':start'),
+    (try_for_range, ':start', npc_kingdoms_begin, kingdoms_end), # v56: one kingdom in a message, 38 others do not leave room for more
+      (store_add, ':end', ':start', 1), (assign, ':count', 1),
   ] + _politics_header + [
       (multiplayer_message_put_int, coop_msg_reg, 0, 2),
       (multiplayer_message_put_int, coop_msg_reg, ':start', 16), (multiplayer_message_put_int, coop_msg_reg, ':count', 8),
+      (multiplayer_message_put_int, coop_msg_reg, "$g_coop_chaos", 1),
       (try_for_range, ':fac', ':start', ':end'),
         (faction_get_slot, ':state', ':fac', slot_faction_state), (multiplayer_message_put_int, coop_msg_reg, ':state', 4),
   ] + [instruction for slot in _politics_fields for instruction in (
@@ -264,12 +284,19 @@ coop_politics_scripts = [
     (multiplayer_cur_message_get_int, ':start', 16), (multiplayer_cur_message_get_int, ':count', 8),
     (store_add, ':end', ':start', ':count'),
     (try_begin),
-      (eq, ':kind', 0), (is_between, ':start', npc_kingdoms_begin, kingdoms_end), (le, ':end', kingdoms_end), (is_between, ':count', 1, 5),
+      (eq, ':kind', 0), (is_between, ':start', npc_kingdoms_begin, kingdoms_end), (eq, ':count', 1),
+      (multiplayer_cur_message_get_int, "$g_coop_chaos", 1), # v56
       (try_for_range, ':fac', ':start', ':end'),
         (multiplayer_cur_message_get_int, ':state', 4), (faction_set_slot, ':fac', slot_faction_state, ':state'),
   ] + [instruction for slot in _politics_fields for instruction in (
         (multiplayer_cur_message_get_int, ':value', 16), (val_sub, ':value', 1), (faction_set_slot, ':fac', slot, ':value'))] + [
+        (try_begin),
+          (is_between, ':fac', coop_kingdoms_begin, coop_kingdoms_end),
+          (neq, ':state', sfs_active),
+          (faction_set_slot, ':fac', slot_faction_leader, -1),
+        (try_end),
         (call_script, 'script_update_faction_notes', ':fac'),
+        (try_begin), (eq, ':state', sfs_inactive), (faction_set_note_available, ':fac', 0), (try_end), # v58: a player has this crown
         (eq, ':state', sfs_active),
         (try_for_range, ':other', npc_kingdoms_begin, kingdoms_end),
           (multiplayer_cur_message_get_int, ':relation', 8), (val_sub, ':relation', 100),
@@ -286,6 +313,7 @@ coop_politics_scripts = [
         (store_troop_faction, ':old', ':troop'),
         (troop_set_faction, ':troop', ':fac'), (troop_set_slot, ':troop', slot_troop_occupation, ':occupation'),
         (try_begin), (neq, ':fac', ':old'), (eq, ':occupation', slto_kingdom_hero), (call_script, 'script_coop_lord_title', ':troop', ':fac'), (try_end), # v46
+        (try_begin), (eq, ':occupation', slto_coop_gone), (troop_set_note_available, ':troop', 0), (try_end), # v58
       (try_end),
     (try_end),
   ]),

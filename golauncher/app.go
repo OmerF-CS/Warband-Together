@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -69,6 +71,8 @@ type App struct {
 	sceneMemoryLow           bool
 	gameCmd                  *procHandle
 	waitingServer            bool
+	worldPaused              bool
+	hostKey                  int   // the server and the game of the host know it, see newHostKey
 	hostWorld                World // what the recovery needs to start the same world again
 	hostTesters              string
 	recoveries               []time.Time
@@ -252,6 +256,13 @@ func (a *App) Setup() {
 		if _, err := os.Stat(filepath.Join(a.exeDir, "module.ini")); err == nil {
 			a.setStatus("st_installing", "warn")
 			if _, err := syncWorkshopModule(a.exeDir, modDir, a.log); err != nil {
+				var bad *incompleteDownload
+				if errors.As(err, &bad) {
+					a.setSetupFailure("err_download", bad.file)
+					a.setStatus("st_download", "err")
+					a.logf("[KURULUM] Hata: %v", err)
+					return
+				}
 				a.mu.Lock()
 				a.setupError = "err_save_module"
 				a.mu.Unlock()
@@ -281,7 +292,7 @@ func (a *App) Setup() {
 		a.logf("[YAMA] %s", e)
 		return
 	} else {
-		a.log("[YAMA] Yamali istemci hazir.")
+		a.logf("[YAMA] Yamali istemci hazir. WSE2 %s", wseOf(a.root).name)
 		a.recordDiagnostic("client_dependency_ready", 0)
 	}
 	// Steam may be started (or finish signing in) after the launcher.
@@ -336,8 +347,13 @@ func (a *App) setSetupFailure(key, filename string) {
 
 func (a *App) selectWarbandRoot(input string) bool {
 	root := filepath.Clean(strings.TrimSpace(strings.Trim(input, "\"")))
-	if !filepath.IsAbs(root) || !isWarbandRoot(root) {
-		a.fail("err_invalid_warband")
+	if !filepath.IsAbs(root) {
+		a.fail("err_invalid_warband", "file", "mb_warband.exe")
+		return false
+	}
+	if missing := warbandRootProblem(root); missing != "" {
+		a.logf("[KURULUM] Gecersiz Warband klasoru (%s): eksik=%s", root, missing)
+		a.fail("err_invalid_warband", "file", missing)
 		return false
 	}
 	a.mu.Lock()
@@ -395,12 +411,16 @@ func (a *App) createRoom(roomName, password string) (uint64, int) {
 	a.mu.Lock()
 	run := a.metricRun
 	compatibility, roomToken := a.hostCompatibility, a.hostRoomToken
+	cheatsOn := "0"
+	if a.hostWorld.Rules != nil && a.hostWorld.Rules.clean().Cheats > 0 {
+		cheatsOn = "1"
+	}
 	a.mu.Unlock()
 	if reportLabel.MatchString(run) {
 		a.steam.SetLobbyData(lid, "diagnostic_run", run)
 	}
 	for _, kv := range [][2]string{{lobbyTagKey, lobbyTagVal}, {"name", roomName}, {"host_name", a.steam.PersonaName()},
-		{"has_password", locked}, {"version", versionTag}, {"compatibility", compatibility}, {"room_token", roomToken}, {"host_sid", strconv.FormatUint(a.steam.SteamID(), 10)}} {
+		{"has_password", locked}, {"cheats", cheatsOn}, {"version", versionTag}, {"compatibility", compatibility}, {"room_token", roomToken}, {"host_sid", strconv.FormatUint(a.steam.SteamID(), 10)}} {
 		a.steam.SetLobbyData(lid, kv[0], kv[1])
 	}
 	a.log("Lobi hazir")
@@ -684,7 +704,7 @@ func (a *App) Host(slot int, isNew bool, password, testers string) {
 		a.fail("err_exe", "path", a.path(clientExe))
 		return
 	}
-	compatibility := campaignCompatibility(a.path(filepath.Join("Modules", modName)))
+	compatibility := roomIdentity(a.root)
 	if compatibility == "" {
 		a.fail("err_save_module")
 		return
@@ -704,7 +724,7 @@ func (a *App) Host(slot int, isNew bool, password, testers string) {
 	a.beginSession("host")
 	a.setStatus("st_server_start", "warn")
 	a.mu.Lock()
-	a.hostWorld, a.hostTesters, a.recoveries = *world, testers, nil
+	a.hostWorld, a.hostTesters, a.recoveries, a.worldPaused = *world, testers, nil, false
 	a.hostCompatibility, a.hostRoomToken = compatibility, hex.EncodeToString(roomToken[:])
 	a.mu.Unlock()
 	started := time.Now()
@@ -730,8 +750,17 @@ func (a *App) Host(slot int, isNew bool, password, testers string) {
 
 // startCampaign starts the server process of a.hostWorld. worldMu must be held.
 func (a *App) startCampaign(load bool) (*procHandle, logMark, bool) {
+	if err := prepareServerLogs(a.root); err != nil {
+		a.logf("[GUNLUK] Logs hazirlanamadi: %v", err)
+		a.fail("err_server_logs")
+		return nil, logMark{}, false
+	}
 	a.mu.Lock()
 	world, testers := a.hostWorld, a.hostTesters
+	if a.hostKey == 0 {
+		a.hostKey = newHostKey()
+	}
+	hostKey := a.hostKey // the same after a recovery: the game of the host may still be open
 	a.adminPass = genAdminPassword()
 	apass := a.adminPass
 	a.mu.Unlock()
@@ -753,7 +782,7 @@ func (a *App) startCampaign(load bool) (*procHandle, logMark, bool) {
 		return nil, mark, false
 	}
 	if cfg, err = rulesConfig(cfg, world.Rules); err == nil {
-		cfg, err = campaignSessionConfig(cfg, world.Slot, world.TestMode && testBuild == "1", testers)
+		cfg, err = campaignSessionConfig(cfg, world.Slot, world.TestMode && testBuild == "1", testers, hostKey)
 	}
 	if err != nil {
 		a.fail("err_save_inspect")
@@ -776,7 +805,7 @@ func (a *App) startCampaign(load bool) (*procHandle, logMark, bool) {
 	exe, problem := campaignServerExe(a.root)
 	if problem != "" {
 		a.logf("[YAMA] Sunucu yamasi uygulanamadi (%s), orijinali kullaniliyor", problem)
-	} else if fileSHA256(a.path(exe)) != serverPatchedSHA {
+	} else if fileSHA256(a.path(exe)) != wseOf(a.root).serverSets[0].sum {
 		a.logf("[YAMA] Yamali sunucu hazir, ama son yamalar (ayak izi, kayit boyutu) uymadi")
 	} else {
 		a.logf("[YAMA] Yamali sunucu hazir")
@@ -1120,6 +1149,7 @@ func (a *App) watchSaveSize(process *procHandle) {
 
 func (a *App) runCampaignTicker(process *procHandle, mark logMark, loadSave bool) {
 	go a.watchSaveSize(process)
+	go a.watchPause(process, mark.size)
 	// WSE2 replaces its console during startup. Wait for the world to initialize
 	// before opening the console input handle.
 	for process.alive() {
@@ -1224,6 +1254,10 @@ func (a *App) growScenes() {
 }
 
 func (a *App) launchBattle(slot int) {
+	if err := prepareServerLogs(a.root); err != nil {
+		a.logf("[GUNLUK] CoopBattle_%d icin Logs hazirlanamadi: %v", slot, err)
+		return
+	}
 	ensureBattleFiles(a.root, slot, a.log)
 	cmdFile := fmt.Sprintf(`Modules\CoopCampaign\server\battle_%d.txt`, slot)
 	if _, err := os.Stat(a.path(cmdFile)); err != nil {
@@ -1304,6 +1338,7 @@ func (a *App) stopServers() {
 	ready, slot := !a.waitingServer, a.hostWorld.Slot
 	a.serverCmd, a.serverOurs = nil, false // pollLoop must not take this for a crash
 	a.waitingServer = false
+	a.worldPaused = false
 	a.mu.Unlock()
 	if ours && ready && cmd != nil && cmd.alive() {
 		a.saveBeforeClosing(cmd, slot)
@@ -1318,6 +1353,96 @@ func (a *App) stopServers() {
 // saveRequestFile is a mark for the console helper of one campaign server: save the world now.
 func saveRequestFile(pid int) string {
 	return filepath.Join(os.TempDir(), fmt.Sprintf("coop_save_%d", pid))
+}
+
+func pauseRequestFile(pid int) string {
+	return filepath.Join(os.TempDir(), fmt.Sprintf("coop_pause_%d", pid))
+}
+
+func resumeRequestFile(pid int) string {
+	return filepath.Join(os.TempDir(), fmt.Sprintf("coop_resume_%d", pid))
+}
+
+var pauseState = regexp.MustCompile(`\[COOP\] PAUSE[ _]STATE: ([01])`)
+
+// lastPause: what the server said last about a pause in this piece of its log.
+func lastPause(log []byte) (paused, found bool) {
+	all := pauseState.FindAllSubmatch(log, -1)
+	if len(all) == 0 {
+		return false, false
+	}
+	return all[len(all)-1][1][0] == '1', true
+}
+
+// newLines reads the whole lines written behind the offset and returns where the next look starts.
+func newLines(path string, from int64) ([]byte, int64) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, from
+	}
+	defer f.Close()
+	info, err := f.Stat()
+	if err != nil || info.Size() == from {
+		return nil, from
+	}
+	if info.Size() < from {
+		from = 0 // a new log
+	}
+	data := make([]byte, info.Size()-from)
+	n, _ := f.ReadAt(data, from)
+	end := bytes.LastIndexByte(data[:n], '\n') + 1
+	return data[:end], from + int64(end)
+}
+
+// watchPause: the host can pause the map in the game too (Ctrl+P, camp menu). The button follows the server.
+func (a *App) watchPause(process *procHandle, from int64) {
+	path := a.path(filepath.Join("Logs", "coop_campaign_server.log"))
+	for {
+		var data []byte
+		data, from = newLines(path, from)
+		if paused, found := lastPause(data); found {
+			a.mu.Lock()
+			if a.serverCmd == process {
+				a.worldPaused = paused
+			}
+			a.mu.Unlock()
+		}
+		select {
+		case <-process.done:
+			return
+		case <-time.After(time.Second):
+		}
+	}
+}
+
+// SetWorldPaused lets only the host pause or resume campaign map time via the local console helper.
+func (a *App) SetWorldPaused(paused bool) bool {
+	a.mu.Lock()
+	cmd, ours, waiting := a.serverCmd, a.serverOurs, a.waitingServer
+	a.mu.Unlock()
+	if !ours || waiting || cmd == nil || !cmd.alive() || cmd.cmd == nil || cmd.cmd.Process == nil {
+		return false
+	}
+	pid := cmd.cmd.Process.Pid
+	var target, opposite string
+	if paused {
+		target, opposite = pauseRequestFile(pid), resumeRequestFile(pid)
+	} else {
+		target, opposite = resumeRequestFile(pid), pauseRequestFile(pid)
+	}
+	_ = os.Remove(opposite)
+	if os.WriteFile(target, nil, 0o600) != nil {
+		return false
+	}
+	a.mu.Lock()
+	a.worldPaused = paused
+	a.mu.Unlock()
+	if paused {
+		a.log("[HARITA] Ev sahibi haritayi duraklatma istegi gonderdi.")
+	} else {
+		a.log("[HARITA] Ev sahibi haritayi devam ettirme istegi gonderdi.")
+	}
+	return true
 }
 
 const closingSaveLimit = 10 * time.Second
@@ -1522,7 +1647,7 @@ func (a *App) Join(lobby uint64, password string) (result string) {
 		a.fail("err_exe", "path", a.path(clientExe))
 		return "error"
 	}
-	compatibility := campaignCompatibility(a.path(filepath.Join("Modules", modName)))
+	compatibility := roomIdentity(a.root)
 	if compatibility == "" {
 		a.fail("err_save_module")
 		return "error"
@@ -1573,6 +1698,10 @@ func (a *App) Join(lobby uint64, password string) (result string) {
 	if hostCompatibility != compatibility || len(roomToken) != 32 {
 		a.steam.LeaveLobby(lobby)
 		a.setStatus("st_idle", "")
+		if theirs, mine, other := otherWSE(hostCompatibility, compatibility); other {
+			a.fail("err_wse2_room", "host", theirs, "mine", mine)
+			return "error"
+		}
 		a.fail("err_package_compatibility")
 		return "error"
 	}
@@ -1726,13 +1855,22 @@ func (a *App) LaunchGame() string {
 		a.fail("err_save_module")
 		return "error"
 	}
-	if fileSHA256(a.path(clientExe)) != patchedSHA {
+	if fileSHA256(a.path(clientExe)) != wseOf(a.root).clientSum {
 		a.fail("err_wse2_version")
 		return "error"
 	}
 	args := []string{"--config-path", `Modules\CoopCampaign\client\rgl_config.ini`, "--module", modName,
 		"--no-intro", "--address", "127.0.0.1", "--campaign"}
 	a.useLauncherLanguage()
+	a.mu.Lock()
+	key := 0
+	if a.hostLobby != 0 && a.serverOurs {
+		key = a.hostKey
+	}
+	a.mu.Unlock()
+	if err := setClientHostKey(a.root, key); err != nil {
+		a.logf("[EV] Ev sahibi numarasi yazilamadi: %v", err) // the first character of the world stays the host
+	}
 	cursor := newClientLogCursor(clientMetricPath(a.root))
 	started := time.Now()
 	cmd, err := startGameProcess(a.path(clientExe), args, a.root)
@@ -1755,6 +1893,7 @@ func (a *App) LaunchGame() string {
 	go func() {
 		<-ph.done
 		a.recordDiagnostic("game_process_exit", ph.exitCode)
+		a.logf("Oyun kapandi: kod=0x%X, %.0f sn acik kaldi", uint32(ph.exitCode), time.Since(started).Seconds()) // v56b: 0 = he left, anything else = it fell
 		a.connectionMetricFor(run, attempt, role, sessionStart, "game_process_exit", time.Since(started), ph.exitCode)
 	}()
 	return "ok"

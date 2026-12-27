@@ -1551,6 +1551,7 @@ triggers.append((0, 0, 0, [
   # Ctrl+U also needs the client frame on the ordinary map after boot.
   (this_or_next|key_clicked, key_enter), # a line to the other players
   (this_or_next|key_clicked, key_numpad_enter),
+  (this_or_next|key_clicked, key_0), (this_or_next|key_clicked, key_1), (this_or_next|key_clicked, key_2), (this_or_next|key_clicked, key_3), # v61b: the speed of the map, also while he rides
   (this_or_next|key_is_down, key_left_control),
   (key_is_down, key_right_control),
 ], [
@@ -1593,9 +1594,17 @@ triggers.append((0, 0, 0, [
   (call_script, "script_coop_client_map_top"),
 ]))
 
+# v61c: the speed of the map, with every frame.
+from module_coop_v61 import pace_now
+triggers.append((0, 0, 0, [(multiplayer_is_campaign), (neg|multiplayer_is_server)], pace_now))
+
 # v47: a picture that stands still leaves a line in the connection log of the player.
 triggers.append((0, 0, 0, [
   (multiplayer_is_campaign), (neg|multiplayer_is_server), (gt, "$g_coop_my_party", 0),
 ], [
   (call_script, "script_coop_client_stall_look"),
 ]))
+
+# COOP v56: the kingdoms of the towns stand behind the others
+from module_coop_v56 import widen
+widen(triggers)

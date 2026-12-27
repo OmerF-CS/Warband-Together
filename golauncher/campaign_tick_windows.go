@@ -98,9 +98,13 @@ func campaignTickHelper(pid uint32) error {
 		}
 		return events
 	}
-	tick, save := command("wtick"), command("wsave")
+	tick, save, pause, resume := command("wtick"), command("wsave"), command("wpause"), command("wresume")
 	request := saveRequestFile(int(pid))
+	pauseReq := pauseRequestFile(int(pid))
+	resumeReq := resumeRequestFile(int(pid))
 	os.Remove(request) // of an older process with the same number
+	os.Remove(pauseReq)
+	os.Remove(resumeReq)
 	for {
 		status, err := syscall.WaitForSingleObject(campaign, 50)
 		if err != nil {
@@ -136,6 +140,10 @@ func campaignTickHelper(pid uint32) error {
 		events := tick
 		if os.Remove(request) == nil {
 			events = save
+		} else if os.Remove(pauseReq) == nil {
+			events = pause
+		} else if os.Remove(resumeReq) == nil {
+			events = resume
 		}
 		var written uint32
 		if ok, _, err := write.Call(uintptr(input), uintptr(unsafe.Pointer(&events[0])), uintptr(len(events)), uintptr(unsafe.Pointer(&written))); ok == 0 {

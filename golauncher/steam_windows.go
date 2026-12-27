@@ -446,7 +446,8 @@ func (s *winSteam) ListLobbies() []Lobby {
 		out = append(out, Lobby{
 			LobbyID: id, OwnerID: owner, Members: mem, MaxMembers: max,
 			Name: s.LobbyData(id, "name"), HostName: s.LobbyData(id, "host_name"),
-			HasPassword: s.LobbyData(id, "has_password") == "1", Version: s.LobbyData(id, "version"),
+			HasPassword: s.LobbyData(id, "has_password") == "1", Cheats: s.LobbyData(id, "cheats") == "1",
+			Version: s.LobbyData(id, "version"),
 		})
 	}
 	return out

@@ -687,6 +687,28 @@ def coop_dialog_scripts(all_scripts):
               (party_get_free_companions_capacity, ":coop_free", "$g_coop_dlg_pp"),
               (gt, ":coop_free", 0), (store_troop_gold, ":coop_gold", "$g_coop_dlg_pt"),
               (ge, ":coop_gold", 10)] + body + [(try_end,)]
+    if n == "player_join_faction":
+      # COOP v54: if a player king joins another faction (including NPC kings via dialog), flag realm handoff
+      # so vassal players/lords/fiefs move cleanly after ctx_save_and_diff, and clear inactive leader/notes.
+      body = [
+        (store_script_param, ":coop_join_fac", 1),
+        (try_begin,),
+          (is_between, "$g_coop_cur_player_fac", coop_kingdoms_begin, coop_kingdoms_end),
+          (faction_slot_eq, "$g_coop_cur_player_fac", slot_faction_state, sfs_active),
+          (faction_slot_eq, "$g_coop_cur_player_fac", slot_faction_leader, "$g_coop_dlg_pt"),
+          (is_between, ":coop_join_fac", kingdoms_begin, kingdoms_end),
+          (neq, ":coop_join_fac", "$g_coop_cur_player_fac"),
+          (assign, "$g_coop_realm_handoff_old", "$g_coop_cur_player_fac"),
+          (assign, "$g_coop_realm_handoff_new", ":coop_join_fac"),
+        (try_end,),
+      ] + body + [
+        (try_begin,),
+          (is_between, "$g_coop_cur_player_fac", coop_kingdoms_begin, coop_kingdoms_end),
+          (neq, ":coop_join_fac", "$g_coop_cur_player_fac"),
+          (faction_set_slot, "$g_coop_cur_player_fac", slot_faction_leader, -1),
+          (faction_set_note_available, "$g_coop_cur_player_fac", 0),
+        (try_end,),
+      ]
     out.append((_dup_name(n), body))
 
   for opcode, suffix in ((quest_slot_eq, "eq"), (quest_slot_ge, "ge")):
@@ -733,6 +755,28 @@ def coop_dialog_scripts(all_scripts):
         cons = [_NOOP]
     if d[1] == "companion_recruit_signup_confirm":
       cons = [_NOOP]  # ID sabit. Katilim denetimi NPC yaniti secilirken yapilir.
+    # Native activates the agents at the greeting. Only the final reply commits a brawl.
+    if d[1] == "drunk_fight_start":
+      cons = [(try_begin,),
+        (eq, "$g_talk_troop", "trp_belligerent_drunk"),
+        (troop_slot_eq, "trp_belligerent_drunk", slot_troop_cur_center, "$g_encountered_party"),
+        (troop_set_slot, "trp_belligerent_drunk", slot_troop_cur_center, 0),
+        (store_add, ":mark", "$g_encountered_party", 1),
+        (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_brawl, ":mark"),
+        (call_script, "script_coop_talk_over"),
+        (str_store_string, MS, "str_coop_v41_manhunt"),
+        (call_script, "script_coop_dlg_msg"),
+      (try_end,)]
+    if d[1] == "drunk_player_high_renown" and d[4] == "close_window":
+      # Only the scene server has the actual agent. Do not run mission operations on the map.
+      cons = [(try_begin,),
+        (eq, "$g_talk_troop", "trp_belligerent_drunk"),
+        (troop_slot_eq, "trp_belligerent_drunk", slot_troop_cur_center, "$g_encountered_party"),
+        (assign, "$drunks_dont_pick_fights", 1),
+        (troop_set_slot, "trp_belligerent_drunk", slot_troop_cur_center, 0),
+        (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_brawl, 0),
+        (assign, "$g_coop_talk_window", coop_talk_win_dismiss_drunk),
+      (try_end,)]
     if d[4] == "close_window" and any(tuple(op) == (assign, "$encountered_party_hostile", 1) for op in d[5] if isinstance(op, (tuple, list))):
       cons += [(try_begin,), (eq, "$talk_context", tc_party_encounter),
                (assign, "$g_coop_dlg_want_attack", 1), (try_end,)]
@@ -819,9 +863,18 @@ def coop_dialog_scripts(all_scripts):
       # Native jumps over these at once ("Warning: This line should never be displayed.").
       filler = d[0] & auto_proceed and d[3].replace("{!}", "").strip().startswith((".", "Warning"))
       if not filler:
-        inner += [(call_script, "script_coop_dlg_prep"),
-                  (str_store_string, OS, "str_coop_dt_%d" % i),
-                  (call_script, "script_coop_dlg_push_line")]
+        inner += [(call_script, "script_coop_dlg_prep")]
+        # Keep Native's state changes and choice order. Send the story reference instead
+        # of three already formatted paragraphs (often longer than the text buffer).
+        if d[1] in ("companion_recruit_backstory_a", "companion_recruit_backstory_b", "companion_recruit_backstory_c"):
+          inner += [(assign, reg60, "$g_encountered_party"),
+                    (try_begin,), (neg|is_between, reg60, centers_begin, centers_end),
+                      (assign, reg60, "$current_town"), (try_end,),
+                    (val_max, reg60, 0),
+                    (str_store_string, OS, "@WTstory%s:{reg60}" % d[1][-1])]
+        else:
+          inner += [(str_store_string, OS, "str_coop_dt_%d" % i)]
+        inner += [(call_script, "script_coop_dlg_push_line")]
       loop = repeat_loop(d[0])
       if loop is not None:
         body += [(try_begin,), (eq, ":found", -1),
@@ -857,6 +910,7 @@ def coop_dialog_scripts(all_scripts):
   ] + _tree(list(npc_by_state.keys()), ":st", lambda k: [(call_script, "script_coop_dn_%d" % k)])))
   out.append(("coop_dlg_do_disp", [
     (store_script_param, ":st", 1),
+    (try_begin,), (eq, ":st", states["merchant_talk"]), (call_script, "script_coop_caravan_offer", states["close_window"]), (try_end,), # v59
   ] + _tree(list(opt_by_state.keys()), ":st", lambda k: [(call_script, "script_coop_do_%d" % k)])
     + [row for name in sorted(_TALK_TRADE) for row in (
       (try_begin,),
@@ -1240,6 +1294,13 @@ def coop_dialog_scripts(all_scripts):
         (assign, ":ok", 1),
       (try_end,),
     (else_try,),
+      (eq, ":tt", "trp_belligerent_drunk"),
+      (try_begin,),
+        (eq, ":kind", coop_scene_tavern),
+        (troop_slot_eq, ":tt", slot_troop_cur_center, ":center"),
+        (assign, ":ok", 1),
+      (try_end,),
+    (else_try,),
       (eq, ":tt", "trp_farmer_from_bandit_village"),
       (try_begin,),
         (eq, ":kind", coop_scene_tavern),
@@ -1264,6 +1325,11 @@ def coop_dialog_scripts(all_scripts):
         (party_is_active, ":lp"),
         (party_get_attached_to, ":attached", ":lp"),
         (eq, ":attached", ":center"),
+        (assign, ":ok", 1),
+      (else_try,),
+        (eq, ":kind", coop_scene_castle),
+        (call_script, "script_coop_lord_waits", ":tt", ":center"),
+        (eq, reg0, 1),
         (assign, ":ok", 1),
       (else_try,),
         (eq, ":kind", coop_scene_dungeon),
@@ -1461,7 +1527,14 @@ def coop_dialog_scripts(all_scripts):
           (try_end),
           (assign, ":bye", 256),
           (try_begin), (eq, "$g_coop_talk_window", coop_talk_win_works), (assign, ":nx", close_id), (try_end), # v48
+          (try_begin), # v53: the window for his men needs the campaign, it opens when he is back there (coop_give_tick)
+            (eq, "$g_coop_talk_window", coop_talk_win_give), (assign, ":nx", close_id),
+            (troop_get_slot, ":lord_party", ":speaker", slot_troop_leaded_party), (gt, ":lord_party", 0), (party_is_active, ":lord_party"),
+            (val_add, ":lord_party", 1), (party_set_slot, ":party", slot_party_coop_give_to, ":lord_party"),
+            (party_set_slot, ":party", slot_party_coop_give_ticks, 0),
+          (try_end),
           (try_begin), (gt, "$g_coop_talk_window", 0), (assign, ":bye", 512), (try_end),
+          (try_begin), (eq, "$g_coop_talk_window", coop_talk_win_dismiss_drunk), (assign, ":bye", coop_dlg_dismiss_drunk), (try_end),
           (troop_get_slot, ":tt0", ":pt", slot_troop_coop_dlg_troop),
           (try_begin),
             (is_between, ":tt0", companions_begin, companions_end),
@@ -1579,6 +1652,8 @@ def coop_dialog_scripts(all_scripts):
         (gt, ":center", 0),
         (store_application_time, ":now"),
         (party_set_slot, ":party", slot_party_coop_interact_ms, ":now"),
+        # COOP v54: refresh lock coords to current map position so companion/free talks never teleport back to an old center
+        (call_script, "script_coop_server_lock_party_pos", ":party"),
       (try_end),
       (assign, "$g_coop_talk_window", 0),
       (call_script, "script_coop_dlg_ctx_enter", ":pt", 1),

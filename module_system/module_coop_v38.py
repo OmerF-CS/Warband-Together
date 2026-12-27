@@ -38,7 +38,23 @@ _campaign = [
                        _rule("player_damage", "$g_coop_rule_damage", 100, (25, 50, 100)) +
                        _rule("lord_help", "$g_coop_lord_help", coop_lord_help_called, (0, 1, 2, 3)) +
                        _rule("loot", "$g_coop_rule_loot", 100, (100, 200, 300)) +
-                       _rule("soldier", "$g_coop_rule_soldier", 1, (1, 2, 3, 4, 5)) + [
+                       _rule("soldier", "$g_coop_rule_soldier", 1, (1, 2, 3, 4, 5)) +
+                       _rule("bandit_scale", "$g_coop_rule_bandit", 100, (50, 100, 150, 200)) +
+                       _rule("campaign_ai", "$g_coop_rule_campaign_ai", 2, (1, 2, 3)) +
+                       _rule("combat_ai", "$g_coop_rule_combat_ai", 2, (1, 2, 3)) +
+                       _rule("time_speed", "$g_coop_rule_time_speed", 100, (50, 100, 150, 200)) +
+                       _rule("cheats", "$g_coop_rule_cheats", 0, (0, 1, 2)) + [
+    (store_sub, ":eng_cai", 3, "$g_coop_rule_campaign_ai"),
+    (options_set_campaign_ai, ":eng_cai"),
+    (store_sub, ":eng_bai", 3, "$g_coop_rule_combat_ai"),
+    (options_set_combat_ai, ":eng_bai"),
+    (assign, "$g_coop_world_paused", 0),
+    # v54c: until the host is there it is the first character of the world, as before
+    (assign, "$g_coop_host_party", "p_coop_player_00"), (assign, "$g_coop_host_key", 0),
+    (str_store_module_setting, s60, "@host_key", "@Coop"),
+    (try_begin), (str_is_integer, s60), (str_to_num, "$g_coop_host_key", s60), (try_end),
+    (assign, "$g_coop_time_last", 0),
+    (assign, "$g_coop_time_rem", 0),
     (assign, "$g_coop_join_window", coop_battle_join_window_sec),
     (assign, "$g_coop_join_cap", coop_battle_max_reinforcements),
     (try_begin),
@@ -51,7 +67,8 @@ _campaign = [
       (assign, "$g_coop_join_cap", coop_battle_max_reinf_all),
     (try_end),
     (assign, reg1, "$g_coop_rule_ff"), (assign, reg2, "$g_coop_rule_damage"), (assign, reg3, "$g_coop_lord_help"), (assign, reg4, "$g_coop_rule_loot"), (assign, reg5, "$g_coop_rule_soldier"),
-    (str_store_string, s60, "@[COOP] Dunya kurallari: friendly_fire={reg1} player_damage={reg2} lord_help={reg3} loot={reg4} soldier={reg5}"),
+    (assign, reg6, "$g_coop_rule_bandit"), (assign, reg7, "$g_coop_rule_campaign_ai"), (assign, reg8, "$g_coop_rule_combat_ai"), (assign, reg9, "$g_coop_rule_time_speed"), (assign, reg10, "$g_coop_rule_cheats"),
+    (str_store_string, s60, "@[COOP] Dunya kurallari: friendly_fire={reg1} player_damage={reg2} lord_help={reg3} loot={reg4} soldier={reg5} bandit={reg6} camp_ai={reg7} combat_ai={reg8} time={reg9} cheats={reg10}"),
     (call_script, "script_coop_server_log"),
   ]),
 
@@ -300,6 +317,8 @@ _campaign = [
     (try_begin),
       (party_slot_eq, ":party", slot_party_type, spt_kingdom_hero_party),
       (party_slot_eq, ":party", slot_party_coop_battle, 0),
+      (party_slot_eq, ":party", slot_party_coop_interact_with, 0),
+      (party_slot_eq, ":party", slot_party_coop_encounter_locked, 0),
       (party_get_attached_to, ":host", ":party"),
       (ge, ":host", 0),
       (neg|is_between, ":host", centers_begin, centers_end),
@@ -310,6 +329,7 @@ _campaign = [
         (party_is_active, ":host"),
         (assign, ":busy", 1),
         (party_slot_eq, ":host", slot_party_coop_battle, 0),
+        (party_slot_eq, ":host", slot_party_coop_interact_with, 0),
         (party_get_battle_opponent, ":foe", ":host"),
         (lt, ":foe", 0),
         (call_script, "script_coop_sweep_fights", ":host"),
@@ -317,6 +337,14 @@ _campaign = [
       (try_end),
       (eq, ":busy", 0),
       (party_detach, ":party"),
+      # COOP v54: separate slightly and reset AI target so the engine does not immediately re-attach them in a loop
+      (try_begin),
+        (party_is_active, ":host"),
+        (party_set_ai_behavior, ":party", ai_bhvr_hold),
+        (store_distance_to_party_from_party, ":dsep", ":party", ":host"),
+        (le, ":dsep", 1),
+        (party_relocate_near_party, ":party", ":host", 2),
+      (try_end),
       (call_script, "script_coop_party_wake", ":party"),
       (assign, reg1, ":party"), (assign, reg2, ":host"),
       (str_store_string, s60, "@[COOP] BIRLIK_AYRILDI: lord=#{reg1} baska birligin (#{reg2}) icinde kalmisti"),

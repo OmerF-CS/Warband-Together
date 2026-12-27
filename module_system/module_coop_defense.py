@@ -147,13 +147,16 @@ _garrison = [
     (store_script_param, ":why", 3),
     (assign, reg1, ":player"), (assign, reg2, ":center"), (assign, reg3, ":why"),
     (assign, reg4, -1), (assign, reg5, -1),
+    (assign, reg6, -1), (assign, reg7, -1),
     (try_begin),
       (player_is_active, ":player"),
       (player_get_slot, reg4, ":player", slot_player_coop_center),
+      (player_get_slot, reg6, ":player", 7000),
+      (player_get_slot, reg7, ":player", slot_player_coop_gar_serial),
       (is_between, ":center", centers_begin, centers_end),
       (party_get_slot, reg5, ":center", slot_town_lord),
     (try_end),
-    (str_store_string, s60, "@[COOP] GARNIZON_RED: oyuncu={reg1} merkez=#{reg2} neden={reg3} (1 merkezde degil, 2 yetkisi yok, 3 savas suruyor, 4 uzakta, 5 liste eski) ziyaret={reg4} lord={reg5}"),
+    (str_store_string, s60, "@[COOP] GARNIZON_RED: oyuncu={reg1} merkez=#{reg2} neden={reg3} (1 merkezde degil, 2 yetkisi yok, 3 savas suruyor, 4 uzakta, 5 liste eski) ziyaret={reg4} lord={reg5} liste_merkez={reg6} son_seri={reg7}"),
     (call_script, "script_coop_server_log"),
     (try_begin),
       (player_is_active, ":player"),
@@ -205,6 +208,7 @@ _garrison = [
   ("coop_client_garrison_poll", [
     (try_begin),
       (eq, "$g_coop_gar_wait", 1),
+      (is_between, "$g_coop_gar_center", centers_begin, centers_end), # v53: not the window with a lord
       (val_add, "$g_coop_nm_lost", 1),
       (ge, "$g_coop_nm_lost", 6),
       (assign, "$g_coop_gar_wait", 0),
@@ -327,6 +331,9 @@ _choices = [
     (else_try),
       (eq, ":act", coop_menu_act_gate_talk),
       (call_script, "script_coop_gate_talk", ":player", ":pp", ":target"),
+    (else_try),
+      (eq, ":act", coop_menu_act_elder), # v57
+      (call_script, "script_coop_elder_open", ":player", ":pp", ":target"),
     (else_try),
       (eq, ":act", coop_menu_act_parley),
       (call_script, "script_coop_parley_open", ":player", ":pp", ":target"),
@@ -644,6 +651,7 @@ _rosters = [
       (ge, ":since", coop_join_tick_ms),
       (assign, "$g_coop_def_join_ms", ":now"),
       (call_script, "script_coop_war_riders"),
+      (call_script, "script_coop_aside_tick"), # v57
       (try_for_range, ":slot", 0, coop_battle_max_slots),
         (store_add, ":meta", "p_coop_player_00", ":slot"),
         (party_slot_eq, ":meta", slot_battle_meta_active, 1),
@@ -920,10 +928,13 @@ _result = [
       (call_script, "script_lift_siege", ":center", 0),
       (call_script, "script_coop_siege_calm", ":center", coop_siege_quiet_hours),
       (call_script, "script_coop_siege_tell", ":center", ":enemy", coop_mail_held),
+      (assign, ":notified", reg0),
       (call_script, "script_coop_siege_show"),
       (str_store_party_name, s55, ":center"),
       (str_store_string, s61, "@[SIEGE] The siege of {s55} has been broken!"),
-  ] + _tell_all() + [
+      (try_for_players, ":all", 1), (player_is_active, ":all"), (neq, ":all", ":notified"),
+        (call_script, "script_coop_server_notice", ":all"),
+      (try_end),
     (try_end),
 
     # The people remember who drove the raiders away.
@@ -1020,8 +1031,10 @@ _result = [
       (gt, ":guard", 0),
       (party_clear, ":guard"),
       (party_add_members, ":guard", ":lord", 1),
-      (store_troop_faction, ":fac", ":lord"),
-      (party_set_faction, ":guard", ":fac"),
+      # This is a dialogue token, never a new army of the defeated kingdom.
+      # tc_hero_defeated reads the real lord from stack zero, including his faction.
+      (party_set_faction, ":guard", "fac_neutral"),
+      (party_set_ai_initiative, ":guard", 0),
       (party_set_slot, ":guard", slot_party_type, 0),
       (party_set_slot, ":guard", slot_party_coop_beaten_party, 1),
       (party_set_ai_behavior, ":guard", ai_bhvr_hold),
@@ -1030,6 +1043,12 @@ _result = [
       (call_script, "script_coop_server_map_interact_open", ":player", ":guard"),
       (try_begin),
         (party_slot_eq, ":pp", slot_party_coop_interact_with, 0),
+        (party_set_slot, ":pp", slot_party_coop_beaten_party, 0),
+        (try_begin),
+          (party_is_active, ":guard"),
+          (party_slot_eq, ":guard", slot_party_coop_beaten_party, 1),
+          (call_script, "script_coop_party_remove", ":guard"),
+        (try_end),
         (neg|troop_slot_ge, ":lord", slot_troop_prisoner_of_party, 0),
         # The talk did not open. A prisoner is better than a lord who vanished.
         (party_force_add_prisoners, ":pp", ":lord", 1),

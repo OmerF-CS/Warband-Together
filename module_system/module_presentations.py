@@ -13714,3 +13714,11 @@ presentations += coop_table_presentations
 
 from module_coop_v45 import coop_v45_presentations
 presentations += coop_v45_presentations
+from module_coop_v55 import coop_v55_presentations
+presentations += coop_v55_presentations
+from module_coop_v58 import coop_v58_presentations
+presentations += coop_v58_presentations
+
+# COOP v56: the kingdoms of the towns stand behind the others
+from module_coop_v56 import widen
+widen(presentations)

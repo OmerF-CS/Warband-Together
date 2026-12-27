@@ -39,8 +39,10 @@ function modal({ title, text, input, ok, cancel, password, creation, rules }) {
     modalOpen = true;
     $("test-label").hidden = !creation || !st.test_build;
     $("rules-form").hidden = !rules;
+    $("rule-world").hidden = !creation; // v56: a world is made once
+    $("rule-cheats").hidden = !st.test_build; // v54d: not in the public release
     document.querySelector(".dialog").classList.toggle("wide", !!rules);
-    if (rules) { ruleSet = Object.assign({}, rules, { loot: rules.loot || 100, soldier: rules.soldier || 1 }); drawRules(); }
+    if (rules) { ruleSet = Object.assign({}, rules, { loot: rules.loot || 100, soldier: rules.soldier || 1, bandit_scale: rules.bandit_scale || 100, campaign_ai: rules.campaign_ai || 2, combat_ai: rules.combat_ai || 2, time_speed: rules.time_speed || 100, world_kind: creation ? 0 : rules.world_kind || 0, cheats: rules.cheats || 0 }); drawRules(); }
     $("test-mode").checked = false;
     $("m-title").textContent = title || "";
     $("m-text").textContent = text || "";
@@ -97,8 +99,13 @@ function renderWorlds() {
   const sum = !w ? esc(t("err_select_world")) : !r ? esc(t("rules_old")) : [
     ["rule_battle_size", r.battle_size], ["rule_combat_speed", t("speed_" + r.combat_speed)], ["rule_player_damage", t("damage_" + r.player_damage)],
     ["rule_friendly_fire", t("fire_" + r.friendly_fire)], ["rule_lord_help", t("help_" + r.lord_help)], ["rule_loot", t("loot_" + (r.loot || 100))],
-    ["rule_soldier", t("soldier_" + (r.soldier || 1))],
-  ].map(([k, v]) => `<div><span>${esc(t(k))}</span><b>${esc(v)}</b></div>`).join("");
+    ["rule_soldier", t("soldier_" + (r.soldier || 1))], ["rule_bandit_scale", t("bandit_" + (r.bandit_scale || 100))],
+    ["rule_campaign_ai", t("ai_" + (r.campaign_ai || 2))], ["rule_combat_ai", t("ai_" + (r.combat_ai || 2))],
+    ["rule_world", t("world_kind_" + (r.world_kind || 0))], ["rule_time_speed", t("time_" + (r.time_speed || 100))],
+    ["rule_map_speed", t("map_speed_" + (r.map_speed || 1))], ["rule_map_speed_who", t("map_speed_who_" + (r.map_speed_who || 1))],
+    ["rule_start", t("start_roles_" + (r.start_roles || 1))], ["rule_more", t("more_players_" + (r.more_players || 1))],
+    ["rule_cheats", t("cheats_" + (r.cheats || 0))],
+  ].filter(([k]) => k !== "rule_cheats" || st.test_build).map(([k, v]) => `<div><span>${esc(t(k))}</span><b>${esc(v)}</b></div>`).join("");
   const box = $("rules-sum");
   if (box.dataset.h !== sum) { box.innerHTML = sum; box.dataset.h = sum; }
 }
@@ -120,7 +127,7 @@ function renderRooms() {
   const ls = all.filter((l) => (!want || (l.name + " " + l.host).toLowerCase().includes(want)) && (!free || (!l.locked && l.members < l.max)))
     .sort((a, b) => !!b.lan - !!a.lan || b.members - a.members || a.name.localeCompare(b.name));
   $("room-text").placeholder = t("room_find");
-  const html = ls.map((l) => `<tr><td><b>${esc(l.name)}</b>${l.lan ? ` <span class="tag lan">LAN</span>` : ""}${l.version && l.version !== "step4" ? ` <span class="tag">${esc(l.version)}</span>` : ""}</td>
+  const html = ls.map((l) => `<tr><td><b>${esc(l.name)}</b>${l.lan ? ` <span class="tag lan">LAN</span>` : ""}${l.cheats ? ` <span class="tag cheat">${esc(t("badge_cheats"))}</span>` : ""}${l.version && l.version !== "step4" ? ` <span class="tag">${esc(l.version)}</span>` : ""}</td>
       <td>${esc(l.host)}</td><td>${l.members}/${l.max}</td><td>${l.locked ? "🔒 " + esc(t("yes")) : ""}</td>
       <td><button class="btn small primary" data-join="${l.id}" ${st.busy ? "disabled" : ""}>${esc(t("btn_join_go"))}</button></td></tr>`).join("");
   const el = $("rooms");
@@ -171,6 +178,9 @@ function render() {
       $("battle-count").textContent = st.battles + " / " + st.battle_max;
       $("btn-stop").disabled = st.busy;
       $("btn-play").disabled = st.waiting || st.busy;
+      $("btn-pause").disabled = st.waiting || st.busy;
+      $("btn-pause").textContent = t(st.paused ? "btn_resume_map" : "btn_pause_map");
+      $("btn-pause").classList.toggle("primary", !!st.paused);
       renderFriends();
     } else renderWorlds();
   }
@@ -278,6 +288,7 @@ function bind() {
     if (w && (await confirmBox(t("confirm_delete_world", { name: w.name }), t("btn_delete_world")))) api("world/delete", { slot: w.slot });
   };
   $("btn-play").onclick = $("btn-play2").onclick = launchGame;
+  $("btn-pause").onclick = async () => { if (!st) return; const next = !st.paused; const r = await api("pause", { on: next }); if (r && r.result === "ok") { st.paused = next; render(); } };
   $("btn-stop").onclick = async () => { if (await confirmBox(t("confirm_close"), t("btn_stop_world"))) api("stop"); };
   $("btn-leave").onclick = () => api("leave");
   $("btn-refresh").onclick = () => api("refresh");

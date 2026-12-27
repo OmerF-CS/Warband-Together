@@ -10,6 +10,7 @@ from header_game_menus import *
 from header_items import *
 from module_constants import *
 from module_coop_constants import *
+from module_coop_v60 import coop_add_xp
 
 _LAYOUT = 4000 # _nr_layout: the arrangement that the player left in the window
 
@@ -49,7 +50,11 @@ coop_friend_scripts = [
       (call_script, "script_cf_coop_friend_of", ":player", ":center"),
       (assign, ":ok", 1),
     (else_try),
-      (neq, ":shop", coop_market_friend),
+      (eq, ":shop", coop_market_caravan), # v59
+      (call_script, "script_cf_coop_caravan_visit", ":player", ":center"),
+      (assign, ":ok", 1),
+    (else_try),
+      (neq, ":shop", coop_market_friend), (neq, ":shop", coop_market_caravan),
       (call_script, "script_cf_coop_economy_visit", ":player", ":center"),
       (assign, ":ok", 1),
     (try_end),
@@ -207,7 +212,7 @@ coop_friend_scripts = [
       (try_begin),
         (gt, ":xp", 0),
         (set_show_messages, 0),
-        (add_xp_to_troop, ":xp", ":friend"),
+        ] + coop_add_xp(":xp", ":friend") + [
         (set_show_messages, 1),
       (try_end),
       (assign, "$g_coop_fr_ready", ":friend"),

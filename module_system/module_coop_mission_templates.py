@@ -52,6 +52,7 @@ coop_mission_templates = [
         (else_try),
           (assign, "$g_coop_btl_returning", 0),
           (assign, "$g_coop_film", 0),
+          (assign, "$g_coop_ch_window", 0), # v55
           (assign, "$g_coop_con_phase", 0),
           (assign, "$g_coop_btl_sel_grp", 0),
           (assign, "$g_coop_ord_menu", 0),
@@ -119,6 +120,8 @@ coop_mission_templates = [
           (player_set_slot, ":player_no", slot_player_coop_btl_spawned, 0),
           (player_set_slot, ":player_no", slot_player_coop_btl_kills, 0),
           (player_set_slot, ":player_no", slot_player_coop_btl_bye, 0),
+          (player_set_slot, ":player_no", slot_player_coop_btl_retell, 0), # v54d
+          (player_set_slot, ":player_no", slot_player_coop_ch_table, 0), (player_set_slot, ":player_no", slot_player_coop_ch_ask, 0), # v55
           (player_set_slot, ":player_no", slot_player_coop_btl_fell_ms, 0), (player_set_slot, ":player_no", slot_player_coop_btl_soldier, 0),
           (player_set_slot, ":player_no", slot_player_coop_btl_fixes, 0),
           (player_set_slot, ":player_no", slot_player_coop_btl_body, 0),
@@ -174,6 +177,7 @@ coop_mission_templates = [
       (ti_on_player_exit, 0, 0, [], [
         (store_trigger_param_1, ":player_no"),
         (multiplayer_is_server),
+        (call_script, "script_coop_btl_exit_log", ":player_no"), # v56b
         (try_begin), (eq, "$g_coop_btl_mode", 1), (call_script, "script_coop_btl_visitor_strip", ":player_no"), (try_end),
         (eq, "$g_coop_btl_mode", 0),
         (try_for_agents, ":bot"),
@@ -206,6 +210,7 @@ coop_mission_templates = [
           (agent_set_slot, ":agent_no", slot_agent_coop_is_player, 1),
           (agent_set_slot, ":agent_no", slot_agent_coop_side, ":tm"),
           (agent_set_slot, ":agent_no", slot_agent_coop_counted, 0),
+          (agent_set_slot, ":agent_no", slot_agent_coop_born, 0), # v54d
         (try_end),
       ]),
 
@@ -328,6 +333,19 @@ coop_mission_templates = [
           (player_slot_eq, ":p", slot_player_coop_btl_spawned, 0),
           (call_script, "script_coop_btl_spawn_player", ":p"),
         (try_end),
+        (try_begin), (eq, "$g_coop_btl_mode", 1), (gt, "$g_coop_ar_state", 0), (call_script, "script_coop_ar_colours"), (try_end), # v56b
+      ]),
+      # v54d: the engine only notes player_spawn_new_agent and makes the body later. Every frame, or he is seen unhurt first.
+      # v57: in a shared scene as well, he may have come without his armour.
+      (0, 0, 0, [(multiplayer_is_server), (eq, "$g_coop_btl_state", 1)], [
+        (try_for_players, ":p", 1),
+          (player_is_active, ":p"), (player_slot_eq, ":p", slot_player_coop_btl_spawned, 1),
+          (player_get_agent_id, ":body", ":p"), (ge, ":body", 0),
+          (agent_is_active, ":body"), (agent_is_alive, ":body"),
+          (agent_slot_eq, ":body", slot_agent_coop_is_player, 1), (agent_slot_eq, ":body", slot_agent_coop_born, 0),
+          (try_begin), (eq, "$g_coop_btl_mode", 0), (call_script, "script_coop_btl_player_born", ":p", ":body"),
+          (else_try), (call_script, "script_coop_btl_guest_born", ":p", ":body"), (try_end),
+        (try_end),
       ]),
 
       # 7) Tactical orders refresh, player equipment verify & Arena wave tick (1.0s)
@@ -340,6 +358,7 @@ coop_mission_templates = [
         (call_script, "script_coop_btl_advance_tick"),
         (call_script, "script_coop_btl_morale_tick"),
         (call_script, "script_coop_btl_verify_players"),
+        (call_script, "script_coop_btl_dress_tick"), # v57
         (call_script, "script_coop_ar_tick"),
       ]),
 
@@ -373,6 +392,7 @@ coop_mission_templates = [
       (0, 0, 0, [], [
         (neg|multiplayer_is_server),
         (call_script, "script_coop_client_order_classes"),
+        (call_script, "script_coop_client_flag_frame"), # v57
         (game_key_clicked, gk_view_orders),
         (call_script, "script_coop_panel_open"),
       ]),
@@ -399,6 +419,7 @@ coop_mission_templates = [
       (1.0, 0, 0, [], [
         (neg|multiplayer_is_server),
         (call_script, "script_coop_client_body_watch"),
+        (call_script, "script_coop_client_dress_tick"), # v57
       ]),
 
       # 10b) Client shared 3D scene F key: interact with nearby NPC
@@ -438,6 +459,7 @@ coop_mission_templates = [
       (0.5, 0, 0, [], [
         (multiplayer_is_server),
         (call_script, "script_coop_btl_social_tick"),
+        (call_script, "script_coop_btl_chess_tick"), # v55
       ]),
       (0, 0, 0, [], [
         (neg|multiplayer_is_server),

@@ -1102,6 +1102,8 @@ profile_edit_button_highlight_text_color = 0xFFAA3300
 profile_character_image_position_x = 0.09
 profile_character_image_position_y = 0.1
 
+#Co-op v57: this window stands between the map and a scene. The list, its buttons and filters are outside the screen, what is
+#left is the picture (coop_ui.brf), the line "Connecting to server" and the way back.
 #Multiplayer_client_window
 #multiplayer_client_connect_button_position_x = 0.83
 #multiplayer_client_connect_button_position_y = 0.03
@@ -1111,7 +1113,7 @@ profile_character_image_position_y = 0.1
 #multiplayer_client_connect_button_highlight_text_color = 0xFF33FF00
 
 multiplayer_client_connect_button_position_x = 0.78
-multiplayer_client_connect_button_position_y = 0.04
+multiplayer_client_connect_button_position_y = 5.0
 multiplayer_client_connect_button_size_x = 0.2
 multiplayer_client_connect_button_size_y = 0.02
 multiplayer_client_connect_button_text_size_x = 0.02
@@ -1120,14 +1122,14 @@ multiplayer_client_connect_button_highlight_text_color = 0xFF33FF00
 multiplayer_client_connect_button_text_flags = 0x10
 
 multiplayer_client_add_to_fav_button_position_x = 0.34
-multiplayer_client_add_to_fav_button_position_y = 0.04
+multiplayer_client_add_to_fav_button_position_y = 5.0
 multiplayer_client_add_to_fav_button_text_size_x = 0.02
 multiplayer_client_add_to_fav_button_text_size_y = 0.02
 multiplayer_client_add_to_fav_button_highlight_text_color = 0xFF33FF00
 multiplayer_client_add_to_fav_button_text_flags = 0x10
 
-multiplayer_client_exit_button_position_x = 0.1
-multiplayer_client_exit_button_position_y = 0.04
+multiplayer_client_exit_button_position_x = 0.08
+multiplayer_client_exit_button_position_y = 0.03
 multiplayer_client_exit_button_text_size_x = 0.020
 multiplayer_client_exit_button_text_size_y = 0.020
 multiplayer_client_exit_button_highlight_text_color = 0xFF33FF00
@@ -1136,21 +1138,21 @@ multiplayer_client_exit_button_text_flags = 0x10
 multiplayer_client_table_render_height_adder = 0.5
 
 multiplayer_client_host_button_position_x = 0.62
-multiplayer_client_host_button_position_y = 0.7
+multiplayer_client_host_button_position_y = 5.0
 multiplayer_client_host_button_text_size_x = 0.020
 multiplayer_client_host_button_text_size_y = 0.020
 multiplayer_client_host_button_highlight_text_color = 0xFF33FF00
 multiplayer_client_host_button_text_flags = 0x10
 
 multiplayer_client_change_profile_button_position_x = 0.62
-multiplayer_client_change_profile_button_position_y = 0.66
+multiplayer_client_change_profile_button_position_y = 5.0
 multiplayer_client_change_profile_button_text_size_x = 0.020
 multiplayer_client_change_profile_button_text_size_y = 0.020
 multiplayer_client_change_profile_button_highlight_text_color = 0xFF33FF00
 multiplayer_client_change_profile_button_text_flags = 0x10
 
 multiplayer_client_servers_list_position_x = 0.05
-multiplayer_client_servers_list_position_y = 0.15
+multiplayer_client_servers_list_position_y = 5.0
 multiplayer_client_servers_list_size_x = 0.9
 #multiplayer_client_servers_list_size_y = 0.588
 multiplayer_client_servers_list_size_y = 0.51
@@ -1160,20 +1162,20 @@ multiplayer_client_servers_list_frame_thickness = 0.005
 multiplayer_client_servers_list_text_flags = 0
 
 multiplayer_client_list_type_combo_position_x = 0.17
-multiplayer_client_list_type_combo_position_y = 0.695#aa
+multiplayer_client_list_type_combo_position_y = 5.0
 multiplayer_client_list_type_combo_text_size_x = 0.02
 multiplayer_client_list_type_combo_text_size_y = 0.02
 
-multiplayer_client_info_text_position_x = 0.05
-multiplayer_client_info_text_position_y = 0.65
-multiplayer_client_info_text_text_flags = 0x200
-multiplayer_client_info_text_text_color = 0xFF444444
-multiplayer_client_info_text_text_size_x = 0.015
-multiplayer_client_info_text_text_size_y = 0.015
+multiplayer_client_info_text_position_x = 0.5
+multiplayer_client_info_text_position_y = 0.045
+multiplayer_client_info_text_text_flags = 0x210
+multiplayer_client_info_text_text_color = 0xFFEEDDAA
+multiplayer_client_info_text_text_size_x = 0.03
+multiplayer_client_info_text_text_size_y = 0.03
 
 
 multiplayer_client_filter_info_text_position_x = 0.35
-multiplayer_client_filter_info_text_position_y = 0.65
+multiplayer_client_filter_info_text_position_y = 5.0
 #multiplayer_client_filter_info_text_position_y = 0.25
 multiplayer_client_filter_info_text_text_flags = 0x200
 multiplayer_client_filter_info_text_text_color = 0xFF444444
@@ -1181,7 +1183,7 @@ multiplayer_client_filter_info_text_text_size_x = 0.015
 multiplayer_client_filter_info_text_text_size_y = 0.015
 
 multiplayer_client_list_type_text_position_x = 0.04
-multiplayer_client_list_type_text_position_y = 0.705##aa
+multiplayer_client_list_type_text_position_y = 5.0
 multiplayer_client_list_type_text_size_x = 0.1
 multiplayer_client_list_type_text_size_y = 0.04
 multiplayer_client_list_type_text_text_size_x = 0.022
@@ -1189,21 +1191,21 @@ multiplayer_client_list_type_text_text_size_y = 0.022
 multiplayer_client_list_type_text_text_flags = 0x08
 
 multiplayer_client_password_text_position_x = 0.05
-multiplayer_client_password_text_position_y = 0.107
+multiplayer_client_password_text_position_y = 5.0
 multiplayer_client_password_text_size_x = 0.235
 multiplayer_client_password_text_size_y = 0.18
 multiplayer_client_password_text_text_flags = 0x08
 multiplayer_client_password_text_text_color = 0xFFAA0000
 
 multiplayer_client_password_textbox_position_x = 0.3
-multiplayer_client_password_textbox_position_y = 0.10
+multiplayer_client_password_textbox_position_y = 5.0
 multiplayer_client_password_textbox_width = 0.4
 multiplayer_client_password_textbox_size_x = 0.5
 multiplayer_client_password_textbox_size_y = 0.2
 multiplayer_client_password_textbox_text_flags = 0x4000
 
 multiplayer_client_refresh_button_position_x = 0.54
-multiplayer_client_refresh_button_position_y = 0.66
+multiplayer_client_refresh_button_position_y = 5.0
 multiplayer_client_refresh_button_size_x = 0.2
 multiplayer_client_refresh_button_size_y = 0.02
 multiplayer_client_refresh_button_text_size_x = 0.025
@@ -1213,7 +1215,7 @@ multiplayer_client_refresh_button_text_flags = 0x10
 
 multiplayer_client_search_button_position_x = 0.415
 #multiplayer_client_search_button_position_y = 0.702
-multiplayer_client_search_button_position_y = 0.697#aa
+multiplayer_client_search_button_position_y = 5.0
 multiplayer_client_search_button_size_x = 0.2
 multiplayer_client_search_button_size_y = 0.01
 multiplayer_client_search_button_text_size_x = 0.020
@@ -1223,7 +1225,7 @@ multiplayer_client_search_button_text_flags = 0x10
 
 multiplayer_client_cancel_button_position_x = 0.415
 #multiplayer_client_cancel_button_position_y = 0.702
-multiplayer_client_cancel_button_position_y = 0.697#aa
+multiplayer_client_cancel_button_position_y = 5.0
 multiplayer_client_cancel_button_size_x = 0.2
 multiplayer_client_cancel_button_size_y = 0.01
 multiplayer_client_cancel_button_text_size_x = 0.020
@@ -1241,7 +1243,7 @@ multiplayer_client_cancel_button_text_flags = 0x10
 #multiplayer_client_remove_from_fav_button_text_flags = 0x10
 
 multiplayer_client_remove_from_fav_button_position_x = 0.34
-multiplayer_client_remove_from_fav_button_position_y = 0.04
+multiplayer_client_remove_from_fav_button_position_y = 5.0
 multiplayer_client_remove_from_fav_button_text_size_x = 0.02
 multiplayer_client_remove_from_fav_button_text_size_y = 0.02
 multiplayer_client_remove_from_fav_button_highlight_text_color = 0xFF33FF00
@@ -1249,7 +1251,7 @@ multiplayer_client_remove_from_fav_button_text_flags = 0x10
 
 multiplayer_client_server_filter_checkbox_position_x = 0.75
 #multiplayer_client_server_filter_checkbox_position_y = 0.705
-multiplayer_client_server_filter_checkbox_position_y = 0.69
+multiplayer_client_server_filter_checkbox_position_y = 5.0
 
 server_filter_vertex_color = 0xAAFFFFBA
 table_sort_icon_position_y_displacement_offset = -0.06
@@ -1266,7 +1268,7 @@ mp_client_table_test2 = 0.0
 
 server_filter_panel_pos_x = 0.05
 #server_filter_panel_pos_y = 0.57
-server_filter_panel_pos_y = 0.57
+server_filter_panel_pos_y = 5.0
 server_filter_panel_size_x = 0.9
 #server_filter_panel_size_y = 0.12
 server_filter_panel_size_y = 0.167
@@ -1279,7 +1281,7 @@ table_sort_color = 0x66471208
 
 server_filter_checkbox_background_pos_x = 0.705
 #server_filter_checkbox_background_pos_y = 0.7
-server_filter_checkbox_background_pos_y = 0.674
+server_filter_checkbox_background_pos_y = 5.0
 server_filter_checkbox_background_size_x = 0.245
 #server_filter_checkbox_background_size_y = 0.032
 server_filter_checkbox_background_size_y = 0.06

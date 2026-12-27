@@ -73,7 +73,9 @@ coop_scripts += [("coop_p01_fixture", [
     (else_try),
       (eq, "$g_p01_fixture_phase", 2),
       (party_slot_eq, ":meta", slot_battle_meta_active, 0),
-      (party_slot_eq, ":meta", slot_battle_meta_peer_pending, 0),
+      # coop_save_loaded marks this generation as saved (2). Zero means unused.
+      (party_slot_eq, ":meta", slot_battle_meta_generation, 7),
+      (party_slot_eq, ":meta", slot_battle_meta_peer_pending, 2),
       (assign, "$g_p01_fixture_phase", 3),
       (store_add, ":bt", "trp_coop_player_00", 1),
       (store_troop_gold, reg1, "trp_coop_player_00"), (store_troop_gold, reg2, ":bt"),

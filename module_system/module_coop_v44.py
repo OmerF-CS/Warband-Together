@@ -34,7 +34,7 @@ wed_vow_2|Then give each other your word, for good days and for bad days.
 wed_done|{s1} and {s2} are husband and wife! May you grow old together.
 wed_feast|The feast begins in the castle hall. Leave the church with Tab and enter the hall again. It lasts for two days.
 feast|There is a feast in this hall. Eat, drink and dance!
-keys_2|With somebody beside you: F7: raise a cup together. F8: arm wrestling. F9: drinking contest.
+keys_2|With somebody beside you: F7: raise a cup together. F8: arm wrestling. F9: drinking contest. F10: chess.
 ask_toast|{s1} raises a cup to you. Press F7 to drink together.
 ask_wrestle|{s1} wants to arm wrestle with you. Press F8 to accept.
 ask_drink|{s1} challenges you to a drinking contest. Press F9 to accept.
@@ -162,8 +162,25 @@ _pose = [
   ("coop_pose_set", [
     (store_script_param, ":agent", 1), (store_script_param, ":anim", 2), (store_script_param, ":chan", 3),
     (store_script_param, ":hold", 4), (store_script_param, ":place", 5), (store_script_param, ":prop", 6),
+    # v61b: the server says every three seconds how somebody sits, for those who come later. Who sits like that already
+    # is left alone: told once more he stood on his seat for a moment and sat down again.
+    (assign, ":again", 0),
     (try_begin),
-      (agent_is_active, ":agent"),
+      (neg|multiplayer_is_server), (agent_is_active, ":agent"), (eq, ":hold", 1), (eq, ":place", 1),
+      (agent_slot_eq, ":agent", slot_agent_coop_act_hold, 1), (agent_slot_eq, ":agent", slot_agent_coop_placed, 1),
+      (agent_slot_eq, ":agent", slot_agent_coop_act_anim, ":anim"), (agent_slot_eq, ":agent", slot_agent_coop_act_chan, ":chan"),
+      (agent_slot_eq, ":agent", slot_agent_coop_act_prop, ":prop"),
+      (this_or_next|eq, ":anim", "anim_coop_sit"), (eq, ":anim", "anim_coop_ground"),
+      (set_fixed_point_multiplier, 100),
+      (agent_get_slot, ":x", ":agent", slot_agent_coop_act_x), (agent_get_slot, ":y", ":agent", slot_agent_coop_act_y), (agent_get_slot, ":z", ":agent", slot_agent_coop_act_z),
+      (init_position, pos52), (position_set_x, pos52, ":x"), (position_set_y, pos52, ":y"), (position_set_z, pos52, ":z"),
+      (get_distance_between_positions, ":far", pos51, pos52), (lt, ":far", 5),
+      (agent_get_bone_position, pos52, ":agent", hb_head, 1), (position_get_z, ":head", pos52), (agent_get_position, pos52, ":agent"), (position_get_z, ":z", pos52),
+      (val_sub, ":head", ":z"), (lt, ":head", 148), # he really sits (130), who stands has his head at 155 or more
+      (assign, ":again", 1),
+    (try_end),
+    (try_begin),
+      (eq, ":again", 0), (agent_is_active, ":agent"),
       (set_fixed_point_multiplier, 100),
       (assign, ":move", 0),
       (try_begin),
@@ -268,7 +285,11 @@ _pose = [
           (store_sub, ":turned", ":now_rot", ":rot"), (val_add, ":turned", 900), (val_mod, ":turned", 360), (val_sub, ":turned", 180),
           (init_position, pos51), (position_set_x, pos51, ":x"), (position_set_y, pos51, ":y"), (position_set_z, pos51, ":z"),
           (get_distance_between_positions, ":far", pos51, pos52),
-          (this_or_next|gt, ":far", 3), (neg|is_between, ":turned", -2, 3),
+          # COOP v54: allow wider deadband (8cm / 12deg) for casual sitting so WSE2 jitter doesn't twitch seated players
+          (assign, ":max_far", 8), (assign, ":max_rot", 12),
+          (try_begin), (agent_slot_eq, ":agent", slot_agent_coop_act, coop_act_role), (assign, ":max_far", 3), (assign, ":max_rot", 2), (try_end),
+          (store_sub, ":min_rot", 0, ":max_rot"), (val_add, ":max_rot", 1),
+          (this_or_next|gt, ":far", ":max_far"), (neg|is_between, ":turned", ":min_rot", ":max_rot"),
           (assign, ":set", 1),
         (try_end),
         (try_begin),
@@ -447,6 +468,7 @@ _acts = [
   ("coop_btl_act_request", [
     (store_script_param_1, ":player"),
     _get(":act", 4), _get(":times", 4),
+    (try_begin), (eq, ":act", coop_act_chess), (call_script, "script_coop_btl_chess_recv", ":player", ":times"), (try_end), # v55
     (try_begin),
       (eq, "$g_coop_btl_mode", 1), (eq, "$g_coop_btl_state", 1), (gt, "$g_coop_btl_dict", 0),
       (this_or_next|is_between, ":act", coop_act_toast, coop_act_press + 1), # v45
@@ -1197,8 +1219,12 @@ _client = [
 
   # Every frame of a shared scene.
   ("coop_client_act_keys", [
+    # v57: here they sit, eat, dance. The menu of orders opens when the key comes up, omit_key_once hides only that it went down.
+    (try_for_range, ":key", gk_order_1, gk_order_6 + 1), (game_key_set_disabled, ":key", 1), (try_end),
+    (game_key_set_disabled, gk_order_7, 1), (game_key_set_disabled, gk_order_8, 1),
     (try_begin),
       (eq, "$g_coop_btl_returning", 0), (eq, "$g_coop_film", 0), (eq, "$g_coop_con_phase", 0),
+      (eq, "$g_coop_ch_window", 0), # v55
       (neg|is_presentation_active, "prsnt_coop_dialog"), (neg|is_presentation_active, "prsnt_coop_loading"),
       (assign, ":act", -1),
       (try_begin), (key_clicked, key_f1), (assign, ":act", coop_act_sit),
@@ -1211,6 +1237,7 @@ _client = [
       (else_try), (key_clicked, key_f8), (assign, ":act", coop_act_wrestle),
       (else_try), (key_clicked, key_f9), (assign, ":act", coop_act_contest),
       (else_try), (key_clicked, key_h), (assign, ":act", coop_act_clap), # v46
+      (else_try), (key_clicked, key_f10), (call_script, "script_coop_client_chess_send", 0, 0, 0, 0), # v55
       (else_try), # he walks away: he gets up first
         (this_or_next|game_key_clicked, gk_move_forward), (this_or_next|game_key_clicked, gk_move_backward),
         (this_or_next|game_key_clicked, gk_move_left), (this_or_next|game_key_clicked, gk_move_right), (game_key_clicked, gk_jump),

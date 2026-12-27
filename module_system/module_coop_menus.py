@@ -82,7 +82,9 @@ _AND = {
   ("castle_outside", "town_sneak"): [(eq, "$g_coop_shut", 0)],
   ("simple_encounter", "encounter_leave"): [(party_slot_eq, "p_main_party", slot_party_coop_fled_hard, 0)], # v49: he ran from the battle
   ("simple_encounter", "encounter_retreat"): [(party_slot_eq, "p_main_party", slot_party_coop_fled_hard, 0)],
-  ("join_battle", "join_order_attack"): [(party_slot_eq, "$g_ally_party", slot_party_coop_battle, 0),
+  ("join_battle", "join_order_attack"): [(gt, "$g_ally_party", 0), (party_is_active, "$g_ally_party"),
+                                         (gt, "$g_enemy_party", 0), (party_is_active, "$g_enemy_party"),
+                                         (party_slot_eq, "$g_ally_party", slot_party_coop_battle, 0),
                                          (party_slot_eq, "$g_enemy_party", slot_party_coop_battle, 0)],
 }
 _ENCOUNTERS = ("pre_join", "join_battle", "simple_encounter")
@@ -185,6 +187,17 @@ _EXTRA = {
   "camp_action": [([], "Choose your banner.", coop_menu_do_banner, 0)],
   "camp": [([(is_between, "$supported_pretender", pretenders_begin, pretenders_end), (str_store_troop_name, s1, "$supported_pretender")],
             "Speak with {s1}.", coop_menu_do_server, coop_menu_act_claimant)],
+}
+
+# v57: a word with the guild master or the village elder without the walk through the scene, right below its door.
+_SPEAK = {
+  ("town", "town_center"): ("str_coop_v57_guild", [
+    (party_slot_eq, "$current_town", slot_party_type, spt_town), (party_slot_eq, "$current_town", slot_center_is_besieged_by, -1),
+    (this_or_next|eq, "$entry_to_town_forbidden", 0), (eq, "$sneaked_into_town", 1),
+    (party_slot_ge, "$current_town", slot_town_elder, 1)]),
+  ("village", "village_center"): ("str_coop_v57_elder", [
+    (party_slot_eq, "$current_town", slot_village_state, svs_normal), (neg|party_slot_ge, "$current_town", slot_village_infested_by_bandits, 1),
+    (party_slot_ge, "$current_town", slot_town_elder, 1)]),
 }
 
 _DROP_CALLS = frozenset("""music_set_situation_with_culture let_nearby_parties_join_current_battle
@@ -545,10 +558,17 @@ def coop_menu_scripts(all_scripts):
   for n in sorted(copied):
     out.append((renamed[n], convert(script_map[n])))
 
-  fresh = {"simple_encounter": [
-    (try_begin,), (eq, "$new_encounter", 1), (assign, "$g_player_surrenders", 0),
-    (party_is_active, "$g_encountered_party"),
-    (party_get_template_id, "$g_encountered_party_template", "$g_encountered_party"), (try_end,)]}
+  fresh = {
+    "simple_encounter": [
+      (try_begin,), (eq, "$new_encounter", 1), (assign, "$g_player_surrenders", 0),
+      (party_is_active, "$g_encountered_party"),
+      (party_get_template_id, "$g_encountered_party_template", "$g_encountered_party"), (try_end,)],
+    "join_battle": [
+      (try_begin,),
+      (this_or_next|le, "$g_ally_party", 0), (this_or_next|neg|party_is_active, "$g_ally_party"),
+      (this_or_next|le, "$g_enemy_party", 0), (neg|party_is_active, "$g_enemy_party"),
+      (assign, "$g_leave_encounter", 1), (assign, "$g_coop_mnu_next", -2), (try_end,)],
+  }
   entries, options, results = {}, {}, {}
   hidden = []
   for name in sorted(names, key=lambda n: menus[n][0]):
@@ -583,11 +603,22 @@ def coop_menu_scripts(all_scripts):
             results[e] = True
       if condition:
         out.append(("coop_mc_%d" % e, condition))
-      body += [(try_begin,)] + ([(call_script, "script_coop_mc_%d" % e)] if condition else []) + ([(party_slot_eq, "p_main_party", slot_party_coop_world_test_mode, 1)] if action == coop_menu_do_cheat else []) + [
+      body += [(try_begin,)] + ([(call_script, "script_coop_mc_%d" % e)] if condition else []) + ([(assign, ":cheat_ok", 0),
+        (try_begin,), (party_slot_eq, "p_main_party", slot_party_coop_world_test_mode, 1), (assign, ":cheat_ok", 1),
+        (else_try,), (eq, "$g_coop_rule_cheats", 2), (assign, ":cheat_ok", 1),
+        (else_try,), (eq, "$g_coop_rule_cheats", 1), (eq, "$g_coop_dlg_pp", "$g_coop_host_party"), (assign, ":cheat_ok", 1),
+        (try_end,), (eq, ":cheat_ok", 1)] if action == coop_menu_do_cheat else []) + [
         (call_script, "script_coop_dlg_prep"),
         (str_store_string, OS, "str_coop_mt_%d_%d" % (index, k)),
         (call_script, "script_coop_mnu_add_opt", e, action, arg),
         (try_end,)]
+      if len(option) != 4 and (name, option[0]) in _SPEAK:
+        # v57. In the tree itself, so that no script or string changes its number.
+        text, check = _SPEAK[name, option[0]]
+        spoken = index * _OPT + len(menu[5]) + len(_EXTRA.get(name, []))
+        results[spoken] = [(assign, "$g_coop_mnu_act", coop_menu_act_elder)]
+        body += [(try_begin,)] + convert(check, name) + [(call_script, "script_coop_dlg_prep"),
+          (str_store_string, OS, text), (call_script, "script_coop_mnu_add_opt", spoken, 0, 0), (try_end,)]
     if name == "camp_action":
       # Inline an extra option without moving any existing script or string IDs.
       body += [(try_begin,),
@@ -626,6 +657,79 @@ def coop_menu_scripts(all_scripts):
         (str_store_string, OS, "str_coop_v39_friends"),
         (call_script, "script_coop_mnu_add_opt", index * _OPT + len(menu[5]) + len(_EXTRA.get(name, [])) + 2, coop_menu_do_friends, 0),
         (try_end,)]
+      # COOP v54: Host-only in-game time control options inside Camp menu (in addition to Ctrl+P / Ctrl+- / Ctrl++ / Ctrl+0)
+      e_pause = index * _OPT + len(menu[5]) + len(_EXTRA.get(name, [])) + 3
+      e_speed = index * _OPT + len(menu[5]) + len(_EXTRA.get(name, [])) + 4
+      results[e_pause] = [
+        (try_begin,),
+          (eq, "$g_coop_dlg_pp", "$g_coop_host_party"),
+          (eq, "$g_coop_world_activated", 1),
+          (try_begin,),
+            (eq, "$g_coop_world_paused", 0),
+            (assign, "$g_coop_world_paused", 1),
+            (get_campaign_time, "$g_coop_pause_time"),
+            (set_fixed_point_multiplier, 100),
+            (try_for_parties, ":pp"),
+              (gt, ":pp", 0), (party_is_active, ":pp"),
+              (neg|is_between, ":pp", centers_begin, centers_end),
+              (party_get_position, pos61, ":pp"),
+              (position_get_x, ":px", pos61), (position_get_y, ":py", pos61),
+              (party_set_slot, ":pp", slot_party_coop_pause_x, ":px"),
+              (party_set_slot, ":pp", slot_party_coop_pause_y, ":py"),
+            (try_end,),
+            (str_store_string, s60, "@[COOP] PAUSE_STATE: 1"),
+            (call_script, "script_coop_server_log"),
+            (str_store_string, s61, "@[TIME] The host paused the campaign map."),
+          (else_try,),
+            (assign, "$g_coop_world_paused", 0),
+            (get_campaign_time, "$g_coop_time_last"),
+            (assign, "$g_coop_time_rem", 0),
+            (str_store_string, s60, "@[COOP] PAUSE_STATE: 0"),
+            (call_script, "script_coop_server_log"),
+            (str_store_string, s61, "@[TIME] The host resumed the campaign map."),
+          (try_end,),
+          (try_for_players, ":pl", 1), (player_is_active, ":pl"), (call_script, "script_coop_server_notice", ":pl"), (try_end,),
+        (try_end,),
+        (assign, "$g_coop_mnu_jump", index),
+      ]
+      results[e_speed] = [
+        (try_begin,),
+          (eq, "$g_coop_dlg_pp", "$g_coop_host_party"),
+          (eq, "$g_coop_world_activated", 1),
+          (assign, ":spd", "$g_coop_rule_time_speed"),
+          (try_begin,), (le, ":spd", 0), (assign, ":spd", 100), (try_end,),
+          (val_add, ":spd", 50),
+          (try_begin,), (gt, ":spd", 200), (assign, ":spd", 50), (try_end,),
+          (assign, "$g_coop_rule_time_speed", ":spd"),
+          (get_campaign_time, "$g_coop_time_last"),
+          (assign, "$g_coop_time_rem", 0),
+          (assign, reg1, ":spd"),
+          (str_store_string, s60, "@[COOP] TIME_SPEED: {reg1}"),
+          (call_script, "script_coop_server_log"),
+          (str_store_string, s61, "@[TIME] The calendar runs at {reg1}%. The parties keep their pace."),
+          (try_for_players, ":pl", 1), (player_is_active, ":pl"), (call_script, "script_coop_server_notice", ":pl"), (try_end,),
+        (try_end,),
+        (assign, "$g_coop_mnu_jump", index),
+      ]
+      body += [
+        (try_begin,),
+          (eq, "$g_coop_dlg_pp", "$g_coop_host_party"),
+          (try_begin,),
+            (eq, "$g_coop_world_paused", 1),
+            (str_store_string, OS, "@Host: Resume campaign map (Ctrl+P)."),
+          (else_try,),
+            (str_store_string, OS, "@Host: Pause campaign map (Ctrl+P)."),
+          (try_end,),
+          (call_script, "script_coop_mnu_add_opt", e_pause, 0, 0),
+          (assign, ":cur_spd", "$g_coop_rule_time_speed"),
+          (try_begin,), (le, ":cur_spd", 0), (assign, ":cur_spd", 100), (try_end,),
+          (store_add, ":nxt_spd", ":cur_spd", 50),
+          (try_begin,), (gt, ":nxt_spd", 200), (assign, ":nxt_spd", 50), (try_end,),
+          (assign, reg1, ":cur_spd"), (assign, reg2, ":nxt_spd"),
+          (str_store_string, OS, "@Host: Calendar speed {reg1}% -> {reg2}% (Ctrl+-/+)."),
+          (call_script, "script_coop_mnu_add_opt", e_speed, 0, 0),
+        (try_end,),
+      ]
     if name == "town":
       # v39. The chest of the place, for its lord.
       body += [(try_begin,),
@@ -769,6 +873,14 @@ def _bridge_scripts(a, menus):
             (val_add, ":left", 1),
           (try_end,),
         (try_end,),
+      (try_end,),
+      # COOP v54: if village plunder generation produced zero items, fall back to direct raid goods so raids always drop loot
+      (try_begin,),
+        (eq, ":took", 0), (eq, ":left", 0),
+        (eq, ":from", "trp_temp_troop"),
+        (is_between, "$current_town", villages_begin, villages_end),
+        (call_script, "script_coop_raid_loot_goods", "$g_coop_dlg_pt", "$current_town"),
+        (assign, ":took", reg0),
       (try_end,),
       (assign, reg58, ":took"), (assign, reg59, ":left"),
       (str_store_string, MS, "@Items added to your bags: {reg58}. No room for: {reg59}."),
@@ -1179,10 +1291,18 @@ def _bridge_scripts(a, menus):
         (neg|is_between, ":target", centers_begin, centers_end),
         (party_is_active, ":target"),
         (neg|party_slot_eq, ":target", slot_party_type, spt_cattle_herd),
-        (call_script, "script_coop_server_map_interact_end", ":pp", 0),
-        (store_application_time, ":ms"),
-        (val_add, ":ms", coop_battle_escape_ms),
-        (party_set_slot, ":pp", slot_party_coop_interact_cd, ":ms"),
+        # coop_note_open targets the player's own party. Only delay the next letter.
+        (try_begin,),
+          (eq, ":target", ":pp"),
+          (store_application_time, ":ms"),
+          (val_add, ":ms", coop_note_interval_ms),
+          (player_set_slot, ":player", slot_player_coop_next_note_ms, ":ms"),
+        (else_try,),
+          (call_script, "script_coop_server_map_interact_end", ":pp", 0),
+          (store_application_time, ":ms"),
+          (val_add, ":ms", coop_battle_escape_ms),
+          (party_set_slot, ":pp", slot_party_coop_interact_cd, ":ms"),
+        (try_end,),
       (try_end,),
       (try_begin,),
         (this_or_next|party_slot_ge, ":pp", slot_party_coop_mnu_active, 1),
@@ -1973,6 +2093,7 @@ coop_menu_client_scripts = [
         (assign, "$g_coop_resting", 0),
         (assign, "$g_coop_load_close", 1),
         (call_script, "script_coop_client_nm_show"),
+        (try_begin), (eq, "$g_coop_give_open", 1), (jump_to_menu, "mnu_coop_give"), (try_end), # v53: the lord of the hall waits for his men
       (else_try),
         (eq, ":kind", coop_menu_msg_close),
         (assign, ":was", "$g_coop_nm_active"),
@@ -2030,6 +2151,7 @@ coop_menu_client_scripts = [
   ]),
   ("coop_client_nm_pick", [
     (store_script_param_1, ":idx"),
+    (call_script, "script_coop_client_window_flush"), # v53: a scene takes him as the server knows him, afterwards he is locked
     (try_begin),
       (eq, "$g_coop_nm_active", 1),
       (ge, "$g_coop_nm_serial", 0),

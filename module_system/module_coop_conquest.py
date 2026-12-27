@@ -106,6 +106,7 @@ coop_packageb_scripts = [
 
   # New world and every load. Moves old saves to one faction per player.
   ("coop_server_fix_factions", [
+    (call_script, "script_coop_faction_rows_move"), # v56, first
     (try_for_range, ":kingdom", kingdoms_begin, kingdoms_end),
       (set_relation, "fac_neutral", ":kingdom", 0),
       (set_relation, "fac_player_faction", ":kingdom", 0),
@@ -119,6 +120,34 @@ coop_packageb_scripts = [
     (try_for_range, ":kingdom", coop_kingdoms_begin, coop_kingdoms_end),
       (faction_get_slot, ":color", ":kingdom", slot_faction_coop_color),
       (gt, ":color", 0), (faction_set_color, ":kingdom", ":color"),
+    (try_end),
+    # COOP v54: unallocated/unfounded player kingdoms default to 0 (sfs_active) in Warband; force them inactive so
+    # ghost "Player Kingdom 4..16" entries never appear in Notes/Factions or skew ST[76] active-faction counts.
+    (store_add, ":trp_end", "trp_coop_player_00", coop_max_players),
+    (try_for_range, ":kingdom", coop_kingdoms_begin, coop_kingdoms_end),
+      (assign, ":founded", 0),
+      (faction_get_slot, ":owner", ":kingdom", slot_faction_coop_owner_troop),
+      (try_begin),
+        (is_between, ":owner", "trp_coop_player_00", ":trp_end"),
+        (faction_slot_eq, ":kingdom", slot_faction_state, sfs_active),
+        (try_begin),
+          (troop_slot_eq, ":owner", slot_troop_coop_kingdom, ":kingdom"),
+          (assign, ":founded", 1),
+        (else_try),
+          (try_for_range, ":center", centers_begin, centers_end),
+            (eq, ":founded", 0),
+            (store_faction_of_party, ":cfac", ":center"),
+            (eq, ":cfac", ":kingdom"),
+            (assign, ":founded", 1),
+          (try_end),
+        (try_end),
+      (try_end),
+      (try_begin),
+        (eq, ":founded", 0),
+        (faction_set_slot, ":kingdom", slot_faction_state, sfs_inactive),
+        (faction_set_slot, ":kingdom", slot_faction_leader, -1),
+        (faction_set_note_available, ":kingdom", 0),
+      (try_end),
     (try_end),
     # Native factions start neutral. Migrate the former co-op default once.
     (try_begin),
@@ -201,6 +230,7 @@ coop_packageb_scripts = [
   # Names of the player kingdoms that exist. INPUT: player
   ("coop_server_send_kingdom_names", [
     (store_script_param, ":player", 1),
+    (call_script, "script_coop_chaos_names", ":player"), # v56
     (try_for_range, ":kingdom", coop_kingdoms_begin, coop_kingdoms_end),
       (faction_slot_eq, ":kingdom", slot_faction_coop_name_set, 1),
       (str_store_faction_name, s55, ":kingdom"),

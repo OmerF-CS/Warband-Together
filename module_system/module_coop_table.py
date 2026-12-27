@@ -21,7 +21,7 @@ KIND, OTHER, OK, GOLD = 7100, 7101, 7102, 7103
 GIVE, TAKE = 7110, 7210         # 24 rows of kind + 1, key, id, amount
 _MAX = 24
 TRADE, SPOILS, LORD, DUNGEON = 1, 2, 3, 4
-GOODS, MEN, CAPTIVES = 0, 1, 2
+GOODS, MEN, CAPTIVES, FIEF = 0, 1, 2, 3 # v55: id of a fief = the place
 _FIRST = ek_food + 1
 _END = [(store_add, ":end", "p_coop_player_00", coop_max_players)]
 
@@ -84,7 +84,7 @@ coop_table_scripts = [
       (party_slot_eq, ":other", slot_party_type, spt_kingdom_hero_party),
       (party_slot_eq, ":other", slot_party_coop_battle, 0),
       (store_faction_of_party, ":a", ":party"), (store_faction_of_party, ":b", ":other"), (eq, ":a", ":b"),
-      (store_distance_to_party_from_party, ":distance", ":party", ":other"), (le, ":distance", 5),
+      (store_distance_to_party_from_party, ":distance", ":party", ":other"), (le, ":distance", 3),
       (assign, ":there", ":other"), (assign, ":ok", 1),
     (else_try),
       (eq, ":kind", DUNGEON),
@@ -116,6 +116,10 @@ coop_table_scripts = [
       (eq, ":what", CAPTIVES),
       (gt, ":id", 0),
       (party_count_prisoners_of_type, ":have", ":party", ":id"),
+    (else_try),
+      (eq, ":what", FIEF), (gt, ":troop", 0),
+      (call_script, "script_cf_coop_fief_free", ":id", ":troop"),
+      (assign, ":have", 1),
     (try_end),
     (assign, reg0, ":have"),
   ]),
@@ -314,6 +318,10 @@ coop_table_scripts = [
         (val_sub, ":other", 1),
         (try_begin),
           (eq, ":all", 1), (assign, ":fresh", 15),
+          (try_begin), # v55, first: the list has an end
+            (call_script, "script_cf_coop_fief_pair", ":troop", ":who"),
+            (call_script, "script_coop_fief_rows", 0, ":troop"), (call_script, "script_coop_fief_rows", 1, ":who"),
+          (try_end),
           (call_script, "script_coop_table_own", 0, ":party", ":troop", 1, 1, 1),
           (call_script, "script_coop_table_own", 1, ":there", ":who", 1, 1, 1),
         (try_end),
@@ -529,6 +537,12 @@ coop_table_scripts = [
             (call_script, "script_coop_table_stock", ":there", 0, ":what", ":key", ":id"), (assign, ":stock", reg0),
           (try_end),
           (this_or_next|neq, ":kind", LORD), (neq, ":what", GOODS),
+          (try_begin), # v55
+            (eq, ":what", FIEF), (gt, ":stock", 0),
+            (assign, ":stock", 0), (eq, ":kind", TRADE),
+            (call_script, "script_cf_coop_fief_pair", ":troop", ":who"),
+            (assign, ":stock", 1),
+          (try_end),
           (call_script, "script_coop_table_change", ":holder", ":base", ":what", ":key", ":id", ":amount", ":stock"),
           (assign, ":changed", reg0),
         (else_try),
@@ -572,18 +586,20 @@ coop_table_scripts = [
   # Is everything he offers still his? OUTPUT: reg0 = 1, reg1 goods, reg2 soldiers, reg3 prisoners
   ("coop_table_count", [
     (store_script_param, ":player", 1), (store_script_param, ":party", 2), (store_script_param, ":troop", 3),
-    (assign, ":fine", 1), (assign, ":goods", 0), (assign, ":men", 0), (assign, ":captives", 0), (assign, ":worn", 0),
+    (assign, ":fine", 1), (assign, ":goods", 0), (assign, ":men", 0), (assign, ":captives", 0), (assign, ":worn", 0), (assign, ":fiefs", 0),
   ] + _rows(":player", GIVE, [
       (call_script, "script_coop_table_stock", ":party", ":troop", ":what", ":key", ":id"),
       (try_begin), (lt, reg0, ":amount"), (assign, ":fine", 0), (try_end),
       (try_begin), (eq, ":what", GOODS), (val_add, ":goods", 1), (try_begin), (lt, ":key", ek_food), (val_add, ":worn", 1), (try_end),
       (else_try), (eq, ":what", MEN), (val_add, ":men", ":amount"),
+      (else_try), (eq, ":what", FIEF), (val_add, ":fiefs", 1),
       (else_try), (val_add, ":captives", ":amount"), (try_end),
   ]) + [
     (player_get_slot, ":gold", ":player", GOLD), (store_troop_gold, ":purse", ":troop"),
     (try_begin), (lt, ":purse", ":gold"), (assign, ":fine", 0), (try_end),
     (assign, reg0, ":fine"), (assign, reg1, ":goods"), (assign, reg2, ":men"), (assign, reg3, ":captives"),
     (store_sub, reg4, ":goods", ":worn"), # places that become free in his bags
+    (assign, reg5, ":fiefs"),
   ]),
 
   # Goods leave his bags. INPUT: player, troop, first slot of the buffer. OUTPUT: reg0 = rows
@@ -642,9 +658,12 @@ coop_table_scripts = [
     (try_begin),
       (call_script, "script_cf_coop_table_valid", ":a"),
       (call_script, "script_coop_table_count", ":a", ":pa", ":ta"), (eq, reg0, 1),
-      (assign, ":ga", reg1), (assign, ":ma", reg2), (assign, ":ca", reg3), (assign, ":fa", reg4),
+      (assign, ":ga", reg1), (assign, ":ma", reg2), (assign, ":ca", reg3), (assign, ":fa", reg4), (assign, ":fiefs", reg5),
       (call_script, "script_coop_table_count", ":b", ":pb", ":tb"), (eq, reg0, 1),
-      (assign, ":gb", reg1), (assign, ":mb", reg2), (assign, ":cb", reg3), (assign, ":fb", reg4),
+      (assign, ":gb", reg1), (assign, ":mb", reg2), (assign, ":cb", reg3), (assign, ":fb", reg4), (val_add, ":fiefs", reg5),
+      (assign, ":vassals", 1), # v55: one of them may have left the king since then
+      (try_begin), (gt, ":fiefs", 0), (assign, ":vassals", 0), (call_script, "script_cf_coop_fief_pair", ":ta", ":tb"), (assign, ":vassals", 1), (try_end),
+      (eq, ":vassals", 1),
       (player_get_slot, ":gold_a", ":a", GOLD), (player_get_slot, ":gold_b", ":b", GOLD),
       (assign, ":why", "str_coop_tb_room"),
       (store_free_inventory_capacity, ":room", ":ta"), (val_add, ":room", ":fa"), (ge, ":room", ":gb"),
@@ -671,6 +690,7 @@ coop_table_scripts = [
       (call_script, "script_coop_table_pack", ":ta", _AWAY + 200, ":nb"),
       (call_script, "script_coop_table_march", ":a", GIVE, ":pa", ":pb"),
       (call_script, "script_coop_table_march", ":b", GIVE, ":pb", ":pa"),
+      (try_begin), (gt, ":fiefs", 0), (call_script, "script_coop_fief_march", ":a", ":ta", ":tb"), (call_script, "script_coop_fief_march", ":b", ":tb", ":ta"), (try_end),
       (try_begin), (gt, ":gold_a", 0), (troop_remove_gold, ":ta", ":gold_a"), (troop_add_gold, ":tb", ":gold_a"), (try_end),
       (try_begin), (gt, ":gold_b", 0), (troop_remove_gold, ":tb", ":gold_b"), (troop_add_gold, ":ta", ":gold_b"), (try_end),
       (party_set_slot, ":pa", slot_party_coop_market_applied, ":sa"), (party_set_slot, ":pb", slot_party_coop_market_applied, ":sb"),
@@ -866,6 +886,11 @@ coop_table_scripts = [
       (try_begin), (gt, reg1, 1), (str_store_string, s1, "@{s1} ({reg1})"), (try_end),
       (try_begin), (eq, "$g_coop_tb_kind", TRADE), (lt, ":key", ek_food), (str_store_string, s1, "str_coop_v50_worn"), (try_end),
     (else_try),
+      (eq, ":what", FIEF), (str_store_party_name, s1, ":id"),
+      (try_begin), (is_between, ":id", towns_begin, towns_end), (str_store_string, s1, "str_coop_v55_town"),
+      (else_try), (is_between, ":id", castles_begin, castles_end), (str_store_string, s1, "str_coop_v55_castle"),
+      (else_try), (str_store_string, s1, "str_coop_v55_village"), (try_end),
+    (else_try),
       (str_store_troop_name, s1, ":id"), (str_store_string, s1, "@{s1} x{reg1}"),
     (try_end),
     (try_begin),
@@ -983,21 +1008,31 @@ coop_table_presentations = [
     + _text(s54, 350, 625, 1000, 0xFFFFDA91) + _text(s55, 350, 345, 1000, 0xFFFFDA91) + [
       (assign, ":c0", 0xFFB8A98A), (assign, ":c1", 0xFFB8A98A), (assign, ":c2", 0xFFB8A98A),
       (try_begin), (eq, "$g_coop_tb_tab", GOODS), (assign, ":c0", 0xFFFFE680),
-      (else_try), (eq, "$g_coop_tb_tab", MEN), (assign, ":c1", 0xFFFFE680), (else_try), (assign, ":c2", 0xFFFFE680), (try_end),
-      (assign, "$g_coop_tb_t0", -1), (assign, "$g_coop_tb_t1", -1),
+      (else_try), (eq, "$g_coop_tb_tab", MEN), (assign, ":c1", 0xFFFFE680), (else_try), (eq, "$g_coop_tb_tab", CAPTIVES), (assign, ":c2", 0xFFFFE680), (try_end),
+      (assign, "$g_coop_tb_t0", -1), (assign, "$g_coop_tb_t1", -1), (assign, "$g_coop_tb_t3", -1),
+      (assign, ":x0", 380), (assign, ":x1", 470), (assign, ":x2", 570),
+      (try_begin), # v55: a trade has a fourth page
+        (eq, "$g_coop_tb_kind", TRADE), (assign, ":x0", 250), (assign, ":x1", 370), (assign, ":x2", 490),
+        (assign, ":c3", 0xFFB8A98A), (try_begin), (eq, "$g_coop_tb_tab", FIEF), (assign, ":c3", 0xFFFFE680), (try_end),
+  ] + _small("$g_coop_tb_t3", "str_coop_v55_lands", 610, 662, ":c3") + [
+      (try_end),
       (try_begin), (lt, "$g_coop_tb_kind", LORD),
-  ] + _small("$g_coop_tb_t0", "str_coop_tb_goods", 380, 662, ":c0") + [
+  ] + _small("$g_coop_tb_t0", "str_coop_tb_goods", ":x0", 662, ":c0") + [
       (try_end),
       (try_begin), (neq, "$g_coop_tb_kind", DUNGEON),
-  ] + _small("$g_coop_tb_t1", "str_coop_tb_soldiers", 470, 662, ":c1") + [
+  ] + _small("$g_coop_tb_t1", "str_coop_tb_soldiers", ":x1", 662, ":c1") + [
       (try_end),
-  ] + _small("$g_coop_tb_t2", "str_coop_tb_captives", 570, 662, ":c2")
+  ] + _small("$g_coop_tb_t2", "str_coop_tb_captives", ":x2", 662, ":c2")
     + _list(0, 30, 595, LONG, "$g_coop_tb_left") + _list(1, 680, 595, LONG, "$g_coop_tb_right")
     + _list(2, 350, 595, SHORT, 0) + _list(3, 350, 317, SHORT, 0)
     + _small("$g_coop_tb_l0", "@<<", 30, 98) + _small("$g_coop_tb_l1", "@>>", 290, 98)
     + _small("$g_coop_tb_r0", "@<<", 680, 98) + _small("$g_coop_tb_r1", "@>>", 940, 98) + [
       (assign, reg1, "$g_coop_tb_bag"), (assign, reg2, "$g_coop_tb_men"), (assign, reg3, "$g_coop_tb_cells"), (assign, reg4, "$g_coop_tb_purse"),
+      (try_begin), (eq, "$g_coop_tb_tab", FIEF),
+  ] + _text("str_coop_v55_lands_why", 500, 68, 750, 0xFFFFDA91, tf_with_outline | tf_center_justify) + [
+      (else_try),
   ] + _text("str_coop_tb_free", 500, 68, 800, 0xFFCFC4AC, tf_with_outline | tf_center_justify) + [
+      (try_end),
       (try_begin),
         (eq, "$g_coop_tb_kind", TRADE),
         (assign, reg1, "$g_coop_tb_gold"), (assign, reg2, "$g_coop_tb_his_gold"),
@@ -1028,7 +1063,8 @@ coop_table_presentations = [
         (assign, ":tab", -1),
         (try_begin), (eq, ":object", "$g_coop_tb_t0"), (assign, ":tab", GOODS),
         (else_try), (eq, ":object", "$g_coop_tb_t1"), (assign, ":tab", MEN),
-        (else_try), (eq, ":object", "$g_coop_tb_t2"), (assign, ":tab", CAPTIVES), (try_end),
+        (else_try), (eq, ":object", "$g_coop_tb_t2"), (assign, ":tab", CAPTIVES),
+        (else_try), (eq, ":object", "$g_coop_tb_t3"), (assign, ":tab", FIEF), (try_end),
         (ge, ":tab", 0),
         (assign, "$g_coop_tb_tab", ":tab"), (assign, "$g_coop_tb_left", 0), (assign, "$g_coop_tb_right", 0),
   ] + _REDRAW + [i for name, var, step, which in (("l0", "left", -LONG, 0), ("l1", "left", LONG, 0), ("r0", "right", -LONG, 1), ("r1", "right", LONG, 1))

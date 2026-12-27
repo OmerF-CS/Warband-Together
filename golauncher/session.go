@@ -116,7 +116,17 @@ var (
 	maskSteam = regexp.MustCompile(`\b7656\d{13}\b`)
 	maskUID   = regexp.MustCompile(`(?i)\buid[ =:_]*\d+`)
 	maskHome  = regexp.MustCompile(`(?i)[A-Z]:\\Users\\[^\\"\r\n]+`)
-	findName  = regexp.MustCompile(`KATILDI: .*?\bad=(.+?), uid[ =]`)
+	// Where the servers write who somebody is. Since v46 this is the name of his character, not that of his account.
+	findNames = []*regexp.Regexp{
+		regexp.MustCompile(`KATILDI: .*?\bad=(.+?), uid[ =]`),
+		regexp.MustCompile(`\[COOP\]   -> #\d+ (.+?) \[ip=`),
+		regexp.MustCompile(`oyuncu #\d+ \((.+?), uid=`),
+		regexp.MustCompile(`player[_ ]no=\d+ \((.+?)\)`),
+		regexp.MustCompile(`KARAKTER: .*?\) ad=(.+?) gecerli=`),
+		regexp.MustCompile(`Oyuncu dogdu: #\d+ \((.+?)\) taraf=`),
+		regexp.MustCompile(`ARENA DUELLO: (.+?) - (.+?) silah=`),
+		regexp.MustCompile(`KICK[_ ]LISTE[_ ]ZAMAN[_ ]ASIMI: (.+?) \(uid=`),
+	}
 )
 
 // masker replaces everything that identifies a person. The same player keeps the same label.
@@ -139,8 +149,12 @@ func (m *masker) addName(name string) {
 }
 
 func (m *masker) learn(data []byte) {
-	for _, found := range findName.FindAllSubmatch(data, -1) {
-		m.addName(string(found[1]))
+	for _, form := range findNames {
+		for _, found := range form.FindAllSubmatch(data, -1) {
+			for _, name := range found[1:] {
+				m.addName(string(name))
+			}
+		}
 	}
 }
 
@@ -285,6 +299,23 @@ const (
 	oldLogDir      = "eski"
 	oldLogSessions = 10
 )
+
+// WSE2 opens the configured log directly. A fresh install has no earlier log to archive.
+func prepareServerLogs(root string) error {
+	dir := filepath.Join(root, "Logs")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	probe, err := os.CreateTemp(dir, ".coop-write-*")
+	if err != nil {
+		return err
+	}
+	if err := probe.Close(); err != nil {
+		os.Remove(probe.Name())
+		return err
+	}
+	return os.Remove(probe.Name())
+}
 
 // archiveLogs moves the logs of the last room out of the way: a starting server overwrites its own log.
 // The time of the last line names the copy. The files of the last oldLogSessions rooms are kept.

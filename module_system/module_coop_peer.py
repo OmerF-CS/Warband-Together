@@ -1083,7 +1083,7 @@ coop_peer_membership_scripts = [
       (slot_troop_coop_dlg_tparty, ":old_target"), (slot_troop_coop_dlg_ctx, ":old_ctx"),
       (slot_troop_coop_dlg_center, ":old_center"))] + [
       (eq, ":changed", 1),
-      (try_begin), (eq, ":join", 3), (call_script, "script_coop_realm_joined", ":actor", ":old_realm", ":fac"), (try_end),
+      (try_begin), (eq, ":join", 3), (eq, "$g_coop_realm_handoff_done", 0), (call_script, "script_coop_realm_joined", ":actor", ":old_realm", ":fac"), (try_end),
       (call_script, "script_coop_server_autosave"),
       (str_store_string, s61, "str_coop_profile_membership_done"),
       (call_script, "script_coop_server_notice", ":applicant"),

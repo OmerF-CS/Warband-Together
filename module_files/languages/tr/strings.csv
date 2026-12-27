@@ -3448,7 +3448,7 @@ str_coop_v44_feast|Bu salonda ziyafet var. Ye, iç, dans et!
 str_coop_v44_wedding|[DÜĞÜN] {s55} ile {s56} evleniyor! Yer: {s57}. Herkes davetli, yola çıkın. {s55} {reg1} saat içinde kale salonuna girince tören başlar.
 str_coop_v44_ceremony|[DÜĞÜN] {s55} kiliseye girdi. Yer: {s57}. Tören yaklaşık bir dakika sonra başlıyor, hemen oradaki kale salonuna girin.
 str_coop_v44_end|coop_v44_end
-str_coop_v44_keys_2|Yanında biri varken: F7: birlikte kadeh kaldır. F8: bilek güreşi. F9: içki yarışı.
+str_coop_v44_keys_2|Yanında biri varken: F7: birlikte kadeh kaldır. F8: bilek güreşi. F9: içki yarışı. F10: satranç.
 str_coop_v44_ask_toast|{s1} sana kadeh kaldırıyor. Birlikte içmek için F7'ye bas.
 str_coop_v44_ask_wrestle|{s1} seninle bilek güreşi yapmak istiyor. Kabul etmek için F8'e bas.
 str_coop_v44_ask_drink|{s1} seni içki yarışına çağırıyor. Kabul etmek için F9'a bas.
@@ -3504,3 +3504,92 @@ str_coop_mt_1016|Savaşa sırtını döndün ama {s1} seni bırakmıyor. Senin t
 str_coop_mt_1016_0|Savaşa geri dön.
 str_coop_mt_1016_1|Teslim ol.
 str_coop_v50_worn|{s1} (üstünde)
+str_coop_v55_lands|Topraklar
+str_coop_v55_town|{s1} (şehir)
+str_coop_v55_castle|{s1} (kale ve köyü)
+str_coop_v55_village|{s1} (köy)
+str_coop_v55_lands_why|Aynı krallığa yeminli iki kişi toprak takas edebilir. Kuşatma ve yağma sırasında olmaz. Kralın sarayı verilmez.
+str_coop_v55_land_given|{s2}, takasta {s1} toprağını {s3} oyuncusuna verdi.
+str_coop_v55_nobody|Satranç için yakında kimse yok. Başka bir oyuncunun yanına git.
+str_coop_v55_busy|{s1} şu an meşgul.
+str_coop_v55_poor|İkinizden birinin o kadar parası yok.
+str_coop_v55_asked|{s1} oyuncusunu satranca çağırdın. Cevap bekleniyor.
+str_coop_v55_ask|{s1} seni {reg1} dinarına satranca çağırıyor. Kabul etmek için F10'a bas.
+str_coop_v55_ask_free|{s1} seni satranca çağırıyor. Kabul etmek için F10'a bas.
+str_coop_v55_won|{s1}, satrançta {s2} oyuncusunu yendi!
+str_coop_v55_won_stake|{s1}, satrançta {s2} oyuncusunu yendi ve {reg1} dinarlık bahsi kazandı!
+str_coop_v55_draw|{s1} ile {s2} arasındaki satranç berabere bitti.
+str_coop_v55_title|{s1} ile satranç
+str_coop_v55_stake_ask|Nesine oynuyorsunuz?
+str_coop_v55_friendly|Bahissiz
+str_coop_v55_stake|{reg1} dinar
+str_coop_v55_white|Beyaz: {s1}
+str_coop_v55_black|Siyah: {s2}
+str_coop_v55_your_move|Sıra sende
+str_coop_v55_thinks|{s1} düşünüyor
+str_coop_v55_check|Şah!
+str_coop_v55_clock|Bu hamle için süre: {reg1}
+str_coop_v55_help|Önce taşına, sonra gideceği kareye tıkla.
+str_coop_v55_looks_on|Oyunu izliyorsun.
+str_coop_v55_becomes|Piyonun ne olsun?
+str_coop_v55_queen|Vezir
+str_coop_v55_rook|Kale
+str_coop_v55_bishop|Fil
+str_coop_v55_knight|At
+str_coop_v55_give_up|Pes et
+str_coop_v55_sure|Çıkarsan oyunu kaybedersin. Bir daha bas.
+str_coop_v55_you_won|Kazandın!
+str_coop_v55_you_lost|Kaybettin.
+str_coop_v55_he_won|{s1} kazandı!
+str_coop_v55_is_draw|Berabere
+str_coop_v55_why_0|Mat.
+str_coop_v55_why_1|Bir taraf pes etti ya da ayrıldı.
+str_coop_v55_why_2|Süre doldu.
+str_coop_v55_why_3|Pat.
+str_coop_v55_why_4|Aynı konum üç kez oluştu.
+str_coop_v55_why_5|Elli hamledir taş alınmadı, piyon oynamadı.
+str_coop_v55_why_6|Artık kimse kazanamaz.
+str_coop_v56_realm|{s1} Krallığı
+str_coop_v56_king|Kral {s0}
+str_coop_v56_queen|Kraliçe {s0}
+str_back|Geri
+str_coop_mt_108_36|Kuşatanlara teslim ol.
+str_coop_mt_1013_1|Geri dön.
+str_coop_mt_1014_0|Devam et...
+str_coop_mt_1015_0|Teslim ol.
+str_coop_mt_1015_1|Geri dön.
+str_coop_v57_guild|Lonca başkanıyla konuş.
+str_coop_v57_elder|Köy muhtarıyla konuş.
+str_coop_v58_ask_friend|Kimin yanında başlayacaksın?
+str_coop_v58_ask_king|Kimin tahtına geçeceksin?
+str_coop_v58_ask_realm|Hangi krallıkta lord olacaksın?
+str_coop_v58_ask_lord|Kimin yerini alacaksın?
+str_coop_v58_friend|{s3}   Asker: {reg3}
+str_coop_v58_king|{s3}, {s4}
+str_coop_v58_realm|Şehir ve kale: {reg1}   Köy: {reg2}   Lord: {reg3}
+str_coop_v58_lord|Şehir ve kale: {reg1}   Köy: {reg2}   Asker: {reg3}   Nam: {reg4}
+str_coop_v58_captive|Esir düşmüş.
+str_coop_v58_landless|Toprağı yok.
+str_coop_v58_fights|Şu anda savaşta.
+str_coop_v58_claimed|Bu taht için isyancılar savaşıyor.
+str_coop_v58_gone|Bu yer dolu.
+str_coop_v58_wait|Bir saniye...
+str_coop_v58_nobody|Seçilecek kimse yok.
+str_coop_v58_up|Önceki
+str_coop_v58_down|Sonraki
+str_coop_v58_back|Geri
+str_coop_v58_again|Bu yer artık boş değil. Yeniden seç.
+str_coop_v58_beside|{s1}, maceran {s3} yanında başlıyor!
+str_coop_v58_crowned|{s1} tahta geçti. {s3} artık yeni bir hükümdara sahip.
+str_coop_v58_sworn|{s1}, {s2} adlı lordun yerini aldı. {s3} artık yeni bir lorda sahip.
+str_coop_v59_siege_waits|{s55} bağlantısını kaybetti. {s56} kuşatması iki dakika daha sürecek.
+str_coop_v59_siege_heir|{s56} kuşatmasını artık {s55} yönetiyor.
+str_coop_v59_rides|({s1} ile birlikte)
+str_coop_v59_goods|Mallarını göster bakalım.
+str_coop_v59_no_trade|Kervan şu anda seninle ticaret yapmıyor.
+str_coop_v60_waiting|Bu dünyanın on altı yeri de dolu. Karakterin güvende ve seni bekliyor, daha sonra tekrar dene.
+str_coop_v61_runs|{s1} harita hızını {reg1}x yaptı.
+str_coop_v61_stops|{s1} haritayı durdurdu.
+str_coop_v61_back|{s1} savaşta ya da bir sahnede, harita yeniden normal hızda ilerliyor.
+str_coop_v61_busy|{s1} savaşta ya da bir sahnedeyken harita hızlandırılamaz.
+str_coop_v61_host|Harita hızını yalnızca bu dünyayı kuran oyuncu değiştirebilir.

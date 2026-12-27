@@ -189,6 +189,8 @@ def coop_v40_scripts():
       (store_script_param_1, ":pick"),
       (assign, ":what", "$g_coop_dlg_rep"),
       (try_begin),
+        (eq, ":pick", coop_talk_pick_caravan), (assign, "$g_coop_talk_window", coop_talk_win_caravan), # v59
+      (else_try),
         (eq, ":pick", _TYPE),
         (party_set_slot, _PP, slot_party_coop_sale_troop, ":what"),
       (else_try),

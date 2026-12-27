@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -307,9 +308,25 @@ func TestServerPatchList(t *testing.T) {
 		patch{0x80D70, "4c", "c3"}, patch{0x80ED0, "40", "c3"}, patch{0x7BAE0, "88", "80"}, patch{0x7BB27, "88", "80"},
 		patch{0xDD543, "e8284ff9ff", "e818d21e00"},
 		patch{0x2CA760, "0000000000000000000000000000000000000000000000000000000000000000", "83791001750d8b570c395148740d39514c74088b570ce9558adaffe9f07cdaff"})
-	if !reflect.DeepEqual(serverPatches, want) || !reflect.DeepEqual(serverPacePatches, want[:len(serverCrashPatches)+1]) ||
+	if !reflect.DeepEqual(serverLeavePatches, want) || !reflect.DeepEqual(serverPacePatches, want[:len(serverCrashPatches)+1]) ||
 		!reflect.DeepEqual(serverSavePatches, want[:len(want)-2]) {
+		t.Fatalf("%+v", serverLeavePatches)
+	}
+	if !reflect.DeepEqual(serverPatches[:len(want)], want) || len(serverPatches) != len(want)+4 {
 		t.Fatalf("%+v", serverPatches)
+	}
+	// The amount that empties the experience of a troop is the same in both builds and in the module (coop_xp_wipe).
+	for _, list := range [][]patch{serverPatches, server1159} {
+		if last := list[len(list)-3].new; !strings.HasPrefix(last, "4181f8dcdf19ff7522") {
+			t.Fatal(last)
+		}
+	}
+	// v61: the same few instructions in both programs of both builds, only the two addresses differ.
+	for _, list := range [][]patch{serverPatches, server1159, patches, client1159} {
+		last := list[len(list)-1].new
+		if last[:8] != "f30f1005" || last[16:20] != "8b05" || last[28:] != "ffc883f802770affc0f30f2ad0f30f59c2c3" {
+			t.Fatal(last)
+		}
 	}
 	for i, p := range serverCrashPatches {
 		if serverPatches[i] != p || len(p.old) != len(p.new) {
@@ -552,15 +569,46 @@ func TestClosingSaveMarker(t *testing.T) {
 
 func TestCampaignSessionConfigSeparatesNormalAndTestWorlds(t *testing.T) {
 	input := []byte("[General]\nbHttpServerQueries=false\n[Coop]\nnative_menus=1\ntest_world=1\ntest_uids=444\nsave_slot=0\n")
-	normal, err := campaignSessionConfig(input, 9, false, "123")
+	normal, err := campaignSessionConfig(input, 9, false, "123", 7)
 	if err != nil || !strings.Contains(string(normal), "test_world=0\n") || strings.Contains(string(normal), "444") || !strings.Contains(string(normal), "save_slot=9\n") {
 		t.Fatal("normal world did not discard the old test settings")
 	}
-	test, err := campaignSessionConfig(input, 3, true, "123,invalid,-2,456")
+	test, err := campaignSessionConfig(input, 3, true, "123,invalid,-2,456", 7)
 	if err != nil || !strings.Contains(string(test), "test_world=1\n") || !strings.Contains(string(test), "test_uids=123,456\n") || !strings.Contains(string(test), "save_slot=3\n") {
 		t.Fatal("wrong test world settings")
 	}
-	if all, err := campaignSessionConfig(input, 3, true, ""); err != nil || !strings.Contains(string(all), "test_uids=all\n") {
+	if all, err := campaignSessionConfig(input, 3, true, "", 7); err != nil || !strings.Contains(string(all), "test_uids=all\n") {
 		t.Fatal("a test world without named players must be open to everybody in it")
+	}
+}
+
+// A download that is not finished names the missing file and touches nothing.
+func TestIncompleteDownloadIsNamed(t *testing.T) {
+	src, dst := t.TempDir(), filepath.Join(t.TempDir(), "Modules", modName)
+	files := map[string]string{}
+	for _, name := range campaignModuleFiles {
+		if name == "map.txt" || name == "build-manifest.json" {
+			files[name] = strings.Repeat("0", 64)
+			continue
+		}
+		path := filepath.Join(src, filepath.FromSlash(name))
+		_ = os.MkdirAll(filepath.Dir(path), 0o755)
+		if err := os.WriteFile(path, []byte(name), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		files[name] = fileSHA256(path)
+	}
+	var protocol int
+	_, _ = fmt.Sscanf(versionTag, "v%d", &protocol)
+	raw, _ := json.Marshal(map[string]any{"protocol": protocol, "files": files})
+	_ = os.WriteFile(filepath.Join(src, "build-manifest.json"), raw, 0o644)
+	_ = os.Remove(filepath.Join(src, "scripts.txt"))
+	_, err := syncWorkshopModule(src, dst, func(string) {})
+	var bad *incompleteDownload
+	if !errors.As(err, &bad) || bad.file != "scripts.txt" {
+		t.Fatalf("got %v", err)
+	}
+	if _, err := os.Stat(dst); err == nil {
+		t.Fatal("something was installed")
 	}
 }

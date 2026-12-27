@@ -230,6 +230,7 @@ coop_native_scripts = [
     (assign, reg3, ":active"), (assign, reg4, ":waiting"), (assign, reg5, ":merchant"), (assign, reg6, ":known"),
     (assign, reg7, ":place"), (assign, reg8, ":town"), (assign, reg9, ":siege"),
     (str_store_string, s60, "@[COOP] TICARET ACILMADI: oyuncu={reg1} dukkan={reg2} acik={reg3} bekleyen={reg4} satici={reg5} canta={reg6} yer={reg7} sehir={reg8} kusatan={reg9}"),
+    (try_begin), (eq, ":active", 2), (str_store_string, s60, "@[COOP] CANTA ISTENDI: oyuncu={reg1}"), (try_end), # v56b: coop_client_party_ask
     (call_script, "script_coop_server_log"),
     (try_begin),
       (player_get_troop_id, ":troop", ":player"),
