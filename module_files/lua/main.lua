@@ -366,6 +366,37 @@ function coop_metric_write(source, line)
   return ok and result or 0
 end
 
+-- v65: who stands where in this scene, for the voice of the launchers (golauncher/voice.go). Numbers only: the key of a
+-- launcher, centimetres, degrees, alive. Nothing is written while the launcher of the host has not put coop_voice_on.txt there.
+local voice = {lines = {}, on = 0, looked = -10, number = 0}
+function coop_voice_wanted()
+  local now = os.time()
+  if now - voice.looked >= 3 or now < voice.looked then
+    voice.looked = now
+    local ok, file = pcall(io.open, "%storage%/coop_voice_on.txt", "rb")
+    voice.on = 0
+    if ok and file then file:close(); voice.on = 1 end
+  end
+  voice.lines = {}
+  return voice.on
+end
+
+function coop_voice_body(key, x, y, z, turn, alive)
+  if #voice.lines < 64 then voice.lines[#voice.lines + 1] = string.format("%d %d %d %d %d %d", key, x, y, z, turn, alive) end
+  return 0
+end
+
+function coop_voice_flush(slot, scene)
+  if type(slot) ~= "number" or slot < 0 or slot > 63 then return 0 end
+  voice.number = voice.number + 1
+  local ok = pcall(function()
+    local file = assert(io.open(string.format("%%storage%%/coop_voice_%d.txt", slot), "wb"))
+    file:write(string.format("V1 %d %d\n", voice.number, tonumber(scene) or 0) .. table.concat(voice.lines, "\n") .. "\nEND\n")
+    file:close()
+  end)
+  return ok and 1 or 0
+end
+
 function coop_ipc_campaign_scene_presence(slot, bid, generation, uid)
   return safe_call(coop.ipc and coop.ipc.campaign_scene_presence, slot, bid, generation, uid)
 end

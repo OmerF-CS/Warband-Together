@@ -79,6 +79,21 @@ func (s *sendStats) line(steam Steam, peer uint64) string {
 		s.sent.Load(), s.rejected.Load(), s.lastError.Load(), s.large.Load(), s.bytes.Load()>>10, s.peakBytes.Swap(0)>>10)
 }
 
+// every calls do until stop closes. The report lines are written this way: a log file on a slow disk must
+// not hold back the packet loop of the tunnel.
+func every(interval time.Duration, stop <-chan struct{}, do func()) {
+	tick := time.NewTicker(interval)
+	defer tick.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-tick.C:
+			do()
+		}
+	}
+}
+
 // AUTH carries the protocol version first, so a mismatch is named instead of timing out.
 func authMessage(password, compatibility, room string, attempt uint64) []byte {
 	return fmt.Appendf(nil, "AUTH:%s\n%s\n%s\n%016x\n%s", versionTag, compatibility, room, attempt, password)
@@ -149,6 +164,7 @@ type HostTunnel struct {
 	// member reports whether a Steam user is in the room; nil accepts everyone (tests).
 	member  func(uint64) bool
 	timeout time.Duration
+	perf    time.Duration // how often the report lines are written
 	// Odd = the world is running, even = its server is restarting. Only grows, so guests
 	// can tell a repeated or late message from a new state.
 	world atomic.Int64
@@ -176,7 +192,7 @@ type passFailures struct {
 
 func NewHostTunnel(s Steam, port int, password string, extra []int, log func(string)) *HostTunnel {
 	t := &HostTunnel{steam: s, chans: buildChannelMap(port, extra), password: password, log: log,
-		timeout: peerTimeout, authorized: map[uint64]bool{}, known: map[uint64]uint64{}, retired: map[uint64]map[uint64]bool{}, seen: map[uint64]time.Time{}, requests: map[uint64]time.Time{},
+		timeout: peerTimeout, perf: perfEvery, authorized: map[uint64]bool{}, known: map[uint64]uint64{}, retired: map[uint64]map[uint64]bool{}, seen: map[uint64]time.Time{}, requests: map[uint64]time.Time{},
 		stats: map[uint64]*sendStats{}, badPass: map[uint64]*passFailures{}, conns: map[hostKey]*hostConn{}}
 	t.world.Store(1)
 	return t
@@ -211,6 +227,11 @@ func (t *HostTunnel) Start() {
 	t.stop = make(chan struct{})
 	t.done = make(chan struct{})
 	go t.loop()
+	t.readers.Add(1)
+	go func() {
+		defer t.readers.Done()
+		every(t.perf, t.stop, t.logPerf)
+	}()
 	pw := "YOK"
 	if t.password != "" {
 		pw = "VAR"
@@ -334,7 +355,7 @@ func (t *HostTunnel) Guests() int {
 
 func (t *HostTunnel) loop() {
 	defer close(t.done)
-	lastClean, lastPerf := time.Now(), time.Now()
+	lastClean := time.Now()
 	var lastPump time.Time
 	for {
 		select {
@@ -370,10 +391,6 @@ func (t *HostTunnel) loop() {
 					c.Write(m.Data[sessionHeader:])
 				}
 			}
-		}
-		if time.Since(lastPerf) >= perfEvery {
-			lastPerf = time.Now()
-			t.logPerf()
 		}
 		if time.Since(lastClean) > min(10*time.Second, t.timeout/2) {
 			lastClean = time.Now()
@@ -430,6 +447,13 @@ func (t *HostTunnel) forget(peer uint64) {
 			delete(t.conns, k)
 		}
 	}
+}
+
+// VoiceAllowed: only a guest who is in this room now may use its voice.
+func (t *HostTunnel) VoiceAllowed(peer, attempt uint64) bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.authorized[peer] && attempt != 0 && t.known[peer] == attempt
 }
 
 // A crashed or disconnected guest never says BYE.
@@ -606,6 +630,7 @@ type ClientTunnel struct {
 	stats       sendStats
 	ping        time.Duration
 	weak, lost  time.Duration
+	perf        time.Duration // how often the report lines are written
 
 	steam               Steam
 	host                uint64
@@ -626,7 +651,7 @@ type ClientTunnel struct {
 }
 
 func NewClientTunnel(s Steam, host uint64, port int, password string, extra []int, log func(string)) *ClientTunnel {
-	return &ClientTunnel{ping: pingEvery, weak: weakAfter, lost: lostAfter, steam: s, host: host, chans: buildChannelMap(port, extra), password: password, log: log,
+	return &ClientTunnel{ping: pingEvery, weak: weakAfter, lost: lostAfter, perf: perfEvery, steam: s, host: host, chans: buildChannelMap(port, extra), password: password, log: log,
 		socks: map[int]localUDP{}, addrs: map[[2]int]*net.UDPAddr{}}
 }
 
@@ -788,6 +813,11 @@ func (t *ClientTunnel) ConnectAndStart(timeout time.Duration) (string, error) {
 		}()
 	}
 	go t.loop()
+	t.readers.Add(1)
+	go func() {
+		defer t.readers.Done()
+		every(t.perf, t.stop, t.logPerf)
+	}()
 	t.log("[TUNEL-ISTEMCI] Baglandi")
 	t.log(fmt.Sprintf("[COOP-PERF] stage=11 auth_ms=%d tunnel_ms=%d bound_ports=%d required_ports=%d",
 		authElapsed.Milliseconds(), time.Since(t0).Milliseconds(), len(t.socks), len(t.chans)))
@@ -824,7 +854,7 @@ func (t *ClientTunnel) readLocal(ch int, conn localUDP) {
 func (t *ClientTunnel) loop() {
 	defer close(t.done)
 	lastPing, lastPong := time.Now(), time.Now() // lastPong: anything heard from the host
-	lastClean, lastPerf, lastReset := time.Now(), time.Now(), time.Now()
+	lastClean, lastReset := time.Now(), time.Now()
 	var lastPump time.Time
 	state := "ok"
 	var impairedSince, reauthSince time.Time
@@ -914,13 +944,6 @@ func (t *ClientTunnel) loop() {
 				t.steam.Send(t.host, controlMessage(t.attempt, "PING"), chCtrl, true)
 			}
 		}
-		if time.Since(lastPerf) >= perfEvery {
-			lastPerf = time.Now()
-			t.log(t.stats.line(t.steam, t.host))
-			if flow := t.stats.flow.line(); flow != "" {
-				t.log(flow)
-			}
-		}
 		if time.Since(lastClean) >= 10*time.Second {
 			lastClean = time.Now()
 			t.mu.Lock()
@@ -960,6 +983,13 @@ func (t *ClientTunnel) loop() {
 		if got == 0 {
 			time.Sleep(1 * time.Millisecond)
 		}
+	}
+}
+
+func (t *ClientTunnel) logPerf() {
+	t.log(t.stats.line(t.steam, t.host))
+	if flow := t.stats.flow.line(); flow != "" {
+		t.log(flow)
 	}
 }
 

@@ -21,10 +21,10 @@ import (
 var uiFS embed.FS
 
 const uiAddr = "127.0.0.1:7288"
-const appVersion = "v62"
+const appVersion = "v65"
 
 // The package a player runs. Packages of one protocol look alike otherwise.
-const buildName = "v62"
+const buildName = "v65"
 
 // Only packages for testers offer test worlds with the cheat menu:
 // go build -ldflags "-H=windowsgui -X main.testBuild=1"
@@ -181,6 +181,9 @@ type req struct {
 	Lang     string `json:"lang"`
 	Root     string `json:"root"`
 	Rules    *Rules `json:"rules"`
+	Key      string `json:"key"`
+	Volume   int    `json:"volume"`
+	Hold     bool   `json:"hold"`
 }
 
 func worldsWithSaves(a *App, ws []World) map[int]bool {
@@ -270,6 +273,7 @@ func registerAPI(mux *http.ServeMux, a *App) {
 			"lang":          a.settings.Lang,
 			"direct":        a.settings.Direct,
 			"lan":           a.settings.LAN,
+			"voice":         a.voice.view(time.Now()),
 			"lan_rooms":     a.lanRooms,
 			"lan_busy":      a.lanBusy,
 			"lan_asked":     a.lanAsked,
@@ -335,6 +339,14 @@ func registerAPI(mux *http.ServeMux, a *App) {
 		a.mu.Unlock()
 		a.steam.SetDirect(r.On) // counts for the next connection
 		a.logf("[STEAM] Dogrudan baglanti: %v", r.On)
+		return nil
+	})
+	post("/api/voice", func(r req) interface{} { a.SetVoice(r.On, r.Key, r.Volume, r.Hold); return nil })
+	post("/api/voice/test", func(r req) interface{} { a.voice.startTest(time.Now()); return nil })
+	post("/api/voice/mute", func(r req) interface{} {
+		if id, err := strconv.ParseUint(r.ID, 10, 8); err == nil {
+			a.voice.mute(uint8(id), r.On)
+		}
 		return nil
 	})
 	post("/api/lan", func(r req) interface{} { a.setLAN(r.On); return nil })

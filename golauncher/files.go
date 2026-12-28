@@ -944,6 +944,10 @@ type Settings struct {
 	WarbandRoot string  `json:"warband_root,omitempty"`
 	Direct      bool    `json:"direct,omitempty"` // allow Steam to connect players without a relay
 	LAN         bool    `json:"lan,omitempty"`    // show the own world to players of the same network
+	Voice       bool    `json:"voice,omitempty"`  // voice.go, off until the player wants it
+	VoiceKey    string  `json:"voice_key,omitempty"`
+	VoiceVolume int     `json:"voice_volume,omitempty"`
+	VoiceHold   bool    `json:"voice_hold,omitempty"`
 }
 
 const maxWorlds = 10
@@ -1178,15 +1182,17 @@ func newHostKey() int {
 }
 
 // setClientHostKey writes the number into the settings of the game, 0 takes it out (a guest).
-func setClientHostKey(root string, key int) error {
+func setClientHostKey(root string, key int) error { return setClientNumber(root, "host_key", key) }
+
+func setClientNumber(root, name string, key int) error {
 	path := filepath.Join(root, "Modules", modName, "client", "rgl_config.ini")
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return err
 	}
-	text := regexp.MustCompile(`(?mi)^[ \t]*host_key[ \t]*=.*(?:\n|$)`).ReplaceAllString(string(b), "")
+	text := regexp.MustCompile(`(?mi)^[ \t]*`+name+`[ \t]*=.*(?:\n|$)`).ReplaceAllString(string(b), "")
 	if key > 0 {
-		line := "host_key=" + strconv.Itoa(key)
+		line := name + "=" + strconv.Itoa(key)
 		if at := regexp.MustCompile(`(?mi)^\[Coop\][ \t]*\r?$`).FindStringIndex(text); at != nil {
 			text = text[:at[1]] + "\n" + line + "\r" + text[at[1]:]
 			if !strings.Contains(string(b), "\r\n") {
