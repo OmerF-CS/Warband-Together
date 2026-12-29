@@ -1437,3 +1437,267 @@ coop_v65_scripts = [
     (try_end),
   ]),
 ]
+
+# v66, append only
+coop_v66_scripts = [
+  # Is nobody in the tavern of this town? The people of a scene are chosen when it opens and the days go on outside.
+  # INPUT: town. OUTPUT: reg0 = 1, nobody
+  ("coop_tavern_free", [
+    (store_script_param, ":town", 1),
+    (assign, ":free", 1),
+    (store_add, ":end", "p_coop_player_00", coop_battle_max_slots),
+    (try_for_range, ":meta", "p_coop_player_00", ":end"),
+      (party_slot_eq, ":meta", slot_battle_meta_active, 1),
+      (party_slot_eq, ":meta", slot_battle_meta_mode, 1),
+      (party_slot_eq, ":meta", slot_battle_meta_center, ":town"),
+      (party_slot_eq, ":meta", slot_battle_meta_skind, coop_scene_tavern),
+      (assign, ":free", 0),
+    (try_end),
+    (assign, reg0, ":free"),
+  ]),
+
+  # Her kidnappers are beaten: she waits beside the field as after the ransom. She was struck off with the other prisoners and
+  # the task could only be given up. INPUT: beaten party
+  ("coop_girl_freed", [
+    (store_script_param, ":from", 1),
+    (set_spawn_radius, 1),
+    (spawn_around_party, ":from", "pt_kidnapped_girl"),
+    (assign, ":girl", reg0),
+    (party_set_ai_behavior, ":girl", ai_bhvr_hold),
+    (party_set_flags, ":girl", pf_default_behavior, 0),
+    # Whoever was sent to these men has no ransom to pay any more. The first round is the quest of the engine itself.
+    (store_add, ":rounds", coop_max_players, 1),
+    (try_for_range, ":i", 0, ":rounds"),
+      (assign, ":base", 0),
+      (try_begin),
+        (gt, ":i", 0),
+        (store_sub, ":base", ":i", 1), (val_mul, ":base", coop_quest_rec_size), (val_add, ":base", slot_quest_coop_rec_begin),
+      (try_end),
+      (store_add, ":slot", ":base", slot_quest_target_party),
+      (quest_slot_eq, "qst_kidnapped_girl", ":slot", ":from"),
+      (store_add, ":slot", ":base", slot_quest_current_state),
+      (neg|quest_slot_ge, "qst_kidnapped_girl", ":slot", 2),
+      (quest_set_slot, "qst_kidnapped_girl", ":slot", 2),
+    (try_end),
+  ]),
+
+  # Native mt_town_default: who comes near the drunk is spoken to, the assassin goes for the one he was sent to. This is the scene
+  # server; the campaign knows whether he may (coop_tavern_comes) and nobody is asked twice in one visit (coop_btl_dlg_recv).
+  ("coop_tavern_tick", [
+    (try_begin),
+      (multiplayer_is_server), (neg|multiplayer_is_campaign), (eq, "$g_coop_btl_state", 1), (eq, "$g_coop_btl_mode", 1),
+      (gt, "$g_coop_btl_dict", 0),
+      (store_application_time, ":now"),
+      (store_sub, ":since", ":now", "$g_coop_came_ms"), (this_or_next|ge, ":since", 2000), (lt, ":since", 0),
+      (assign, "$g_coop_came_ms", ":now"),
+      (dict_get_int, ":kind", "$g_coop_btl_dict", "@skind", -1), (eq, ":kind", coop_scene_tavern),
+      (set_fixed_point_multiplier, 100),
+      (try_for_agents, ":man"),
+        (agent_is_active, ":man"), (agent_is_alive, ":man"), (agent_is_non_player, ":man"),
+        (agent_get_troop_id, ":troop", ":man"),
+        (this_or_next|eq, ":troop", "trp_hired_assassin"), (eq, ":troop", "trp_belligerent_drunk"),
+        (agent_get_position, pos56, ":man"), (position_get_z, ":height", pos56),
+        (try_for_players, ":player", 1),
+          (player_is_active, ":player"), (neg|player_slot_eq, ":player", slot_player_coop_came_bid, "$g_coop_btl_id"),
+          # The campaign said nothing: not his man, or not the moment. He is asked for again after ten seconds, each man for himself.
+          (assign, ":wait", slot_player_coop_came_drunk), (try_begin), (eq, ":troop", "trp_hired_assassin"), (assign, ":wait", slot_player_coop_came_killer), (try_end),
+          (player_get_slot, ":asked", ":player", ":wait"), (store_sub, ":since", ":now", ":asked"),
+          (this_or_next|eq, ":asked", 0), (this_or_next|ge, ":since", 10000), (lt, ":since", 0),
+          (player_get_agent_id, ":agent", ":player"), (ge, ":agent", 0), (agent_is_active, ":agent"), (agent_is_alive, ":agent"),
+          (agent_get_position, pos57, ":agent"), (get_distance_between_positions, ":dist", pos56, pos57),
+          (position_get_z, ":up", pos57), (val_sub, ":up", ":height"), (val_abs, ":up"), (val_mul, ":up", 3), (val_add, ":dist", ":up"),
+          (store_random_in_range, ":near", 400, 600), (le, ":dist", ":near"),
+          (player_set_slot, ":player", ":wait", ":now"),
+          (store_mul, ":who", coop_dlg_came, 65536), (val_add, ":who", ":troop"),
+          (call_script, "script_coop_btl_dlg_start", ":player", ":who"),
+        (try_end),
+      (try_end),
+    (try_end),
+  ]),
+
+  # Campaign: may he speak first? INPUT: party, troop of the player, man, town. OUTPUT: reg0
+  ("coop_tavern_comes", [
+    (store_script_param, ":party", 1), (store_script_param, ":actor", 2), (store_script_param, ":man", 3), (store_script_param, ":town", 4),
+    (assign, ":may", 0),
+    (try_begin),
+      (ge, ":party", 0),
+      (troop_slot_eq, ":actor", slot_troop_coop_dlg_active, 0), # he speaks with somebody else
+      (troop_slot_eq, ":man", slot_troop_cur_center, ":town"),
+      (try_begin),
+        (eq, ":man", "trp_belligerent_drunk"), (party_slot_eq, ":party", slot_party_coop_drunks_calm, 0), (assign, ":may", 1),
+      (else_try),
+        (eq, ":man", "trp_hired_assassin"), (party_slot_eq, ":party", slot_party_coop_assassin_at, ":town"), (assign, ":may", 1),
+      (try_end),
+    (try_end),
+    (assign, reg0, ":may"),
+  ]),
+
+  # Native town_center: the guards of the kingdom that holds the place, in the realm of a player those of the old lords.
+  # INPUT: center, slot_faction_castle_guard_troop or slot_faction_prison_guard_troop. OUTPUT: reg0
+  ("coop_place_guard", [
+    (store_script_param, ":center", 1), (store_script_param, ":slot", 2),
+    (store_faction_of_party, ":fac", ":center"), (faction_get_slot, ":guard", ":fac", ":slot"),
+    (try_begin),
+      (le, ":guard", 0), (party_get_slot, ":fac", ":center", slot_center_original_faction),
+      (is_between, ":fac", npc_kingdoms_begin, npc_kingdoms_end), (faction_get_slot, ":guard", ":fac", ":slot"),
+    (try_end),
+    (assign, reg0, ":guard"),
+  ]),
+
+  # In a talk: is this man the guard of the hall or of the prison? INPUT: slot
+  ("cf_coop_guard_is", [
+    (store_script_param, ":slot", 1),
+    (faction_get_slot, ":guard", "$g_encountered_party_faction", ":slot"),
+    (try_begin),
+      (le, ":guard", 0), (is_between, "$g_encountered_party", walled_centers_begin, walled_centers_end),
+      (party_get_slot, ":fac", "$g_encountered_party", slot_center_original_faction),
+      (is_between, ":fac", npc_kingdoms_begin, npc_kingdoms_end), (faction_get_slot, ":guard", ":fac", ":slot"),
+    (try_end),
+    (gt, ":guard", 0), (eq, "$g_talk_troop", ":guard"),
+  ]),
+
+  # In a talk in the street: "Go in." He leaves the street and coop_server_center_enter leads him on. INPUT: center, kind of scene
+  ("coop_door_open", [
+    (store_script_param, ":center", 1), (store_script_param, ":kind", 2),
+    (call_script, "script_coop_talk_over"),
+    (try_begin),
+      (eq, "$g_coop_talk_window", coop_talk_win_leave),
+      (store_mul, ":door", ":center", 16), (val_add, ":door", ":kind"),
+      (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_door, ":door"),
+    (try_end),
+  ]),
+
+  # ---- quests. The first holder of a quest has it in the engine, the others on their own sheets (module_coop_quests.py). What
+  # Native does to the one in the engine happens to the sheets here.
+  # A day less for every quest on the sheet of this player. INPUT: troop of the player
+  ("coop_quest_deadlines", [
+    (store_script_param, ":pt", 1),
+    (store_sub, ":base", ":pt", "trp_coop_player_00"), (val_mul, ":base", coop_quest_rec_size), (val_add, ":base", slot_quest_coop_rec_begin),
+    (store_add, ":state", ":base", slot_quest_coop_rec_state), (store_add, ":left", ":base", slot_quest_expiration_days),
+    (try_for_range, ":q", all_quests_begin, all_quests_end),
+      (quest_get_slot, ":how", ":q", ":state"), (is_between, ":how", coop_quest_active, coop_quest_concluded), # as Native: done, but not reported
+      (quest_slot_ge, ":q", ":left", 1),
+      (quest_get_slot, ":days", ":q", ":left"), (val_sub, ":days", 1),
+      (try_begin),
+        (ge, ":days", 1), (quest_set_slot, ":q", ":left", ":days"),
+      (else_try), # he speaks with somebody: coop_quest_late does it when he is done
+        (troop_slot_eq, ":pt", slot_troop_coop_dlg_active, 1), (quest_set_slot, ":q", ":left", -1),
+      (else_try),
+        (call_script, "script_coop_quest_too_late", ":q", ":pt"),
+      (try_end),
+    (try_end),
+  ]),
+
+  # coop_quest_expire for a sheet. INPUT: quest, troop of the player
+  ("coop_quest_too_late", [
+    (store_script_param, ":quest", 1), (store_script_param, ":pt", 2),
+    (try_begin),
+      (call_script, "script_coop_ctx_load", ":pt"), (eq, reg0, 1),
+      (store_sub, ":party", ":pt", "trp_coop_player_00"), (val_add, ":party", "p_coop_player_00"),
+      (troop_set_slot, ":pt", slot_troop_coop_dlg_pparty, ":party"), (troop_set_slot, ":pt", slot_troop_coop_dlg_nopts, 0),
+      (call_script, "script_coop_dlg_ctx_enter", ":pt", 1), (call_script, "script_coop_dlg_lua_clear"),
+      (try_begin), (call_script, "script_coop_dx_abort_quest", ":quest", 1), (try_end),
+      (call_script, "script_coop_dlg_ctx_leave", ":pt"), (call_script, "script_coop_ctx_save_and_diff", ":pt", -1),
+    (try_end),
+  ]),
+
+  # A goal in the world that a player has reached (beaten bandits, a freed lord) counts for everybody who was sent to it, wherever he
+  # is. Each collects his own reward; who did not have the quest gets nothing. INPUT: quest, slot and value of the goal,
+  # party that goes its own way (its talk or menu does it) or -1
+  ("coop_quest_shared", [
+    (store_script_param, ":quest", 1), (store_script_param, ":slot", 2), (store_script_param, ":goal", 3), (store_script_param, ":but", 4),
+    (assign, ":saved", "$g_coop_dlg_pt"),
+    (try_for_range, ":i", 0, coop_max_players),
+      (store_add, ":party", "p_coop_player_00", ":i"), (store_add, ":pt", "trp_coop_player_00", ":i"),
+      (neq, ":party", ":but"), (party_slot_ge, ":party", slot_party_coop_owner_uid, 1),
+      (call_script, "script_coop_quest_state", ":quest", ":pt"), (eq, "$g_coop_q_state", coop_quest_active),
+      (assign, "$g_coop_dlg_pt", ":pt"),
+      (call_script, "script_coop_quest_locate", ":quest", ":slot"), (quest_slot_eq, ":quest", "$g_coop_q_slot", ":goal"),
+      (call_script, "script_coop_quest_locate", ":quest", slot_quest_expiration_days), (neg|quest_slot_eq, ":quest", "$g_coop_q_slot", -1), # too late already
+      (assign, "$g_coop_quest_quiet", 1), # the words of a talk go to whoever speaks now, not to him
+      (try_begin), (call_script, "script_cf_coop_quest_op", ":quest", 2), (try_end),
+      (assign, "$g_coop_quest_quiet", 0),
+      (try_begin), # nobody waits for his report, his own hour ends it (coop_life)
+        (eq, ":quest", "qst_eliminate_bandits_infesting_village"),
+        (call_script, "script_coop_quest_locate", ":quest", slot_quest_expiration_days), (quest_set_slot, ":quest", "$g_coop_q_slot", 0),
+      (try_end),
+      (party_get_slot, ":player", ":party", slot_party_coop_player), (gt, ":player", 0), (val_sub, ":player", 1), (player_is_active, ":player"),
+      (player_slot_ge, ":player", slot_player_coop_state, coop_state_hello_ok),
+      (str_store_quest_name, s61, ":quest"), (str_store_string, s61, "@Quest succeeded: {s61}"),
+      (call_script, "script_coop_server_notice", ":player"),
+      (call_script, "script_coop_server_quest_sync", ":player"),
+    (try_end),
+    (assign, "$g_coop_dlg_pt", ":saved"),
+  ]),
+
+  # Those that ran out while he was speaking. INPUT: troop of the player, his context is loaded (coop_life_step)
+  ("coop_quest_late", [
+    (store_script_param, ":pt", 1),
+    (try_begin),
+      (troop_slot_eq, ":pt", slot_troop_coop_dlg_active, 0),
+      (try_for_range, ":q", all_quests_begin, all_quests_end),
+        (call_script, "script_coop_quest_locate", ":q", slot_quest_expiration_days),
+        (quest_slot_eq, ":q", "$g_coop_q_slot", -1), (quest_set_slot, ":q", "$g_coop_q_slot", 0),
+        (call_script, "script_coop_quest_state", ":q", ":pt"),
+        (is_between, "$g_coop_q_state", coop_quest_active, coop_quest_concluded),
+        (call_script, "script_coop_dx_abort_quest", ":q", 1),
+      (try_end),
+    (try_end),
+  ]),
+
+  # The bandits of a village that somebody has on his sheet stay for three rounds, as in Native. INPUT: village.
+  # OUTPUT: reg0 = 1, they stay, reg1 = 1, somebody collects taxes or trains the peasants here and no bandits come
+  ("coop_village_wanted", [
+    (store_script_param, ":village", 1),
+    (assign, ":wanted", 0), (assign, ":work", 0),
+    (try_for_range, ":i", 0, coop_max_players),
+      (store_mul, ":base", ":i", coop_quest_rec_size), (val_add, ":base", slot_quest_coop_rec_begin),
+      (store_add, ":state", ":base", slot_quest_coop_rec_state), (store_add, ":place", ":base", slot_quest_target_center),
+      (store_add, ":round", ":base", slot_quest_current_state),
+      (try_for_range, ":k", 0, 2),
+        (assign, ":q", "qst_eliminate_bandits_infesting_village"), (try_begin), (eq, ":k", 1), (assign, ":q", "qst_deal_with_bandits_at_lords_village"), (try_end),
+        (quest_slot_eq, ":q", ":state", coop_quest_active), (quest_slot_eq, ":q", ":place", ":village"),
+        (assign, ":wanted", 1),
+        (quest_get_slot, ":n", ":q", ":round"), (val_add, ":n", 1), (quest_set_slot, ":q", ":round", ":n"),
+        (ge, ":n", 3), (party_set_slot, ":village", slot_village_infested_by_bandits, 0),
+      (try_end),
+      (try_for_range, ":k", 0, 2),
+        (assign, ":q", "qst_collect_taxes"), (try_begin), (eq, ":k", 1), (assign, ":q", "qst_train_peasants_against_bandits"), (try_end),
+        (quest_slot_eq, ":q", ":state", coop_quest_active), (quest_slot_eq, ":q", ":place", ":village"),
+        (assign, ":work", 1),
+      (try_end),
+    (try_end),
+    (assign, reg0, ":wanted"), (assign, reg1, ":work"),
+  ]),
+
+  # The campaign of this kingdom is over: its players hear of it in coop_life. INPUT: kingdom
+  ("coop_army_done", [
+    (store_script_param, ":kingdom", 1),
+    (try_begin),
+      (eq, "$g_coop_ctx_lock_owner", 0), # a man who leaves his king ends only his own service
+      (is_between, ":kingdom", kingdoms_begin, kingdoms_end),
+      (store_current_hours, ":served"), (faction_get_slot, ":last", ":kingdom", slot_faction_last_offensive_concluded),
+      (val_sub, ":served", ":last"), (val_max, ":served", 0), (val_add, ":served", 1),
+      (store_add, ":end", "p_coop_player_00", coop_max_players),
+      (try_for_range, ":party", "p_coop_player_00", ":end"),
+        (party_slot_ge, ":party", slot_party_coop_owner_uid, 1), # he may be away, he hears of it when he is back
+        (store_faction_of_party, ":his", ":party"), (eq, ":his", ":kingdom"),
+        (party_set_slot, ":party", slot_party_coop_army_done, ":served"),
+      (try_end),
+    (try_end),
+  ]),
+
+  # Does this lord still want to speak with him? INPUT: party of the player, lord. OUTPUT: reg0
+  ("coop_lord_will_speak", [
+    (store_script_param, ":party", 1), (store_script_param, ":lord", 2),
+    (assign, ":will", 0),
+    (store_sub, ":actor", ":party", "p_coop_player_00"), (val_add, ":actor", "trp_coop_player_00"),
+    (try_begin), (troop_slot_eq, ":actor", slot_troop_coop_dlg_active, 1), (assign, ":will", 1), (try_end),
+    (store_add, ":note", ":lord", coop_note_talk),
+    (try_for_range, ":k", 0, coop_note_max),
+      (store_mul, ":slot", ":k", 3), (val_add, ":slot", slot_party_coop_note_begin),
+      (party_slot_eq, ":party", ":slot", ":note"), (assign, ":will", 1),
+    (try_end),
+    (assign, reg0, ":will"),
+  ]),
+]

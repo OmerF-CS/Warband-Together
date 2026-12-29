@@ -139,7 +139,7 @@ coop_v41_server_menus = [
   # Native mt_town_center with a drunk: his purse and his sword for the winner.
   ("coop_brawl_end", 0, "{s1}", "none", [
     (try_begin),
-      (eq, "$g_battle_result", 1), (str_store_string, s1, "str_coop_v41_brawl_won"),
+      (eq, "$g_battle_result", 1), (str_store_string, s1, "str_well_id_say_that_he_started_it_that_entitles_you_to_his_sword_and_purse_i_suppose_have_a_drink_on_the_house_as_i_daresay_youve_saved_a_patron_or_two_a_broken_skull_still_i_hope_he_still_has_a_pulse_its_not_good_for_an_establishment_to_get_a_name_as_a_place_where_men_are_killed"),
       (call_script, "script_troop_add_gold", "trp_player", 50), (troop_add_item, "trp_player", "itm_sword_viking_1", 0),
     (else_try),
       (str_store_string, s1, "str_lost_tavern_duel_ordinary"),
@@ -707,7 +707,7 @@ coop_v41_scripts = [
   # ---- behind the walls
   # INPUT: center. OUTPUT: reg0 = troop or 0
   ("coop_prison_guard", [
-    (store_script_param_1, ":center"),
+    (store_script_param_1, ":center"), # coop_place_guard does the same for the guard of the hall
     (store_faction_of_party, ":fac", ":center"),
     (faction_get_slot, reg0, ":fac", slot_faction_prison_guard_troop),
     (try_begin),
@@ -730,7 +730,8 @@ coop_v41_scripts = [
     (store_script_param_1, ":center"),
     (try_begin), (neg|is_between, ":center", walled_centers_begin, walled_centers_end), (assign, ":center", "$g_encountered_party"), (try_end),
     (val_add, ":center", 1), (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_dungeon_pass, ":center"),
-    (str_store_string, s62, "str_coop_v41_prison_open"), (call_script, "script_coop_dlg_msg"),
+    (val_sub, ":center", 1), (call_script, "script_coop_door_open", ":center", coop_scene_dungeon), # v66: he goes in at once, as in Native
+    (try_begin), (neq, "$g_coop_talk_window", coop_talk_win_leave), (str_store_string, s62, "str_coop_v41_prison_open"), (call_script, "script_coop_dlg_msg"), (try_end),
   ]),
 
   # In a talk: "Give me the keys!"

@@ -290,6 +290,21 @@ _danger = [
         (assign, ":enemy", ":lord"),
       (try_end),
       (gt, ":enemy", 0),
+      (try_begin), # v66: he sits in the tavern and waits for him, as in Native
+        (troop_get_slot, ":seat", "trp_hired_assassin", slot_troop_cur_center),
+        (call_script, "script_coop_tavern_free", ":seat"), (assign, ":free", reg0),
+        (call_script, "script_coop_tavern_free", ":center"), (val_mul, ":free", reg0),
+        (eq, ":free", 1),
+        (troop_set_slot, "trp_hired_assassin", slot_troop_cur_center, ":center"),
+        (store_add, ":end", "p_coop_player_00", coop_max_players), # one man, one victim
+        (try_for_range, ":other", "p_coop_player_00", ":end"), (party_set_slot, ":other", slot_party_coop_assassin_at, 0), (try_end),
+        (party_set_slot, ":party", slot_party_coop_assassin_at, ":center"),
+        (party_set_slot, ":party", slot_party_coop_assassin_hour, ":now"),
+        (assign, reg1, ":player"), (assign, reg2, ":center"), (assign, reg3, ":enemy"),
+        (str_store_string, s60, "@[COOP] SUIKASTCI: oyuncu={reg1} yer=#{reg2} gonderen lord={reg3}"), (call_script, "script_coop_server_log"),
+        (assign, ":enemy", 0),
+      (try_end),
+      (gt, ":enemy", 0), # a friend is inside already and the people of the room are chosen: he strikes at the door
       (party_set_slot, ":party", slot_party_coop_mnu_indoor, 1),
       (call_script, "script_coop_man_fight", ":player", ":party", ":center", "trp_hired_assassin", _own_menu("coop_assassin_end")),
       (party_set_slot, ":party", slot_party_coop_mnu_indoor, 0),

@@ -352,6 +352,12 @@ def _collect():
   return _cache["menus"]
 
 
+_SHARED = {
+  "village_infestation_removed": (slot_village_infested_by_bandits, ("qst_eliminate_bandits_infesting_village", "qst_deal_with_bandits_at_lords_village")),
+  "town_bandits_succeeded": (slot_center_has_bandits, ("qst_deal_with_night_bandits",)),
+}
+
+
 def _hidden(name, option):
   if (name, option[0]) in _CLIENT or (name, option[0]) in _FIGHT:
     return False
@@ -409,6 +415,10 @@ def _prepare(block, names, renamed, menu=None, fight=0):
       out.append(_dlg._NOOP)
     elif call in renamed:
       out.append(tuple([entry[0], "script_" + renamed[call]] + args[1:]))
+    elif menu in _SHARED and code == party_set_slot and args[1] == _SHARED[menu][0] and args[2] == 0:
+      # v66: the place is free for everybody who was sent here. His own quest goes on below as in Native.
+      out.append(entry)
+      out += [(call_script, "script_coop_quest_shared", q, slot_quest_target_center, args[0], "$g_coop_dlg_pp") for q in _SHARED[menu][1]]
     elif menu == "castle_besiege" and code == jump_to_menu and args[0] == "mnu_total_victory":
       # Nobody left on the walls. After an assault the battle result hands the place over.
       out += [(assign, "$g_coop_mnu_act", coop_menu_act_walk_in), (assign, "$g_coop_mnu_next", -2)]

@@ -20476,6 +20476,7 @@ scripts = [
       (try_end),  
       
       (try_begin),
+        (neg|multiplayer_is_campaign), # COOP v66: every player looks after his own quest (module_coop_life.py)
         (check_quest_active, "qst_join_siege_with_army"),
         (quest_slot_eq, "qst_join_siege_with_army", slot_quest_target_center, ":center_no"),
         (call_script, "script_abort_quest", "qst_join_siege_with_army", 0),
@@ -24463,6 +24464,7 @@ scripts = [
   ("check_and_finish_active_army_quests_for_faction",
    [
      (store_script_param_1, ":faction_no"),
+     (try_begin), (multiplayer_is_campaign), (call_script, "script_coop_army_done", ":faction_no"), (try_end), # COOP v66
      (try_begin),
        (eq, "$players_kingdom", ":faction_no"),
        (try_begin),
@@ -27596,8 +27598,11 @@ scripts = [
       (else_try),
         (eq, ":quest_no", "qst_lend_surgeon"),
         (quest_get_slot, ":quest_target_troop", "qst_lend_surgeon", slot_quest_target_troop),
+        (try_begin), # COOP v66: the surgeon never left, Native has no target here and wrote to troop -1
+        (is_between, ":quest_target_troop", companions_begin, companions_end),
         (troop_set_slot, ":quest_target_troop", slot_troop_current_mission, npc_mission_rejoin_when_possible), 
 	    (troop_set_slot, ":quest_target_troop", slot_troop_days_on_mission, 0),
+        (try_end),
 ##        (party_add_members, "p_main_party", ":quest_target_troop", 1),
 ##      (else_try),
 ##        (eq, ":quest_no", "qst_capture_conspirators"),
@@ -32075,6 +32080,7 @@ scripts = [
   # OUTPUT: none
   ("update_mercenary_units_of_towns",
     [(try_for_range, ":town_no", towns_begin, towns_end),
+      (call_script, "script_coop_tavern_free", ":town_no"), (eq, reg0, 1), # COOP v66: not while somebody stands in front of them
       (store_random_in_range, ":troop_no", mercenary_troops_begin, mercenary_troops_end),
       (party_set_slot, ":town_no", slot_center_mercenary_troop_type, ":troop_no"),
       (store_random_in_range, ":amount", 3, 8),
@@ -32184,6 +32190,8 @@ scripts = [
       (try_end),
       
       (try_for_range, ":troop_no", companions_begin, companions_end),
+        (troop_get_slot, ":companion_town", ":troop_no", slot_troop_cur_center), # COOP v66: he stays while somebody sits there
+        (call_script, "script_coop_tavern_free", ":companion_town"), (eq, reg0, 1),
         (troop_set_slot, ":troop_no", slot_troop_cur_center, -1),
         (troop_slot_eq, ":troop_no", slot_troop_days_on_mission, 0),
         (troop_slot_eq, ":troop_no", slot_troop_occupation, slto_inactive),
@@ -32243,7 +32251,11 @@ scripts = [
        (try_end),
      (try_end),
 	 
-	 (troop_set_slot, "trp_belligerent_drunk", slot_troop_cur_center, "p_town_1"),
+	 (try_begin), # COOP v66: he does not leave a tavern in which somebody sits
+	   (troop_get_slot, ":drunk_town", "trp_belligerent_drunk", slot_troop_cur_center),
+	   (call_script, "script_coop_tavern_free", ":drunk_town"), (eq, reg0, 1),
+	   (troop_set_slot, "trp_belligerent_drunk", slot_troop_cur_center, "p_town_1"),
+	 (try_end),
      ]),
 
   #script_update_villages_infested_by_bandits
@@ -32251,6 +32263,11 @@ scripts = [
   # OUTPUT: none
   ("update_villages_infested_by_bandits",
     [(try_for_range, ":village_no", villages_begin, villages_end),
+       (assign, ":coop_wanted", 0), (assign, ":coop_work", 0),
+       (try_begin), # COOP v66: the quests of the other players about this village, each with its own three rounds
+         (multiplayer_is_campaign),
+         (call_script, "script_coop_village_wanted", ":village_no"), (assign, ":coop_wanted", reg0), (assign, ":coop_work", reg1),
+       (try_end),
        (try_begin),
          (check_quest_active, "qst_eliminate_bandits_infesting_village"),
          (quest_slot_eq, "qst_eliminate_bandits_infesting_village", slot_quest_target_center, ":village_no"),
@@ -32261,7 +32278,12 @@ scripts = [
            (quest_set_slot, "qst_eliminate_bandits_infesting_village", slot_quest_current_state, ":cur_state"),
          (else_try),
            (party_set_slot, ":village_no", slot_village_infested_by_bandits, 0),
-           (call_script, "script_abort_quest", "qst_eliminate_bandits_infesting_village", 2),
+           (try_begin), # COOP v66: the hour of its holder ends it, in his name
+             (multiplayer_is_campaign), (quest_slot_ge, "qst_eliminate_bandits_infesting_village", slot_quest_coop_owner, 1),
+             (quest_set_slot, "qst_eliminate_bandits_infesting_village", slot_quest_current_state, ":cur_state"),
+           (else_try),
+             (call_script, "script_abort_quest", "qst_eliminate_bandits_infesting_village", 2),
+           (try_end),
          (try_end),
        (else_try),
          (check_quest_active, "qst_deal_with_bandits_at_lords_village"),
@@ -32273,8 +32295,15 @@ scripts = [
            (quest_set_slot, "qst_deal_with_bandits_at_lords_village", slot_quest_current_state, ":cur_state"),
          (else_try),
            (party_set_slot, ":village_no", slot_village_infested_by_bandits, 0),
-           (call_script, "script_abort_quest", "qst_deal_with_bandits_at_lords_village", 2),
+           (try_begin), # COOP v66: the hour of its holder ends it, in his name
+             (multiplayer_is_campaign), (quest_slot_ge, "qst_deal_with_bandits_at_lords_village", slot_quest_coop_owner, 1),
+             (quest_set_slot, "qst_deal_with_bandits_at_lords_village", slot_quest_current_state, ":cur_state"),
+           (else_try),
+             (call_script, "script_abort_quest", "qst_deal_with_bandits_at_lords_village", 2),
+           (try_end),
          (try_end),
+       (else_try), # COOP v66: the quest of another player about this village
+         (eq, ":coop_wanted", 1),
        (else_try),
          (party_set_slot, ":village_no", slot_village_infested_by_bandits, 0),
          (store_random_in_range, ":random_no", 0, 100),
@@ -32286,6 +32315,9 @@ scripts = [
          (else_try),
            (check_quest_active, "qst_train_peasants_against_bandits"),
            (quest_slot_eq, "qst_train_peasants_against_bandits", slot_quest_target_center, ":village_no"),
+           (assign, ":continue", 0),
+         (else_try), # COOP v66: another player collects or trains here
+           (eq, ":coop_work", 1),
            (assign, ":continue", 0),
          (try_end),
          (eq, ":continue", 1),
@@ -32359,7 +32391,11 @@ scripts = [
 	(troop_set_slot, "trp_fight_promoter", slot_troop_cur_center, ":fight_promoter_tavern"),
 	
 	(store_random_in_range, ":belligerent_drunk_tavern", towns_begin, towns_end),
-	(troop_set_slot, "trp_belligerent_drunk", slot_troop_cur_center, ":belligerent_drunk_tavern"),	
+	(try_begin), # COOP v66
+	  (troop_get_slot, ":drunk_town", "trp_belligerent_drunk", slot_troop_cur_center),
+	  (call_script, "script_coop_tavern_free", ":drunk_town"), (eq, reg0, 1),
+	  (troop_set_slot, "trp_belligerent_drunk", slot_troop_cur_center, ":belligerent_drunk_tavern"),
+	(try_end),
 	]), 
 	
  
@@ -51502,4 +51538,8 @@ from module_coop_v60 import coop_v64_scripts # append only
 scripts += coop_v64_scripts
 from module_coop_battle import coop_v65_scripts # append only
 scripts += coop_v65_scripts
+from module_coop_battle import coop_v66_scripts # append only
+scripts += coop_v66_scripts
+from module_coop_dialogs import coop_dialog_late_scripts # append only
+scripts += coop_dialog_late_scripts()
 widen(scripts) # COOP v56: last, behind every list

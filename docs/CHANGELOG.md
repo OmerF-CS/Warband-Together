@@ -390,3 +390,13 @@ v54'ün baştan okunması. v54 yayınlanmadığı için protokol 54 kaldı. v54 
 - Misafirlere daha az harita verisi: yer el değiştirince yalnız değişen yerler gider.
 - Katılırken çalan tecrübe sesleri susturuldu.
 - Protokol 65. Herkes güncellemeli.
+
+## v66 hazırlık (2026-12-29, yayınlanmadı, oyunda denenmedi)
+
+- NPC'ler her yerde Native'deki gibi konuşur: han misafirleri, muhafızlar, zindancı, sarhoş, kiralık katil ve gergin görünüşlü adam (dövüşü dahil).
+- Ortak savaş görevleri: haydut sığınağı, aranan ve baş belası haydutlar, gece haydutları, iki köy görevi ve esir lordu kurtarma, görevi alan herkese sayılır (`coop_quest_shared`). Ödülü herkes kendi alır. Diğer görevler kişiseldir.
+- Kaçırılan kız görevi eve dönüşte bitirilebilir; birinin kızı kaybetmesi arkadaşınınkini etkilemez.
+- Her görev sahibinin süresi ayrı işler; konuşma sırasında dolan süre konuşma bitince uygulanır.
+- Yağmacı görevinin ödemesi arkadaşın aldığı görevden etkilenmez.
+- Nam ve lord anlaşmazlıkları her oyuncu için Native'deki gibi zamanla azalır.
+- Sürüm ve protokol numarası hâlâ 65.

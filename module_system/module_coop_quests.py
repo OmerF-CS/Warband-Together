@@ -558,6 +558,7 @@ coop_package3a_scripts = [
         (val_sub, ":days", 1),
         (quest_set_slot, ":q", ":left", ":days"),
       (try_end,),
+      (call_script, "script_coop_quest_deadlines", ":pt"), # v66
     (try_end,),
   ]),
 ]

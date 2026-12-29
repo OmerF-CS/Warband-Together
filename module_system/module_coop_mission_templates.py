@@ -123,6 +123,8 @@ coop_mission_templates = [
           (player_set_slot, ":player_no", slot_player_coop_btl_bye, 0),
           (player_set_slot, ":player_no", slot_player_coop_btl_retell, 0), # v54d
           (player_set_slot, ":player_no", slot_player_coop_voice_key, 0), # v65
+          (player_set_slot, ":player_no", slot_player_coop_came_bid, 0), # v66
+          (player_set_slot, ":player_no", slot_player_coop_came_drunk, 0), (player_set_slot, ":player_no", slot_player_coop_came_killer, 0),
           (player_set_slot, ":player_no", slot_player_coop_ch_table, 0), (player_set_slot, ":player_no", slot_player_coop_ch_ask, 0), # v55
           (player_set_slot, ":player_no", slot_player_coop_btl_fell_ms, 0), (player_set_slot, ":player_no", slot_player_coop_btl_soldier, 0),
           (player_set_slot, ":player_no", slot_player_coop_btl_fixes, 0),
@@ -368,6 +370,7 @@ coop_mission_templates = [
         (multiplayer_is_server),
         (call_script, "script_coop_btl_soldier_tick"),
         (call_script, "script_coop_voice_tick"), # v65
+        (call_script, "script_coop_tavern_tick"), # v66
       ]),
       (3, 0, 0, [], [(multiplayer_is_server), (call_script, "script_coop_btl_walkers")]), # v48
       (2, 0, 0, [], [(neg|multiplayer_is_server), (call_script, "script_coop_client_air")]),

@@ -54,6 +54,7 @@ def _both(*blocks):
   return [o for block in blocks for o in [(try_begin,)] + _clean(block) + [(try_end,)]]
 
 
+_ARMY_QUESTS = ("qst_deliver_cattle_to_army", "qst_join_siege_with_army", "qst_screen_army", "qst_scout_waypoints") # army_quests_begin, end
 _SKIP = (multiplayer_is_campaign, multiplayer_is_server, map_free)
 
 
@@ -135,7 +136,18 @@ def life_blocks():
           (neg|faction_slot_eq, "$players_kingdom", slot_faction_leader, "trp_player"), (val_add, "$g_player_days_as_marshal", 1),
           (else_try), (assign, "$g_player_days_as_marshal", 0), (try_end),
           (try_begin), (gt, "$g_dont_give_marshalship_to_player_days", 0), (val_sub, "$g_dont_give_marshalship_to_player_days", 1), (try_end),
-          (try_begin), (gt, "$g_dont_give_fief_to_player_days", 0), (val_sub, "$g_dont_give_fief_to_player_days", 1), (try_end)]),
+          (try_begin), (gt, "$g_dont_give_fief_to_player_days", 0), (val_sub, "$g_dont_give_fief_to_player_days", 1), (try_end),
+          # v66: two clocks of Native that ran for the empty first player only. Lords forget a quarrel, day by day, and people a name.
+          (try_begin),
+            (troop_get_slot, ":controversy", "trp_player", slot_troop_controversy), (gt, ":controversy", 0),
+            (store_random_in_range, ":less", 1, 3), (val_sub, ":controversy", ":less"), (val_max, ":controversy", 0),
+            (troop_set_slot, "trp_player", slot_troop_controversy, ":controversy"),
+          (try_end),
+          (try_begin),
+            (store_current_day, ":day"), (val_mod, ":day", 7), (eq, ":day", 0),
+            (troop_get_slot, ":renown", "trp_player", slot_troop_renown), (store_div, ":less", ":renown", 200), (gt, ":less", 0),
+            (val_sub, ":renown", ":less"), (troop_set_slot, "trp_player", slot_troop_renown, ":renown"),
+          (try_end)]),
     # A feast he prepares, a wedding she waits for: decide_faction_ai of Native looks at the quests of its one player.
     (1, [(assign, ":place", 0),
          (try_begin), active("qst_organize_feast"), (quest_get_slot, ":place", "qst_organize_feast", slot_quest_target_center), (val_add, ":place", 1), (try_end),
@@ -161,10 +173,19 @@ def life_blocks():
          (store_relation, ":relation", ":own", ":foe"), (ge, ":relation", 0),
          (call_script, "script_cancel_quest", q)] for q in ("qst_capture_prisoners", "qst_capture_enemy_hero")])),
     # The lady is home: she speaks to him once.
-    (1, [active("qst_escort_lady"), (quest_get_slot, ":goal", "qst_escort_lady", slot_quest_target_center),
+    (1, _both(*([[(call_script, "script_coop_quest_late", _PT)], # first what ran out
+        [active("qst_escort_lady"), (quest_get_slot, ":goal", "qst_escort_lady", slot_quest_target_center),
          (store_distance_to_party_from_party, ":left", "p_main_party", ":goal"), (le, ":left", 2),
          (quest_get_slot, ":lady", "qst_escort_lady", slot_quest_object_troop), (gt, ":lady", 0), (val_add, ":lady", coop_note_talk),
-         (call_script, "script_coop_note_push", "p_main_party", ":lady", ":goal", tc_entering_center_quest_talk)]),
+         (call_script, "script_coop_note_push", "p_main_party", ":lady", ":goal", tc_entering_center_quest_talk)],
+        # v66: the daughter of the merchant's friend too. Without her words the guild master never paid.
+        [active("qst_kidnapped_girl"), (quest_slot_eq, "qst_kidnapped_girl", slot_quest_current_state, 3),
+         (party_count_members_of_type, ":girl", "p_main_party", "trp_kidnapped_girl"), (gt, ":girl", 0),
+         (quest_get_slot, ":goal", "qst_kidnapped_girl", slot_quest_giver_center), (is_between, ":goal", centers_begin, centers_end),
+         (store_distance_to_party_from_party, ":left", "p_main_party", ":goal"), (le, ":left", 2),
+         (assign, ":girl", "trp_kidnapped_girl"), (val_add, ":girl", coop_note_talk),
+         (call_script, "script_coop_note_push", "p_main_party", ":girl", ":goal", tc_entering_center_quest_talk)],
+        ] + _overtaken(active)))),
     # A dark alley near the lord who asked for it.
     (3, [active("qst_kill_local_merchant"), (quest_slot_eq, "qst_kill_local_merchant", slot_quest_current_state, 0),
          (quest_get_slot, ":town", "qst_kill_local_merchant", slot_quest_giver_center),
@@ -175,12 +196,114 @@ def life_blocks():
     (FAST, _caravan(_find(simple, (eq, "$caravan_escort_state", 1), (assign, "$talk_context", tc_party_encounter)))),
     (4, _find(timed, (eq, "$caravan_escort_state", 1), (assign, "$caravan_escort_state", 0))),
     # Bandits somebody else has beaten, and those he has beaten himself.
-    (1, _find(timed, active("qst_troublesome_bandits"), (neg|check_quest_failed, "qst_troublesome_bandits"))),
-    (1, _find(timed, active("qst_troublesome_bandits"), (neg|check_quest_succeeded, "qst_troublesome_bandits"))),
+    (1, _his_band(_find(timed, active("qst_troublesome_bandits"), (neg|check_quest_failed, "qst_troublesome_bandits")))),
+    (1, _his_band(_find(timed, active("qst_troublesome_bandits"), (neg|check_quest_succeeded, "qst_troublesome_bandits")))),
     (1, _find(timed, active("qst_track_down_bandits"), (assign, ":spot_range", 8))),
   ]
   _cache["life"] = [(hours, _clean(block)) for hours, block in rows]
   return _cache["life"]
+
+
+def _his_band(block):
+  """v66: Native counts the bands of this kind, there is only one for its one player. Here each town may have sent somebody after its
+  own: only his band matters. A player who beats it makes it a success at once (coop_quest_shared), whoever else did it ends the quest."""
+  q = "qst_troublesome_bandits"
+  if any(tuple(o)[:2] == (call_script, "script_succeed_quest") for o in _ops(block)):
+    return [(eq, 1, 0)] # the row keeps its number
+  return [
+    (check_quest_active, q), (neg|check_quest_failed, q), (neg|check_quest_succeeded, q),
+    (quest_get_slot, ":band", q, slot_quest_target_party), (assign, ":gone", 1),
+    (try_begin), (gt, ":band", 0), (party_is_active, ":band"), (party_get_template_id, ":kind", ":band"), (eq, ":kind", "pt_troublesome_bandits"),
+      (assign, ":gone", 0), (try_end),
+    (eq, ":gone", 1),
+    (display_message, "str_bandits_eliminated_by_another"),
+    (call_script, "script_abort_quest", q, 0)]
+
+
+def _overtaken(active):
+  """v66: what the world does to a running quest. Native looks at its one player in the moment it happens; here every player who
+  holds the quest looks once an hour. One row with the lady, so that no script changes its number."""
+  open_ = lambda q: [active(q), (neg|check_quest_succeeded, q), (neg|check_quest_failed, q)]
+  army = [("qst_report_to_army", "cancel", 0)] + [(q, "cancel", 1) for q in _ARMY_QUESTS] + [("qst_follow_army", "end", 1)]
+  own = [(is_between, "$players_kingdom", kingdoms_begin, kingdoms_end)]
+  rescue = [
+    # Native remove_troop_from_prison: the lord is free without him.
+    open_(q) + [(quest_get_slot, ":who", q, slot_quest_target_troop), (is_between, ":who", active_npcs_begin, active_npcs_end),
+                  (neg|troop_slot_ge, ":who", slot_troop_prisoner_of_party, 0),
+                  (call_script, "script_coop_lord_will_speak", "p_main_party", ":who"), (eq, reg0, 0), # freed by himself: they speak first
+                  (call_script, "script_cancel_quest", q)]
+      for q in ("qst_rescue_lord_by_replace", "qst_rescue_prisoner", "qst_deliver_message_to_prisoner_lord")]
+  politics = [
+    # Native event_kingdom_make_peace_with_kingdom
+    open_("qst_persuade_lords_to_make_peace") + [
+      (quest_get_slot, ":one", "qst_persuade_lords_to_make_peace", slot_quest_target_troop), (val_abs, ":one"),
+      (quest_get_slot, ":two", "qst_persuade_lords_to_make_peace", slot_quest_object_troop), (val_abs, ":two"),
+      (is_between, ":one", active_npcs_begin, active_npcs_end), (is_between, ":two", active_npcs_begin, active_npcs_end),
+      (store_troop_faction, ":one", ":one"), (store_troop_faction, ":two", ":two"), (neq, ":one", ":two"),
+      (is_between, ":one", kingdoms_begin, kingdoms_end), (is_between, ":two", kingdoms_begin, kingdoms_end),
+      (store_relation, ":relation", ":one", ":two"), (ge, ":relation", 0),
+      (call_script, "script_cancel_quest", "qst_persuade_lords_to_make_peace")],
+    # Native diplomacy_start_war_between_kingdoms: the war is there without his provocation.
+    own + open_("qst_cause_provocation") + [
+      (quest_get_slot, ":foe", "qst_cause_provocation", slot_quest_target_faction), (is_between, ":foe", kingdoms_begin, kingdoms_end),
+      (store_relation, ":relation", ":foe", "$players_kingdom"), (lt, ":relation", 0),
+      (call_script, "script_abort_quest", "qst_cause_provocation", 0)],
+    # Native, where the losses of a battle are counted: the lord to whom he lent his surgeon has lost a battle.
+    open_("qst_lend_surgeon") + [
+      (quest_get_slot, ":giver", "qst_lend_surgeon", slot_quest_giver_troop), (is_between, ":giver", active_npcs_begin, active_npcs_end),
+      (neg|troop_slot_ge, ":giver", slot_troop_leaded_party, 1),
+      (call_script, "script_abort_quest", "qst_lend_surgeon", 0)],
+    # Two clean-ups of a Native trigger that is closed for the quests of players.
+    [active("qst_formal_marriage_proposal"), (check_quest_failed, "qst_formal_marriage_proposal"),
+     (call_script, "script_end_quest", "qst_formal_marriage_proposal")],
+    [active("qst_lend_companion"), (quest_get_slot, ":giver", "qst_lend_companion", slot_quest_giver_troop),
+     (is_between, ":giver", active_npcs_begin, active_npcs_end), (store_troop_faction, ":fac", ":giver"),
+     (assign, ":over", 0),
+     (try_begin), (neg|is_between, ":fac", kingdoms_begin, kingdoms_end), (assign, ":over", 1),
+     (else_try), (is_between, "$players_kingdom", kingdoms_begin, kingdoms_end),
+       (store_relation, ":relation", ":fac", "$players_kingdom"), (lt, ":relation", 0), (assign, ":over", 1), (try_end),
+     (eq, ":over", 1),
+     (call_script, "script_abort_quest", "qst_lend_companion", 0)],
+  ]
+  villages = [
+    # The village is free of bandits without him, or nobody came in time.
+    open_(q) + [
+      (party_slot_eq, "p_main_party", slot_party_coop_battle, 0), (party_slot_eq, "p_main_party", slot_party_coop_in_post_btl, 0),
+      (party_slot_eq, "p_main_party", slot_party_coop_mnu_active, 0), (party_slot_eq, "p_main_party", slot_party_coop_mnu_pending, 0),
+      (party_slot_eq, "p_main_party", slot_party_coop_mnu_fight, 0),
+      (quest_get_slot, ":village", q, slot_quest_target_center), (is_between, ":village", villages_begin, villages_end),
+      (party_slot_eq, ":village", slot_village_infested_by_bandits, 0),
+      (assign, ":why", 0), (try_begin), (quest_slot_ge, q, slot_quest_current_state, 3), (assign, ":why", 2), (try_end),
+      (call_script, "script_abort_quest", q, ":why")]
+      for q in ("qst_eliminate_bandits_infesting_village", "qst_deal_with_bandits_at_lords_village")]
+  villages.append([ # a friend has freed it (coop_quest_shared). Nobody there waits for a report, he only strikes it off.
+    active("qst_eliminate_bandits_infesting_village"), (check_quest_succeeded, "qst_eliminate_bandits_infesting_village"),
+    (call_script, "script_end_quest", "qst_eliminate_bandits_infesting_village")])
+  marshal = [
+    # Native give_center_to_faction and decide_faction_ai: the siege he was called to is over, he follows the marshal again.
+    own + [active("qst_join_siege_with_army"), (quest_get_slot, ":place", "qst_join_siege_with_army", slot_quest_target_center),
+      (is_between, ":place", walled_centers_begin, walled_centers_end), (store_faction_of_party, ":fac", ":place"),
+      (assign, ":taken", 0), (try_begin), (eq, ":fac", "$players_kingdom"), (assign, ":taken", 1), (try_end),
+      (this_or_next|eq, ":taken", 1), (neg|faction_slot_eq, "$players_kingdom", slot_faction_ai_state, sfai_attacking_center),
+      (call_script, "script_abort_quest", "qst_join_siege_with_army", 0),
+      (eq, ":taken", 1), (neg|check_quest_active, "qst_follow_army"),
+      (faction_get_slot, ":marshal", "$players_kingdom", slot_faction_marshall), (gt, ":marshal", 0), (neq, ":marshal", "trp_player"),
+      (str_store_troop_name_link, s9, ":marshal"),
+      (setup_quest_text, "qst_follow_army"),
+      (str_store_string, s2, "@{s9} wants you to resume following his army until further notice."),
+      (call_script, "script_start_quest", "qst_follow_army", ":marshal"),
+      (assign, "$g_player_follow_army_warnings", 0)],
+    # Native check_and_finish_active_army_quests_for_faction: the campaign is over or there is another marshal (coop_army_done).
+    [(party_get_slot, ":served", "p_main_party", slot_party_coop_army_done), (gt, ":served", 0),
+     (party_set_slot, "p_main_party", slot_party_coop_army_done, 0), (val_sub, ":served", 1),
+     (assign, ":one_active", 0)]
+    + [o for q, how, counts in army for o in (
+       (try_begin), active(q), (call_script, "script_%s_quest" % how, q), (val_max, ":one_active", counts), (try_end))]
+    + [(eq, ":one_active", 1),
+       (store_mul, ":xp_reward", ":served", 5), (val_div, ":xp_reward", 50), (val_mul, ":xp_reward", 50), (val_add, ":xp_reward", 50),
+       (add_xp_as_reward, ":xp_reward")],
+  ]
+  return rescue + politics + villages + marshal
 
 
 def _not_himself(block):
@@ -612,6 +735,15 @@ def coop_life_scripts():
         (party_set_slot, "p_main_party", slot_party_coop_beaten_looters, ":count"),
         (party_get_slot, ":count", "p_main_party", slot_party_coop_beaten_trouble), (val_add, ":count", ":trouble"),
         (party_set_slot, "p_main_party", slot_party_coop_beaten_trouble, ":count"),
+        # v66: these very bandits are beaten, for everybody who was sent after them
+        (try_for_range, ":i", 0, ":n"),
+          (store_add, ":field", slot_battle_meta_parties_begin, ":i"),
+          (party_get_slot, ":p", ":meta", ":field"),
+          (gt, ":p", 0), (party_is_active, ":p"), (neg|party_slot_eq, ":p", slot_party_coop_battle_side, ":side"),
+          (neg|is_between, ":p", "p_coop_player_00", ":end"), (neg|is_between, ":p", centers_begin, centers_end),
+          (call_script, "script_coop_quest_shared", "qst_track_down_bandits", slot_quest_target_party, ":p", -1),
+          (call_script, "script_coop_quest_shared", "qst_troublesome_bandits", slot_quest_target_party, ":p", -1),
+        (try_end),
       (try_end),
       (try_for_range, ":i", 0, ":n"),
         (ge, ":first", 0),
@@ -685,6 +817,7 @@ def coop_life_scripts():
       (try_begin),
         (gt, ":party", 0),
         (is_between, ":hero", active_npcs_begin, kingdom_ladies_end),
+        (call_script, "script_coop_quest_shared", "qst_rescue_prisoner", slot_quest_target_troop, ":hero", ":party"), # v66: his own succeeds in the talk
         (val_add, ":hero", coop_note_talk),
         (call_script, "script_coop_note_push", ":party", ":hero", 0, tc_hero_freed),
       (try_end),
@@ -765,6 +898,14 @@ def coop_life_scripts():
       (try_end),
       (try_for_range, ":slot", slot_party_coop_note_begin + 3 * coop_note_max - 3, slot_party_coop_note_begin + 3 * coop_note_max),
         (party_set_slot, ":party", ":slot", 0),
+      (try_end),
+      (try_begin), # v66: she is not with him any more, or his task is over: nobody speaks
+        (store_add, ":girl", "trp_kidnapped_girl", coop_note_talk), (eq, ":what", ":girl"), (eq, ":two", tc_entering_center_quest_talk),
+        (store_sub, ":pt", ":party", "p_coop_player_00"), (val_add, ":pt", "trp_coop_player_00"),
+        (call_script, "script_coop_quest_state", "qst_kidnapped_girl", ":pt"), (assign, ":state", "$g_coop_q_state"),
+        (party_count_members_of_type, ":with", ":party", "trp_kidnapped_girl"),
+        (this_or_next|neq, ":state", coop_quest_active), (le, ":with", 0),
+        (assign, ":what", 0),
       (try_end),
       (try_begin),
         (ge, ":what", coop_note_talk),

@@ -162,6 +162,7 @@ def _personal_field(code, op):
   return None
 
 # Outlaws that threaten a fight and close the talk without encounter_attack (state, next state).
+_LAST_RESORT = "Surrender or die. Make your choice" # the line of Native for everybody who has no other
 _THREATS = frozenset([
   ("deserter_talk", "close_window"), ("deserter_paid_talk_2b", "close_window"),
   ("deserter_barter_3b", "close_window"), ("bandit_attack", "close_window"), ("bandit_barter", "close_window"),
@@ -242,6 +243,10 @@ def _transform_block(block, dup_names, strict, msg_sreg):
     if code == encounter_attack:
       out.append((assign, "$g_coop_dlg_want_attack", 1))
       continue
+    if code == faction_slot_eq and args[1] in (slot_faction_prison_guard_troop, slot_faction_castle_guard_troop) and args[2] == "$g_talk_troop":
+      # v66: the kingdom of a player has no guards of its own, those of the old lords stand there (coop_place_guard)
+      out.append((fl | call_script, "script_cf_coop_guard_is", args[1]))
+      continue
     if code == set_jump_mission and len(args) >= 1 and args[0] == "mt_wedding":
       out.append((call_script, "script_coop_server_complete_wedding", "$g_coop_dlg_pt", "$g_coop_dlg_troop"))
       continue
@@ -278,6 +283,16 @@ def _transform_block(block, dup_names, strict, msg_sreg):
       else:
         out += [tuple([op[0]] + args), (party_get_slot, ":coop_beaten", "p_main_party", slot), (val_add, args[0], ":coop_beaten")]
       continue
+    if code in (party_template_set_slot, party_template_get_slot) and args[0 if code == party_template_set_slot else 1] == "pt_looters":
+      # v66: how many he had beaten before. Native keeps it at the template, there the offer to a friend changed his pay.
+      if code == party_template_set_slot:
+        assert args[1] == slot_party_template_num_killed
+        out += [(store_add, ":coop_before", args[2], 1), (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_looters_base, ":coop_before")]
+      else:
+        assert args[2] == slot_party_template_num_killed
+        out += [(party_get_slot, args[0], "$g_coop_dlg_pp", slot_party_coop_looters_base), (val_sub, args[0], 1),
+                (try_begin), (lt, args[0], 0), tuple([op[0]] + args), (try_end)] # a quest from before v66
+      continue
     if code == jump_to_menu and args[0] == "mnu_captivity_rescue_lord_taken_prisoner": # v41: he stays in the cell
       out.append((call_script, "script_coop_mnu_pend", "$g_coop_dlg_pp", args[0], "$g_encountered_party"))
       continue
@@ -298,6 +313,9 @@ def _transform_block(block, dup_names, strict, msg_sreg):
       tgt = args[0]
       if tgt == "script_set_up_duel_with_troop": # v41: module_coop_v41.py starts it as soon as he is free
         out.append((call_script, "script_coop_duel_agreed", args[1]))
+        continue
+      if tgt == "script_enter_court": # v66: the guard of the hall lets him in
+        out.append((call_script, "script_coop_door_open", args[1], coop_scene_castle))
         continue
       if tgt == "script_enter_dungeon": # v41: module_coop_v41.py, the prison opens in the menu of the town
         out.append((call_script, "script_coop_dungeon_allowed", args[1]))
@@ -732,13 +750,19 @@ def coop_dialog_scripts(all_scripts):
     }[suffix]))
 
   supported = []
+  late = [] # scripts that a saved world does not know yet: coop_dialog_late_scripts puts them behind all others
   dc = {}
   dk = {}
   excluded = 0
   for i, d in enumerate(dialogs):
+    said = d[5]
+    if d[1] == "fugitive_fight_start":
+      # v66: the line was left out for this one operation, so the murderer never drew his sword and nobody could end the task.
+      said = [op for op in said if not (_is_op(op) and _opcode(op) == set_party_battle_mode) and op != set_party_battle_mode]
+      late += ["coop_dk_%d" % i, "coop_dn_%d" % states[d[1]]]
     try:
       cond = _transform_block(d[2], dup, True, MS)
-      cons = _transform_block(d[5], dup, True, MS)
+      cons = _transform_block(said, dup, True, MS)
       if d[4] in _TALK_TRADE and any(_is_op(o) and _opcode(o) in (change_screen_trade, change_screen_trade_prisoners) for o in d[5]):
         cons = [_NOOP]
     except _Exclude:
@@ -755,6 +779,15 @@ def coop_dialog_scripts(all_scripts):
         cons = [_NOOP]
     if d[1] == "companion_recruit_signup_confirm":
       cons = [_NOOP]  # ID sabit. Katilim denetimi NPC yaniti secilirken yapilir.
+    if d[1] == "lost_kidnapped_girl_3":
+      # v66: Native takes the girl from every party of the world. Another player may be on his way home with his own.
+      first = [tuple(o) if isinstance(o, (tuple, list)) else (o,) for o in cons].index((try_for_parties, ":cur_party"))
+      cons = cons[:first] + [
+        (assign, ":coop_other", 0), (store_add, ":coop_end", "trp_coop_player_00", coop_max_players),
+        (try_for_range, ":coop_pt", "trp_coop_player_00", ":coop_end"),
+          (neq, ":coop_pt", "$g_coop_dlg_pt"), (call_script, "script_coop_quest_state", "qst_kidnapped_girl", ":coop_pt"),
+          (neq, "$g_coop_q_state", coop_quest_none), (assign, ":coop_other", 1),
+        (try_end)] + [cons[first], (eq, ":coop_other", 0)] + cons[first + 1:]
     # Native activates the agents at the greeting. Only the final reply commits a brawl.
     if d[1] == "drunk_fight_start":
       cons = [(try_begin,),
@@ -763,6 +796,19 @@ def coop_dialog_scripts(all_scripts):
         (troop_set_slot, "trp_belligerent_drunk", slot_troop_cur_center, 0),
         (store_add, ":mark", "$g_encountered_party", 1),
         (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_brawl, ":mark"),
+        (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_brawl_man, 0),
+        (call_script, "script_coop_talk_over"),
+        (str_store_string, MS, "str_coop_v41_manhunt"),
+        (call_script, "script_coop_dlg_msg"),
+      (else_try,), # v66: the man whom a lord has sent
+        (eq, "$g_talk_troop", "trp_hired_assassin"),
+        (troop_slot_eq, "trp_hired_assassin", slot_troop_cur_center, "$g_encountered_party"),
+        (party_slot_eq, "$g_coop_dlg_pp", slot_party_coop_assassin_at, "$g_encountered_party"),
+        (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_assassin_at, 0),
+        (troop_set_slot, "trp_hired_assassin", slot_troop_cur_center, -1),
+        (store_add, ":mark", "$g_encountered_party", 1),
+        (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_brawl, ":mark"),
+        (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_brawl_man, "trp_hired_assassin"),
         (call_script, "script_coop_talk_over"),
         (str_store_string, MS, "str_coop_v41_manhunt"),
         (call_script, "script_coop_dlg_msg"),
@@ -773,6 +819,7 @@ def coop_dialog_scripts(all_scripts):
         (eq, "$g_talk_troop", "trp_belligerent_drunk"),
         (troop_slot_eq, "trp_belligerent_drunk", slot_troop_cur_center, "$g_encountered_party"),
         (assign, "$drunks_dont_pick_fights", 1),
+        (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_drunks_calm, 1), # v66: the variable is forgotten with the talk
         (troop_set_slot, "trp_belligerent_drunk", slot_troop_cur_center, 0),
         (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_brawl, 0),
         (assign, "$g_coop_talk_window", coop_talk_win_dismiss_drunk),
@@ -807,12 +854,15 @@ def coop_dialog_scripts(all_scripts):
               (eq, ":coop_pt", tp)]
     elif tp != anyone:
       ops += [(eq, "$g_coop_dlg_troop", tp)]
-    if d[1] == "start" and d[4] in ("mercenary_tavern_talk", "mercenary_after_recruited"):
+    # v66: only the offer. "Any orders?" answers for every man in a tavern who has no words of his own, as in Native.
+    if d[1] == "start" and d[4] == "mercenary_tavern_talk":
       ops += [
         (party_get_slot, ":coop_hire_troop", "$g_encountered_party", slot_center_mercenary_troop_type),
         (gt, ":coop_hire_troop", 0),
         (eq, "$g_coop_dlg_troop", ":coop_hire_troop"),
       ]
+    if d[1] == "start" and d[4] == "battle_reason_stated" and d[3] == _LAST_RESORT:
+      ops += [(eq, "$talk_context", tc_party_encounter)] # v66: this is for a party on the road, never for a man in a tavern or a town
     return ops
 
   def repeat_loop(sp):
@@ -833,6 +883,8 @@ def coop_dialog_scripts(all_scripts):
 
   threats = [i for i, d in enumerate(dialogs) if (d[1], d[4]) in _THREATS and supported[i]]
   assert set((dialogs[i][1], dialogs[i][4]) for i in threats) == _THREATS
+  town_guard = next(i for i, d in enumerate(dialogs) if d[1] == "start" and d[3].startswith("Mind your manners within the walls"))
+  hall_guard = next(i for i, d in enumerate(dialogs) if d[1] == "start" and d[3].startswith("We are not supposed to talk while on guard"))
   npc_by_state = {}
   opt_by_state = {}
   for i, d in enumerate(dialogs):
@@ -849,6 +901,9 @@ def coop_dialog_scripts(all_scripts):
     for i in npc_by_state[st]:
       d = dialogs[i]
       nx = states[d[4]]
+      last = d[1] == "start" and d[4] == "free"
+      if last: # v66: nobody but a guard comes here, where the place belongs to no kingdom. He says what guards say.
+        nx = close_id
       inner = speaker_checks(d)
       if i in dc:
         inner.append((call_script, "script_coop_dc_%d" % i))
@@ -874,6 +929,9 @@ def coop_dialog_scripts(all_scripts):
                     (str_store_string, OS, "@WTstory%s:{reg60}" % d[1][-1])]
         else:
           inner += [(str_store_string, OS, "str_coop_dt_%d" % i)]
+          if last:
+            inner += [(try_begin,), (eq, "$talk_context", tc_court_talk), (str_store_string, OS, "str_coop_dt_%d" % hall_guard),
+                      (else_try,), (str_store_string, OS, "str_coop_dt_%d" % town_guard), (try_end,)]
         inner += [(call_script, "script_coop_dlg_push_line")]
       loop = repeat_loop(d[0])
       if loop is not None:
@@ -1100,7 +1158,7 @@ def coop_dialog_scripts(all_scripts):
       (else_try), (eq, ":ev", 4), (str_store_string, MS, "@Quest completed: {s61}"),
       (else_try), (str_store_string, MS, "@Quest cancelled: {s61}"),
       (try_end),
-      (call_script, "script_coop_dlg_msg"),
+      (try_begin), (neq, "$g_coop_quest_quiet", 1), (call_script, "script_coop_dlg_msg"), (try_end), # v66: coop_quest_shared tells it itself
       (assign, reg1, ":ev"),
       (str_store_troop_name, s62, "$g_coop_dlg_pt"),
       (str_store_string, s60, "@[COOP] GOREV: {s62} -> {s61} (olay={reg1})"),
@@ -1286,14 +1344,12 @@ def coop_dialog_scripts(all_scripts):
     (else_try,),
       (is_between, ":tt", ransom_brokers_begin, tavern_minstrels_end),
       (try_begin,),
+        # v66: he stands in the room, so he speaks. The campaign may have sent him to the next town in the meantime.
         (eq, ":kind", coop_scene_tavern),
-        (this_or_next|party_slot_eq, ":center", slot_center_ransom_broker, ":tt"),
-        (this_or_next|party_slot_eq, ":center", slot_center_tavern_traveler, ":tt"),
-        (this_or_next|party_slot_eq, ":center", slot_center_tavern_bookseller, ":tt"),
-        (party_slot_eq, ":center", slot_center_tavern_minstrel, ":tt"),
         (assign, ":ok", 1),
       (try_end,),
     (else_try,),
+      (this_or_next|eq, ":tt", "trp_hired_assassin"), # v66
       (eq, ":tt", "trp_belligerent_drunk"),
       (try_begin,),
         (eq, ":kind", coop_scene_tavern),
@@ -1353,6 +1409,11 @@ def coop_dialog_scripts(all_scripts):
     (quest_get_slot, ":pt", ":quest", slot_quest_coop_owner),
     (store_add, ":end", "trp_coop_player_00", coop_max_players),
     (is_between, ":pt", "trp_coop_player_00", ":end"),
+    (assign, ":talks", 0),
+    (try_begin), # v66: he speaks with somebody, his answers would be gone. coop_quest_late does it when he is done.
+      (troop_slot_eq, ":pt", slot_troop_coop_dlg_active, 1), (quest_set_slot, ":quest", slot_quest_expiration_days, -1), (assign, ":talks", 1),
+    (try_end),
+    (eq, ":talks", 0),
     (call_script, "script_coop_ctx_load", ":pt"),
     (eq, reg0, 1),
     (store_sub, ":index", ":pt", "trp_coop_player_00"),
@@ -1362,7 +1423,7 @@ def coop_dialog_scripts(all_scripts):
     (call_script, "script_coop_dlg_ctx_enter", ":pt", 1),
     (call_script, "script_coop_dlg_lua_clear"),
     (try_begin,),
-      (call_script, "script_coop_dx_abort_quest", ":quest", 2),
+      (call_script, "script_coop_dx_abort_quest", ":quest", 1), # v66: the Native trigger calls it so, with the smaller price
     (try_end,),
     (call_script, "script_coop_dlg_ctx_leave", ":pt"),
     (call_script, "script_coop_ctx_save_and_diff", ":pt", -1),
@@ -1414,6 +1475,14 @@ def coop_dialog_scripts(all_scripts):
     (assign, ":party", reg0),
     (assign, ":pt", reg1),
     (assign, ":bid", reg2),
+    (assign, ":came", 0),
+    (try_begin), # v66: the drunk or the assassin speaks first, as in Native. If it is not the moment he says nothing and tries again.
+      (eq, ":walker", coop_dlg_came),
+      (assign, ":came", 1), (assign, ":walker", 0),
+      (call_script, "script_coop_tavern_comes", ":party", ":pt", ":tt", ":center"),
+      (eq, reg0, 0),
+      (assign, ":party", -1),
+    (try_end),
     (assign, ":foreign", 0),
     (try_begin), (ge, ":party", 0), (call_script, "script_coop_foreign_minister", ":pt", ":tt", ":center"), (assign, ":foreign", reg0), (try_end), # v46
     (try_begin),
@@ -1426,6 +1495,7 @@ def coop_dialog_scripts(all_scripts):
       (party_slot_eq, ":meta", slot_battle_meta_center, ":center"),
       (party_slot_eq, ":meta", slot_battle_meta_skind, ":skind"),
       (call_script, "script_cf_coop_scene_speaker", ":tt", ":center", ":skind"),
+      (this_or_next|neq, ":tt", "trp_hired_assassin"), (party_slot_eq, ":party", slot_party_coop_assassin_at, ":center"), # v66: he came for one man only
       (store_distance_to_party_from_party, ":dist", ":party", ":center"),
       (le, ":dist", 3),
       (call_script, "script_coop_ctx_load", ":pt"),
@@ -1466,6 +1536,7 @@ def coop_dialog_scripts(all_scripts):
       (str_store_string, s60, "@[COOP] DIYALOG: {s1} -> {s2} ({s3})"),
       (call_script, "script_coop_server_log"),
     (else_try),
+      (eq, ":came", 0),
       (is_between, ":slot", 0, coop_battle_max_slots),
       (gt, ":uid", 0),
       (eq, "$g_coop_ctx_lock_owner", 0),
@@ -1923,4 +1994,12 @@ def coop_dialog_scripts(all_scripts):
       len(dialogs), excluded, len(states), len(dup), len(scratch), NS, OS, MS, GR))
   except Exception:
     pass
-  return [_explicit_call_script(entry) for entry in out]
+  out = [_explicit_call_script(entry) for entry in out]
+  _cache["late"] = [entry for entry in out if entry[0] in late]
+  assert len(_cache["late"]) == len(late), late
+  return [entry for entry in out if entry[0] not in late]
+
+
+# v66, append only: module_scripts.py puts them behind everything a saved world knows. Call it after coop_dialog_scripts.
+def coop_dialog_late_scripts():
+  return _cache["late"]

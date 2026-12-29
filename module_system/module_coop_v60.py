@@ -169,7 +169,8 @@ _NOT_KEPT = [ # links to a connection, to a scene or to other players; the join 
   slot_party_coop_interact_with, slot_party_coop_interact_ms, slot_party_coop_interact_cd, slot_party_coop_pvp_target, slot_party_coop_attacker,
   slot_party_coop_encounter_locked, slot_party_coop_encounter_ai_object, slot_party_coop_encounter_ai_x, slot_party_coop_encounter_ai_y,
   slot_party_coop_inside, slot_party_coop_follow, slot_party_coop_give_to, slot_party_coop_give_ticks, slot_party_coop_shown_with, slot_party_coop_aside,
-  slot_party_coop_aside_bid, slot_party_coop_travel_sig, slot_party_coop_ride_told, slot_party_coop_left_ms]
+  slot_party_coop_aside_bid, slot_party_coop_travel_sig, slot_party_coop_ride_told, slot_party_coop_left_ms,
+  slot_party_coop_door, slot_party_coop_assassin_at] # v66
 
 
 def _numbers(name, values):

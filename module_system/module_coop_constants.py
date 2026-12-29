@@ -1654,6 +1654,16 @@ slot_party_coop_left_no      = 2205 # the smaller, the longer he has been away
 slot_party_coop_ar_quarry    = 2206 # of a party on the map: a character in the archive has a quest about it
 slot_party_coop_ar_generation = 2208 # p_main_party: last generation assigned to a quest target
 slot_party_coop_paused_news_ms = 2207 # p_main_party: when the news last went while the map was paused
+slot_party_coop_drunks_calm  = 2209 # v66: a drunk begged his pardon, no other one picks a fight with him (Native $drunks_dont_pick_fights)
+slot_party_coop_brawl_man    = 2210 # v66: who drew his sword in the tavern, 0 = the drunk
+slot_party_coop_assassin_at  = 2211 # v66: the town in whose tavern the assassin waits for him
+slot_party_coop_door         = 2212 # v66: the guard let him in: town * 16 + kind of the scene, 0 = no
+slot_party_coop_army_done    = 2213 # v66: the campaign of his marshal is over, hours it lasted + 1
+slot_party_coop_looters_base = 2214 # v66: bands of looters he had beaten when the guild master asked him, + 1 (Native: one number for the world)
+slot_player_coop_came_bid    = 825  # v66: scene server, the visit in which the drunk or the assassin spoke with him
+slot_player_coop_came_drunk  = 826  # v66: scene server, when the campaign was asked for the drunk (ms)
+slot_player_coop_came_killer = 827  # v66: the same for the assassin
+coop_dlg_came                = 4096 # v66: in the place of a townsman in message DLG_START: the man spoke first
 # more experience than the 24 bits of message 221 hold: the whole number goes before it, older clients ignore this
 coop_ev_s2c_big_xp           = 152  # experience / 65536 (16), the rest (16)
 coop_ar_ok, coop_ar_here, coop_ar_just_left, coop_ar_busy, coop_ar_family, coop_ar_king, coop_ar_land, coop_ar_office, coop_ar_captor, coop_ar_guest = range(10)
