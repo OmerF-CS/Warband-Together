@@ -161,7 +161,7 @@ _campaign = [
     (gt, ":men", 0),
   ]),
 
-  # He sees the battle from afar. Who besieges, raids or runs home has other worries. INPUT: party, side, battle record
+  # He sees the battle close by. Who besieges, raids or runs home has other worries. INPUT: party, side, battle record
   ("cf_coop_war_would_ride", [
     (store_script_param, ":party", 1),
     (store_script_param, ":side", 2),
@@ -250,6 +250,9 @@ _campaign = [
       (lt, ":open", ":closed"),
       (party_get_slot, ":count_0", ":meta", slot_battle_meta_reinf_0),
       (party_get_slot, ":count_1", ":meta", slot_battle_meta_reinf_1),
+      # v66: as in Native only who is near sees the battle. Nobody is put beside it from afar, called or not.
+      (assign, ":reach", coop_war_near_day),
+      (try_begin), (is_currently_night), (assign, ":reach", coop_war_near_night), (try_end),
       (try_for_parties, ":party"), # those on their way keep their place in the count
         (party_slot_eq, ":party", slot_party_coop_help, ":lock"),
         (call_script, "script_coop_battle_side_for", ":party", ":anchor"),
@@ -264,6 +267,7 @@ _campaign = [
         (le, ":distance", coop_war_lose_dist),
         (assign, ":going", 0),
         (try_begin),
+          (lt, ":distance", ":reach"),
           (call_script, "script_cf_coop_war_free", ":party"),
           (call_script, "script_coop_battle_side_for", ":party", ":anchor"),
           (assign, ":side", reg0),
@@ -273,7 +277,6 @@ _campaign = [
             (assign, ":going", 1),
           (else_try),
             (lt, ":open", ":window"),
-            (le, ":distance", coop_war_see_dist),
             (assign, ":count", ":count_0"),
             (try_begin), (eq, ":side", 1), (assign, ":count", ":count_1"), (try_end),
             (call_script, "script_coop_lord_called", ":party", -1), # v49
@@ -300,17 +303,17 @@ _campaign = [
           (eq, ":going", 1),
           (party_get_slot, ":eta", ":party", slot_party_coop_help_eta),
           (store_sub, ":left", ":eta", ":now"),
-          (try_begin),
-            (gt, ":distance", coop_war_arrive_dist),
-            (gt, ":eta", 0),
-            (neg|is_between, ":left", 1, coop_war_ride_max_ms + 1),
-            (set_fixed_point_multiplier, 100),
-            (party_get_position, pos60, ":anchor"),
-            (party_set_position, ":party", pos60),
-            (assign, ":distance", 0),
-          (try_end),
+          (assign, ":here", 0),
           (try_begin),
             (le, ":distance", coop_war_arrive_dist),
+            (assign, ":here", 1),
+          (else_try), # near, and the world stood still long enough for the rest of his way
+            (gt, ":eta", 0),
+            (neg|is_between, ":left", 1, coop_war_ride_max_ms + 1),
+            (assign, ":here", 1),
+          (try_end),
+          (try_begin),
+            (eq, ":here", 1),
             (call_script, "script_coop_war_join", ":slot", ":party", ":side"),
             (try_begin), # the last place was taken before he came
               (eq, reg0, 0),
@@ -551,47 +554,59 @@ _campaign = [
         (player_get_party_id, ":pp", ":player"),
         (gt, ":pp", 0),
         (party_is_active, ":pp"),
-        (assign, ":rows", 0), (assign, ":far_next", 0),
-        (player_get_slot, ":cursor", ":player", slot_player_coop_wound_cursor), # v54b: one for each player
+        (assign, ":rows", 0), (assign, ":far_next", 0), (assign, ":far_last", 0),
+        (assign, ":cursor_slot", slot_player_coop_wound_cursor), # v54b: one for each player
+        (try_begin), (eq, "$g_coop_wound_near", 1), (assign, ":cursor_slot", slot_player_coop_wound_close), (try_end),
+        (player_get_slot, ":cursor", ":player", ":cursor_slot"),
+        # COOP v54: rolling cursor, so no lord stays stuck on a client. v66: the near ones too, a crowd has more than one message.
+        (try_for_parties, ":party"), # first the number of rows, the message starts with it
+          (gt, ":party", ":cursor"),
+          (lt, ":rows", coop_wound_rows),
+          (call_script, "script_cf_coop_war_seen", ":party", ":pp"),
+          (troop_set_slot, "trp_temp_array_a", ":rows", ":party"),
+          (val_add, ":rows", 1),
+          (try_begin), (gt, ":party", ":far_next"), (assign, ":far_next", ":party"), (try_end),
+        (try_end),
         (try_begin),
-          (eq, "$g_coop_wound_near", 1),
-          (try_for_parties, ":party"), # first the number of rows, the message starts with it
-            (lt, ":rows", coop_wound_rows),
-            (call_script, "script_cf_coop_war_seen", ":party", ":pp"),
-            (troop_set_slot, "trp_temp_array_a", ":rows", ":party"),
-            (val_add, ":rows", 1),
-          (try_end),
-        (else_try),
-          # COOP v54: rolling cursor over ALL far lords across the whole map so no distant lord stays stuck on a client
+          (lt, ":rows", coop_wound_rows),
+          (assign, ":far_next", 0),
+          (gt, ":cursor", 0),
           (try_for_parties, ":party"),
-            (gt, ":party", ":cursor"),
+            (le, ":party", ":cursor"),
             (lt, ":rows", coop_wound_rows),
             (call_script, "script_cf_coop_war_seen", ":party", ":pp"),
             (troop_set_slot, "trp_temp_array_a", ":rows", ":party"),
             (val_add, ":rows", 1),
-            (try_begin), (gt, ":party", ":far_next"), (assign, ":far_next", ":party"), (try_end),
-          (try_end),
-          (try_begin),
-            (lt, ":rows", coop_wound_rows),
-            (gt, ":cursor", 0),
-            (assign, ":far_next", 0),
-            (try_for_parties, ":party"),
-              (le, ":party", ":cursor"),
-              (lt, ":rows", coop_wound_rows),
-              (call_script, "script_cf_coop_war_seen", ":party", ":pp"),
-              (troop_set_slot, "trp_temp_array_a", ":rows", ":party"),
-              (val_add, ":rows", 1),
-            (try_end),
-          (else_try),
-            (lt, ":rows", coop_wound_rows),
-            (assign, ":far_next", 0),
           (try_end),
         (try_end),
-        (try_begin), (eq, "$g_coop_wound_near", 0), (player_set_slot, ":player", slot_player_coop_wound_cursor, ":far_next"), (try_end),
+        # v66: a row says how many are hurt in all, so a party whose stacks have no room waits for the next message.
+        (assign, ":budget", coop_wound_budget), (assign, ":fits", 0), (assign, ":full", 0),
+        (try_for_range, ":row", 0, ":rows"),
+          (eq, ":full", 0),
+          (troop_get_slot, ":party", "trp_temp_array_a", ":row"),
+          (party_get_num_companion_stacks, ":n", ":party"),
+          (assign, ":hurt", 0),
+          (try_for_range, ":i", 0, ":n"),
+            (lt, ":hurt", coop_wound_stacks),
+            (party_stack_get_num_wounded, ":wounded", ":party", ":i"),
+            (gt, ":wounded", 0),
+            (party_stack_get_troop_id, ":troop", ":party", ":i"),
+            (neg|troop_is_hero, ":troop"),
+            (val_add, ":hurt", 1),
+          (try_end),
+          (try_begin),
+            (le, ":hurt", ":budget"),
+            (val_sub, ":budget", ":hurt"), (val_add, ":fits", 1), (assign, ":far_last", ":party"),
+          (else_try),
+            (assign, ":full", 1), (assign, ":far_next", ":far_last"),
+          (try_end),
+        (try_end),
+        (assign, ":rows", ":fits"),
+        (player_set_slot, ":player", ":cursor_slot", ":far_next"),
         (gt, ":rows", 0),
         (multiplayer_message_init, coop_msg_reg), (multiplayer_message_put_int, coop_msg_reg, 0, coop_bits_wse2_pad),
         (multiplayer_message_put_int, coop_msg_reg, ":rows", 8),
-        (assign, ":budget", 116), # stacks in one message, below the 4080 bits of an event
+        (assign, ":budget", coop_wound_budget),
         (try_for_range, ":row", 0, ":rows"),
           (troop_get_slot, ":party", "trp_temp_array_a", ":row"),
           (call_script, "script_coop_war_loosen", ":party"),
@@ -624,7 +639,7 @@ _campaign = [
           (val_sub, ":budget", ":hurt"),
           (multiplayer_message_put_int, coop_msg_reg, ":party", 16),
           (multiplayer_message_put_int, coop_msg_reg, ":host", 16),
-          (multiplayer_message_put_int, coop_msg_reg, ":hurt", 4),
+          (multiplayer_message_put_int, coop_msg_reg, ":hurt", coop_wound_bits),
           (try_for_range, ":i", 0, ":n"),
             (gt, ":hurt", 0),
             (party_stack_get_num_wounded, ":wounded", ":party", ":i"),
@@ -660,6 +675,7 @@ _campaign = [
       (assign, ":tell", 1),
     (else_try),
       (ge, ":party", ":pl_end"),
+      (try_begin), (party_get_attached_to, ":host", ":party"), (ge, ":host", 0), (assign, ":tell", 1), (try_end), # v66: nobody can click him
       (party_get_num_companion_stacks, ":n", ":party"),
       (try_for_range, ":i", 0, ":n"),
         (party_stack_get_num_wounded, ":wounded", ":party", ":i"),
@@ -1141,6 +1157,7 @@ _waves = [
     (try_for_range, ":slot", coop_war_row, coop_outer_row + 40),
       (troop_set_slot, _T, ":slot", 0),
     (try_end),
+    (try_for_range, ":slot", coop_foe_row, coop_foe_row + 6), (troop_set_slot, _T, ":slot", 0), (try_end), # v66: nobody of the last battle
     (assign, "$g_coop_btl_wave_left", 0),
     (assign, "$g_coop_btl_wave_no_0", 0),
     (assign, "$g_coop_btl_wave_no_1", 0),
@@ -1310,18 +1327,22 @@ _waves = [
         (eq, ":kind", 2), # on both wings
         (store_mod, ":wing", ":k", 2),
         (val_div, ":k", 2),
-        (store_mod, ":dx", ":k", 6),
+        (assign, ":cols", 6), (assign, ":first", 1600),
+        (try_begin), (gt, "$g_coop_btl_size", 300), (assign, ":cols", 12), (assign, ":first", 2900), (try_end), # v66: broader, not deeper
+        (store_mod, ":dx", ":k", ":cols"),
         (val_mul, ":dx", 220),
-        (val_add, ":dx", 1600),
+        (val_add, ":dx", ":first"),
         (try_begin), (eq, ":wing", 1), (val_mul, ":dx", -1), (try_end),
-        (store_div, ":dy", ":k", 6),
+        (store_div, ":dy", ":k", ":cols"), (val_mod, ":dy", 25),
         (val_mul, ":dy", -300),
         (val_sub, ":dy", 220),
       (else_try),
-        (store_mod, ":dx", ":k", 16),
+        (assign, ":cols", 16), (assign, ":first", 1200),
+        (try_begin), (gt, "$g_coop_btl_size", 300), (eq, "$g_coop_btl_is_siege", 0), (assign, ":cols", 32), (assign, ":first", 2480), (try_end),
+        (store_mod, ":dx", ":k", ":cols"),
         (val_mul, ":dx", 160),
-        (val_sub, ":dx", 1200),
-        (store_div, ":dy", ":k", 16),
+        (val_sub, ":dx", ":first"),
+        (store_div, ":dy", ":k", ":cols"), (val_mod, ":dy", 25),
         (val_mul, ":dy", -180),
         (try_begin),
           (eq, ":kind", 1), # archers before the line
@@ -1337,6 +1358,16 @@ _waves = [
       (neq, ":dy", 0),
       (position_move_x, pos50, ":dx"),
       (position_move_y, pos50, ":dy"),
+      (try_begin), # v66: nobody is born beyond the edge of the field
+        (get_scene_boundaries, pos53, pos54),
+        (position_get_x, ":min_x", pos53), (position_get_y, ":min_y", pos53),
+        (position_get_x, ":max_x", pos54), (position_get_y, ":max_y", pos54),
+        (val_add, ":min_x", 1500), (val_add, ":min_y", 1500), (val_sub, ":max_x", 1500), (val_sub, ":max_y", 1500),
+        (lt, ":min_x", ":max_x"), (lt, ":min_y", ":max_y"),
+        (position_get_x, ":x", pos50), (position_get_y, ":y", pos50),
+        (val_clamp, ":x", ":min_x", ":max_x"), (val_clamp, ":y", ":min_y", ":max_y"),
+        (position_set_x, pos50, ":x"), (position_set_y, pos50, ":y"),
+      (try_end),
       (position_set_z_to_ground_level, pos50),
     (try_end),
   ]),
@@ -1713,6 +1744,32 @@ def _native_mind(scripts):
   at = [k for k, inst in enumerate(spread) if inst[0] == agent_is_alive][0]
   assert spread[at][1] == ":centered_agent_no"
   spread[at + 1:at + 1] = [(store_mod, ":part_x", ":centered_agent_no", 3), (eq, ":part_x", "$g_coop_btl_mind_part")]
+  # v66: Native multiplies by 0 what a man who stands gets from another who stands, so for him only those who run count. They are
+  # listed once, and he looks at nobody else: the scores stay the same, a battle in which nobody runs costs nothing.
+  loops = [k for k, inst in enumerate(spread) if inst[0] == try_for_agents]
+  assert len(loops) == 2 and loops[0] == 0 and [inst[0] for inst in spread[-2:]] == [try_end, try_end]
+  body = spread[loops[1] + 1:-2]
+  # Native gives a badly wounded man no value of his own (below 25 of 100, a hero below 15), so he handed on what the one before him
+  # had given, multiplied once more. He gives nothing.
+  first = [k for k, inst in enumerate(body) if inst[0] == agent_get_slot and inst[1:] == (":agent_is_running_away_or_not", ":agent_no", slot_agent_is_running_away)][0]
+  body[first:first] = [(assign, ":agent_delta_courage_score", 0)]
+  spread = [
+    (assign, ":running", coop_run_row),
+    (try_for_agents, ":agent_no"),
+      (lt, ":running", coop_run_row + coop_run_most),
+      (agent_is_human, ":agent_no"), (agent_is_alive, ":agent_no"), (agent_slot_eq, ":agent_no", slot_agent_is_running_away, 1),
+      (troop_set_slot, _T, ":running", ":agent_no"), (val_add, ":running", 1),
+    (try_end)] + spread[:loops[1]] + [
+        (try_begin),
+          (agent_slot_eq, ":centered_agent_no", slot_agent_is_running_away, 0),
+          (try_for_range, ":row_x", coop_run_row, ":running"),
+            (troop_get_slot, ":agent_no", _T, ":row_x")] + body + [
+          (try_end),
+        (else_try),
+          (try_for_agents, ":agent_no")] + body + [
+          (try_end),
+        (try_end),
+      (try_end)]
   # The retreat order of a team means something else in multiplayer, so that block goes.
   run = native["decide_run_away_or_not"]
   first = [k for k, inst in enumerate(run) if inst[0] == try_begin][0]
@@ -1730,7 +1787,7 @@ _client = [
     (try_for_range, ":unused", 0, ":rows"),
       (multiplayer_cur_message_get_int, ":party", 16),
       (multiplayer_cur_message_get_int, ":want", 16),
-      (multiplayer_cur_message_get_int, ":n", 4),
+      (multiplayer_cur_message_get_int, ":n", coop_wound_bits),
       (assign, ":here", 0),
       # v54d: a player who was captured is not one more army beside his captor, he sits among the prisoners. Only for the
       # others: his own game needs his party.
@@ -1791,6 +1848,8 @@ _client = [
           (party_detach, ":party"),
           (assign, ":host", -1),
         (try_end),
+        (store_add, ":told", ":want", 2), (party_set_slot, ":party", slot_party_coop_told_host, ":told"),
+        (store_application_time, ":now"), (party_set_slot, ":party", slot_party_coop_told_ms, ":now"),
         (try_begin),
           (lt, ":host", 0),
           (ge, ":want", 0),
@@ -2047,6 +2106,13 @@ coop_war_presentations = [
       (assign, "$g_coop_label_dirty", 0),
       (multiplayer_get_my_player, ":me"),
       (assign, "$g_coop_dot_enemy", -1),
+      # v66: a dot for each of a thousand men is too much for the screen. His own men come first, then the others.
+      (assign, ":own_room", coop_dot_most), (assign, ":ally_room", coop_dot_most),
+      (try_for_agents, ":agent"),
+        (agent_is_human, ":agent"), (agent_is_alive, ":agent"), (agent_slot_eq, ":agent", slot_agent_coop_friend, 1),
+        (call_script, "script_coop_client_owner", ":agent"), (eq, reg0, ":me"),
+        (val_sub, ":ally_room", 1),
+      (try_end),
       (try_for_agents, ":agent"),
         (agent_set_slot, ":agent", slot_agent_coop_overlay, 0),
         (agent_set_slot, ":agent", slot_agent_coop_dot, 0),
@@ -2061,6 +2127,11 @@ coop_war_presentations = [
           (assign, ":self", 0),
           (try_begin), (neg|agent_is_non_player, ":agent"), (eq, ":owner", ":me"), (assign, ":self", 1), (try_end),
           (eq, ":self", 0),
+          (try_begin), (eq, ":owner", ":me"), (val_sub, ":own_room", 1), (assign, ":room", ":own_room"),
+          (else_try), (val_sub, ":ally_room", 1), (assign, ":room", ":ally_room"), (try_end),
+          (assign, ":must", 0), (agent_get_troop_id, ":troop", ":agent"), # players, lords and companions always have theirs
+          (try_begin), (this_or_next|neg|agent_is_non_player, ":agent"), (troop_is_hero, ":troop"), (assign, ":must", 1), (try_end),
+          (this_or_next|eq, ":must", 1), (ge, ":room", 0),
           (create_mesh_overlay, ":dot", "mesh_white_dot"),
           (overlay_set_color, ":dot", ":color"),
           (overlay_set_display, ":dot", 0),

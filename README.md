@@ -1,4 +1,4 @@
-# Mount & Blade: Warband — Warband Together (Co-op Campaign Mod, v65)
+# Mount & Blade: Warband — Warband Together (Co-op Campaign Mod, v66)
 
 A cooperative multiplayer campaign mod for **Mount & Blade: Warband** powered by **WSE2 1.1.5.8** — featuring a shared Calradia world map, persistent characters, a dedicated battle/siege server pool, real-time map speed control, and a privacy-first Steam SDR relay launcher.
 
@@ -11,11 +11,12 @@ A cooperative multiplayer campaign mod for **Mount & Blade: Warband** powered by
 
 ---
 
-## Highlights (v65)
+## Highlights (v66)
 
 - **Shared Calradia Campaign Map:** Players roam the same live world simultaneously with persistent parties, inventories, companions, enterprises, fiefs, diplomacy, and kingdoms — supporting up to 16 online slots (tested with 2–4 players so far) and up to 64 registered characters per world via a validated in-save archive (`module_coop_v60.py`).
 - **Real Map Speed Control:** Keys `0` (pause), `1` (1x), `2` (2x), and `3` (3x) above the letters keep parties, days, and wages synchronized across host and guests, automatically returning to `1x` whenever any player enters a battle, tavern, or castle (`module_coop_v61.py`).
 - **Flexible Character Starts & World Modes:** Begin as an adventurer (with Native starting attribute/skill/weapon points), take over a king's throne or a lord's fiefs and army, or spawn beside a friend on the map (`module_coop_v58.py`). Choose between Native Calradia, **Chaos** (all 22 towns as separate warring kingdoms, `module_coop_v56.py`), or **Six Kingdoms at War**.
+- **Native Encounters & Shared Quests:** Lords, kings, and bandits only join a battle from nearby, parties have to meet on the map to talk or fight, NPCs talk as in Native, shared battle quests count for every player who holds them, and brawls in taverns and villages are fought on the spot with friends able to help (`module_coop_battle.py`).
 - **Dedicated Battle & Siege Server Pool:** Field battles, sieges (with disconnect handover, `module_coop_v59.py`), bandit lairs, 64-fighter tournaments, arena duels, tavern scenes, and lord's halls run concurrently on background WSE2 scene servers coordinated via SQLite WAL IPC (`module_files/lua/`).
 - **Taverns, Social Features & Polish:** Real 3D tavern chess table with betting (`F10`, `module_coop_v56b.py`), sitting/drinking/arm-wrestling/weddings, `F1` battle flag orders, 3D armor sync across scenes, persistent caravan trade, direct Guild Master / Village Elder menu talks, and a clean scene-transition loading picture (`Resource/coop_ui.brf`).
 - **Voice Chat in Scenes (experimental, off by default):** Players near each other in battles, taverns, castles, villages and towns can talk, quieter with distance (not on the map). The voice travels between launchers over the existing Steam connection (`golauncher/voice.go`); turn it on in the launcher settings, the microphone key (`F11` by default) can be changed there.

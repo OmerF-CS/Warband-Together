@@ -256,6 +256,9 @@ _caravan = [
     (call_script, "script_cf_coop_player_owns_party", ":player"),
     (player_slot_ge, ":player", slot_player_coop_state, coop_state_hello_ok),
     (gt, ":caravan", 0), (party_is_active, ":caravan"), (party_slot_eq, ":caravan", slot_party_type, spt_kingdom_caravan),
+    (party_slot_eq, ":caravan", slot_party_coop_battle, 0), # v66: a friend may have attacked them while the window was open
+    (player_get_party_id, ":party", ":player"),
+    (store_faction_of_party, ":mine", ":party"), (store_faction_of_party, ":its", ":caravan"), (store_relation, ":rel", ":mine", ":its"), (ge, ":rel", 0),
     (store_add, ":mark", ":caravan", 1), (player_slot_eq, ":player", slot_player_coop_caravan, ":mark"),
     (store_application_time, ":now"), (player_slot_ge, ":player", slot_player_coop_caravan_ms, ":now"),
     (call_script, "script_coop_caravan_troop", ":caravan"), (ge, reg0, 0),
@@ -271,7 +274,7 @@ _caravan = [
     (try_begin),
       (call_script, "script_cf_coop_player_owns_party", ":player"), (player_get_party_id, ":party", ":player"),
       (gt, ":caravan", 0), (party_is_active, ":caravan"), (party_slot_eq, ":caravan", slot_party_type, spt_kingdom_caravan), (party_slot_eq, ":caravan", slot_party_coop_battle, 0),
-      (store_distance_to_party_from_party, ":far", ":party", ":caravan"), (le, ":far", 3),
+      (store_distance_to_party_from_party, ":far", ":party", ":caravan"), (le, ":far", 1), # v66: he has just spoken with them
       (store_faction_of_party, ":mine", ":party"), (store_faction_of_party, ":its", ":caravan"), (store_relation, ":rel", ":mine", ":its"), (ge, ":rel", 0),
       (call_script, "script_coop_caravan_shop", ":caravan"), (assign, ":shop", reg0), (assign, ":home", reg1), (ge, ":shop", 0),
       (store_add, ":mark", ":caravan", 1), (player_set_slot, ":player", slot_player_coop_caravan, ":mark"),

@@ -372,7 +372,7 @@ IPC: komut 15 `CMD_WARM` (Kampanya → boş sahne sunucusu, a = sahne). Yükleni
 
 Savaş dosyasına eklendi: `friendly_fire` (0-100), `player_damage` (25-100). `p{i}_late`=1 artık başlangıçta yakında olan lordlara da yazılır, yalnız kuşatmada anlamı vardır.
 
-`server_config.ini` [Coop]: `battle_size` (40-500), `friendly_fire`, `player_damage`, `lord_help`. Başlatıcı bunları her dünya için oturum dosyasına yazar. `set_combat_speed` ve dost hasarı komutları `battle_N.txt` içine yazılır.
+`server_config.ini` [Coop]: `battle_size` (40-1000), `friendly_fire`, `player_damage`, `lord_help`. Başlatıcı bunları her dünya için oturum dosyasına yazar. `set_combat_speed` ve dost hasarı komutları `battle_N.txt` içine yazılır.
 
 ## Protokol 39 · Birlikte yol alma ve gizli sandık
 

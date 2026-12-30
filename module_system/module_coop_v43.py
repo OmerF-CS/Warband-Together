@@ -503,6 +503,20 @@ _map = [
       (call_script, "script_coop_client_give_tick"), # v46
       (call_script, "script_coop_client_caravan_tick"), # v59
       (call_script, "script_coop_client_nm_poll"), # a menu that is open on the server and nowhere here comes back
+      # This runs on the free map. Never start another trade, or leave a newly opened menu.
+      (try_begin),
+        (gt, "$g_coop_in_center", 0),
+        (troop_slot_eq, "trp_player", coop_pending_leave_center, "$g_coop_in_center"),
+        (eq, "$g_coop_nm_active", 0), (eq, "$g_coop_gar_wait", 0),
+        (eq, "$nr_merchant", 0), (eq, "$nr_window", 0),
+        (eq, "$g_coop_defer_scene_center", 0),
+        (neg|is_presentation_active, "prsnt_coop_loading"),
+        (neg|is_presentation_active, "prsnt_coop_dialog"),
+        (neg|is_presentation_active, "prsnt_coop_center_menu"),
+        (call_script, "script_nr_expire_market"),
+        (eq, "$g_coop_board_active", 0),
+        (call_script, "script_coop_client_send_center_leave"),
+      (try_end),
       # COOP v54: fallback timeout for a tavern/hall scene deferred while waiting on trade/inventory ack
       (try_begin),
         (gt, "$g_coop_defer_scene_center", 0),
@@ -524,6 +538,17 @@ _map = [
           (party_is_active, ":gp"),
           (party_get_attached_to, ":gh", ":gp"),
           (ge, ":gh", 0),
+          # v66: what the server has said counts. A lord whom it keeps inside a town (war came while he was there) was taken out here
+          # again and again: he stood beside the town, and the engine refused every click on him.
+          (assign, ":sure", 0),
+          (try_begin),
+            (gt, ":gh", 0), (neg|is_between, ":gh", "p_coop_player_00", ":pl_end"), (party_is_active, ":gh"),
+            (store_add, ":told", ":gh", 2), (party_slot_eq, ":gp", slot_party_coop_told_host, ":told"),
+            (party_get_slot, ":told_ms", ":gp", slot_party_coop_told_ms), (store_sub, ":age", ":now", ":told_ms"),
+            (is_between, ":age", 0, coop_told_host_ms),
+            (assign, ":sure", 1),
+          (try_end),
+          (eq, ":sure", 0),
           (assign, ":bad", 0),
           (try_begin),
             (this_or_next|eq, ":gh", 0),

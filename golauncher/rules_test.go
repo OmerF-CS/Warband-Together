@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -123,6 +124,23 @@ func TestWorldRulesReachTheServers(t *testing.T) {
 	}
 }
 
+// The slider, the launcher and the two servers have to agree, or a size is silently cut down in the battle.
+func TestBattleSizeLimitIsTheSameEverywhere(t *testing.T) {
+	for file, want := range map[string]string{
+		"ui/index.html": fmt.Sprintf(`id="r-size" min="%d" max="%d"`, battleSizeMin, battleSizeMax),
+		"../module_system/module_coop_constants.py": fmt.Sprintf("coop_battle_size_max     = %d", battleSizeMax),
+	} {
+		if text, err := os.ReadFile(file); err != nil || !strings.Contains(string(text), want) {
+			t.Fatalf("%s: %q is missing (%v)", file, want, err)
+		}
+	}
+	for size, want := range map[int]int{1000: 1000, 1001: 200, 99: 200} {
+		if got := (Rules{BattleSize: size}).clean().BattleSize; got != want {
+			t.Fatalf("%d became %d, want %d", size, got, want)
+		}
+	}
+}
+
 func TestWorldRulesAreCleanedAndKept(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("APPDATA", filepath.Join(root, "appdata"))
@@ -145,7 +163,7 @@ func TestWorldRulesAreCleanedAndKept(t *testing.T) {
 		t.Fatalf("%+v", w.Rules)
 	}
 	asBuild(t, "1")
-	want := Rules{BattleSize: 500, CombatSpeed: 4, PlayerDamage: 25, FriendlyFire: 100, LordHelp: 2, Loot: 200, Soldier: 2,
+	want := Rules{BattleSize: 1000, CombatSpeed: 4, PlayerDamage: 25, FriendlyFire: 100, LordHelp: 2, Loot: 200, Soldier: 2,
 		BanditScale: 200, CampaignAI: 3, CombatAI: 1, TimeSpeed: 50, Cheats: 2, StartRoles: 2, MorePlayers: 2, MapSpeed: 2, MapSpeedWho: 2}
 	if !a.SetRules(w.Slot, want) || a.SetRules(8, want) {
 		t.Fatal("rules went to the wrong world")

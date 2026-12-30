@@ -7,7 +7,7 @@ from module_skills import skills as _native_skills
 
 # Surum bilgileri
 coop_mod_version      = 1
-coop_protocol_version = 65
+coop_protocol_version = 66
 
 # Oyuncu havuzu (trp_coop_player_00 .. _15 ve p_coop_player_00 .. _15)
 coop_max_players = 16
@@ -49,7 +49,8 @@ slot_player_coop_btl_hy_3    = 120 # Suvari Dur Y
 slot_player_coop_btl_troop   = 121 # sahne/savas sunucusunda oyuncunun olmasi gereken askeri (kendi karakteri)
 slot_player_coop_btl_fixes   = 122 # yanlis/eksik ajan duzeltme sayaci (sonsuz donguye karsi)
 slot_player_coop_btl_diag    = 123 # 1 = teshis satiri gonderildi
-slot_player_coop_btl_wait    = 124 # listede olmayan oyuncunun bekleme sayaci (sn)
+slot_player_coop_btl_read_ms = 829 # v66: last roster disk check (application ms)
+slot_player_coop_btl_wait    = 124 # first missing roster check (application ms + 1)
 slot_player_coop_btl_retreated = 130 # oyuncu savastan Tab ile geri cekildi
 slot_player_coop_wait_slot     = 131 # READY bekleyen ortak sahne slot + 1 (0 = beklemiyor; 2+ oyuncu ayni anda girer)
 slot_player_coop_btl_admitted  = 133 # Sahne sunucusunda UID kontrolunden gecti.
@@ -304,6 +305,9 @@ coop_snap_begin  = 602  # (asker, adet) ciftleri
 coop_diff_count  = 800  # cikista hesaplanan fark sayisi
 coop_diff_begin  = 801  # (asker, once, sonra) uclusu
 coop_snap_max    = 63
+# Client trp_player only, immediately after the 63 snapshot pairs. Centre + 1, or 0.
+coop_pending_leave_center = coop_snap_begin + 2 * coop_snap_max
+assert coop_pending_leave_center < coop_diff_count
 coop_center_poll_ms = 250  # menu acik oyunculara 206 araligi (gercek ms)
 
 # Ticaret
@@ -512,6 +516,7 @@ coop_arena_break_ms       = 6000 # turlar arasi bekleme
 
 # ---------- v15 Paket 1: Puruzsuz gecis ve sahne bekleme ----------
 coop_btl_expected_wait_sec = 8      # listede gorunmeyen oyuncu icin bekleme (sn)
+coop_load_scene_ms         = 20000 # v66: the same for a battle or a scene
 coop_load_timeout_ms       = 12000 # v18: yukleme ekrani karakter dogana kadar acik kalir (emniyet tavani 12 sn)
 coop_entry_timeout_ms      = 120000 # Server: a slow computer may need this long to load the map before HELLO.
 coop_client_entry_timeout_ms = 60000 # Client: counted after loading; WELCOME is repeated every 4 s.
@@ -961,8 +966,8 @@ slot_agent_coop_sent       = 46       # 1 = taraf, bolum ve bayrak istemcilere g
 coop_btl_banner_none       = 1        # bayraksiz birlik (0 = bilinmiyor, digerleri mesh no)
 coop_btl_agent_table       = "trp_temp_array_b" # istemci: dogmadan once bildirilen ajanlar
 coop_btl_agent_table_begin = 10000
-coop_btl_agent_table_size  = 4096
-coop_btl_agents_per_msg    = 16
+coop_btl_agent_table_size  = 16384 # v66: 4096 was too little for a thousand men, their horses and every wave after them (numbers are not used twice)
+coop_btl_agents_per_msg    = 32       # v66: 32 x 44 bits, half as many packets when somebody enters a great battle
 # Merkez slotlari
 slot_party_coop_storm        = 474   # 1 = hucum suruyor
 slot_party_coop_storm_ms     = 475   # hucumun basladigi an (ms), oyunculara katilma payi
@@ -996,7 +1001,7 @@ coop_field_open    = 0
 coop_field_village = 1
 coop_field_lair    = 2
 coop_battle_size_default = 200
-coop_battle_size_max     = 500
+coop_battle_size_max     = 1000
 coop_battle_size_min     = 40
 coop_lair_total_cap      = 60
 coop_field_engage_cm     = 3000       # bu kadar yakinda dusman varsa asker kendi basina dovusur
@@ -1032,14 +1037,15 @@ slot_agent_coop_overlay    = 48       # istemci: isaretin ekran nesnesi + 1
 slot_agent_coop_run_ms     = 49       # sunucu: kacmaya basladigi an
 coop_war_near_day    = 5              # Native let_nearby_parties_join_current_battle
 coop_war_near_night  = 3
-coop_war_see_dist    = 12             # surmekte olan savasi gorebilen lord
 coop_war_lose_dist   = 20
 coop_war_arrive_dist = 3
 coop_war_min_men     = 10
 coop_wound_tick_ms   = 2000
 coop_wound_see_dist  = 15
 coop_wound_rows      = 24
-coop_wound_stacks    = 12
+coop_wound_budget    = 116            # stacks in one message, below the 4080 bits of an event
+coop_wound_stacks    = 116            # what a whole message holds, more than a party has
+coop_wound_bits      = 7
 coop_ev_s2c_wounded  = 248            # gorunen birliklerin yaralilari ve baglilik durumu
 # Savas sunucusu
 coop_wave_batch      = 16             # bir karede en fazla
@@ -1051,6 +1057,16 @@ coop_war_row         = 9000           # _T: dizilis sayaclari ve taktik (savas s
 coop_war_tac         = 9200           # taraf * 10 + 0 secildi, 1 taktik, 2 x, 3 y
 coop_label_dist_cm   = 10000
 coop_label_settle_ms = 700
+coop_dot_most        = 250            # v66: dots over our men on the screen at most, his own men first
+# v66: who looks for the nearest enemy goes through everybody on the field. With a thousand men that is done by a part of them in each second.
+coop_foe_row         = 9480           # _T savas sunucusu: + 0 second, + 1 free, + 2 and + 3 whom a man of that side found last (+ 1, -1 nobody)
+coop_foe_searches    = 120
+coop_foe_side_searches = 60           # + 4 and + 5: searches of each side in this second, or the first side takes them all
+coop_foe_unknown     = -1             # the distance when nobody could look
+coop_run_row         = 26400          # _T savas sunucusu: who runs away now, behind the table of the owners
+coop_run_most        = 2000
+slot_agent_coop_foe    = 118          # nearest enemy he knows + 1
+slot_agent_coop_foe_ms = 119          # until then he keeps to him
 coop_skill_count     = 42             # header_skills.py: butun yetenekler, kullanilmayanlar dahil
 coop_battle_ai_parties = coop_battle_max_parties - 8 # son 8 yer oyunculara ayrilir
 coop_hunt_news_ms    = 60000
@@ -1465,6 +1481,8 @@ coop_talk_win_works      = 4
 coop_talk_win_leave      = 5          # Native finish_mission
 coop_talk_win_dismiss_drunk = 6       # only the NPC leaves the scene
 coop_dlg_dismiss_drunk = 768          # campaign to scene, close code 3
+coop_talk_win_brawl    = 8           # v66: he draws his sword in the shared scene
+coop_dlg_brawl         = 1024         # campaign to scene, close code 4
 slot_player_coop_btl_bye = 269        # sahne sunucusu: konusma bitince haritaya doner
 slot_troop_coop_works_holder = 1990   # usta: heybesi kimin deposu, oyuncu sirasi + 1
 slot_troop_coop_works_order  = 1970   # +0..15: 1 = goods stay in the warehouse
@@ -1517,6 +1535,7 @@ slot_player_coop_ad_ms    = 7624
 # v49: whoever leaves a battle with Tab does not get away, he attacks again or surrenders
 slot_party_coop_fled      = 2182      # the enemy he ran from + 1, while his friends still fight that battle
 slot_party_coop_fled_hard = 2183      # 1 = the encounter menu that waits for him offers no way out
+slot_party_coop_quarrel   = 2185      # v66: the lord he insulted + 1. That battle is no war with his kingdom
 slot_party_coop_fled_ms   = 2184      # since when he is not on the map
 coop_menu_act_fled_back   = 37
 coop_menu_act_fled_yield  = 38
@@ -1539,6 +1558,9 @@ coop_window_gap_ms  = 200           # the map stood still so long: a window was 
 coop_window_back_ms = 250           # and so long it has to run again before the window counts as closed
 coop_window_none_ms = 3000          # the map never stood still: no window came
 # v54
+coop_body_never_sec          = 3    # v66: the engine makes the body some frames after it was asked for it
+coop_fled_reach              = 7    # v66: who ran with Tab stands before the enemy again when he is not farther away than this
+coop_lair_touch_cm           = 120  # v66: a hideout stands still at the foot of a mountain or on a shore
 coop_touch_cm                = 65   # haritada tiklanan birlige gercek temas mesafesi (0.65 birim)
 coop_center_touch_cm         = 200  # yerlesim kapisina gercek temas mesafesi (2.00 birim)
 slot_party_coop_phantom_sig  = 2192 # hayalet savas kilitlenme imzasi (asker sayisi)
@@ -1552,6 +1574,20 @@ slot_party_coop_pause_y      = 73 # host duraklatma y (cm)
 # v54b
 coop_inv_full_slots          = 100  # inventory management 10: 10 worn + 90 in the bag. coop_inv_max_slots stays the most rows of one message
 coop_inv_append_gold         = 16777215 # 213: only the slots behind the first message, the gold does not count
+slot_party_coop_told_host    = 2215 # v66, client: with whom the server says he is + 2 (1 = alone)
+slot_party_coop_told_ms      = 2216 # and when it said so
+coop_told_host_ms            = 120000
+# v66, scene server: a fight in a shared scene. _T: + 0 (1 = he waits for the end of the talk, 2 = they fight), + 1 the man (agent),
+# + 2 since, + 3 uid of the player whom he challenged
+coop_brawl_row        = 28500
+coop_brawl_team       = 4             # who fights him; the others keep their team and are friends of both
+coop_brawl_foe_team   = 5
+coop_brawl_ready_ms   = 1500
+coop_brawl_wait_ms    = 12000         # the talk was not closed
+coop_brawl_most_ms    = 180000        # then as before: he fights him alone, in a battle of his own
+coop_brawl_help_cm    = 350
+slot_player_coop_brawl        = 788   # v66, scene server: 1 fights, 2 was knocked down
+slot_player_coop_wound_close  = 789 # v66: the same for the near ones
 slot_player_coop_wound_cursor = 793 # how far the far lords were told to him (248)
 # v54c
 slot_agent_coop_born         = 111  # v54d: the body of a player got his health, his place and his baggage. The engine makes it after player_spawn_new_agent
@@ -1568,6 +1604,7 @@ coop_town_realm_colors = (0xC23B22, 0x2E86C1, 0xD4AC0D, 0x7D3C98, 0x1E8449, 0xE6
                           0x9B59B6, 0x45B39D, 0xEC7063, 0xA9CC3D, 0x5F6A9A, 0xE59FC8, 0x8E6B4E, 0x76D7C4)
 # v55: chess in a shared scene (module_coop_v55.py)
 coop_act_chess               = 13   # 144: F10. what (4): 0 the key, 1 invites (stake), 2 a move, 3 he gives up or closes; from (6), to (6), becomes (3)
+coop_center_act_brawl        = 20   # v66, scene -> campaign (SOCIAL): the fight in the shared scene is over, arg 1 = the man fell
 coop_center_act_chess        = 19   # Scene -> campaign (SOCIAL): the winner, arg = stake, instead of the place the unique id of the loser
 slot_player_coop_ch_table    = 7640 # number of the white player + 1, 0 = plays no chess
 slot_player_coop_ch_side     = 7641 # 0 white, 1 black, 2 looks on
@@ -1662,6 +1699,7 @@ slot_party_coop_army_done    = 2213 # v66: the campaign of his marshal is over, 
 slot_party_coop_looters_base = 2214 # v66: bands of looters he had beaten when the guild master asked him, + 1 (Native: one number for the world)
 slot_player_coop_came_bid    = 825  # v66: scene server, the visit in which the drunk or the assassin spoke with him
 slot_player_coop_came_drunk  = 826  # v66: scene server, when the campaign was asked for the drunk (ms)
+slot_player_coop_btl_bodies  = 828  # v66: scene server, 1 = he had a body in this battle, below 0 = seconds without one since he was to get it
 slot_player_coop_came_killer = 827  # v66: the same for the assassin
 coop_dlg_came                = 4096 # v66: in the place of a townsman in message DLG_START: the man spoke first
 # more experience than the 24 bits of message 221 hold: the whole number goes before it, older clients ignore this
@@ -1703,3 +1741,4 @@ slot_faction_coop_told_npc   = 544  # the same for a block of 128 lords
 slot_faction_coop_told_player = 560 # fac_kingdom_1, + index: profile that was told last
 slot_faction_coop_told_at    = 547  # fac_kingdom_1: the row that is looked at next
 coop_politics_soft_ms        = 60000 # truce days and war damage change all the time and are told so often
+coop_minister_news_slot     = slot_troop_coop_dlg_pg_begin + 18 # v66: "$g_minister_notification_quest" of a player (COOP_DLG_PLAYER_GLOBALS)

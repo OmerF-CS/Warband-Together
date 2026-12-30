@@ -499,7 +499,7 @@ _fled = [
         (try_begin), (eq, ":open", 1), (eq, ":here", 1), (call_script, "script_coop_mnu_close", ":player"), (assign, ":open", 0), (try_end),
         (party_slot_eq, ":pp", slot_party_coop_inside, 0), # behind the walls nobody reaches him
         (store_distance_to_party_from_party, ":distance", ":pp", ":foe"),
-        (try_begin), (is_between, ":distance", 4, 9), (party_relocate_near_party, ":pp", ":foe", 1), (try_end),
+        (try_begin), (is_between, ":distance", 4, coop_fled_reach), (party_relocate_near_party, ":pp", ":foe", 1), (try_end),
         (party_set_slot, ":pp", slot_party_coop_fled_hard, 1),
         (party_set_slot, ":pp", slot_party_coop_back_own, 0), (party_set_slot, ":pp", slot_party_coop_back_foe, 0),
         (party_set_slot, ":pp", slot_party_coop_back_ms, 0),
@@ -617,7 +617,7 @@ _v51 = [
       (gt, ":enemy", 0), (party_is_active, ":enemy"), (party_slot_eq, ":enemy", slot_party_coop_battle, 0),
       (party_slot_eq, ":pp", slot_party_coop_battle, 0), (party_slot_eq, ":pp", slot_party_coop_captive, 0),
       (store_distance_to_party_from_party, ":distance", ":pp", ":enemy"),
-      (is_between, ":distance", 4, 13),
+      (is_between, ":distance", 4, coop_fled_reach), # v66: 13, players were torn away to somebody they no longer saw
       (party_relocate_near_party, ":pp", ":enemy", 1),
     (try_end),
   ]),
@@ -835,6 +835,17 @@ _v54d = [
   ("coop_btl_player_born", [
     (store_script_param, ":player", 1), (store_script_param, ":agent", 2),
     (agent_set_slot, ":agent", slot_agent_coop_born, 1),
+    (player_set_slot, ":player", slot_player_coop_btl_bodies, 1), # v66
+    # v66: the engine keeps for his number whether the men of the last battle held their fire (see coop_btl_first_order).
+    (set_show_messages, 0),
+    (team_give_order, ":player", grc_everyone, mordr_fire_at_will), (team_give_order, ":player", grc_everyone, mordr_use_any_weapon),
+    (try_for_range, ":class", 0, 9), # what he has said in this battle before he had a body
+      (store_add, ":slot", slot_player_coop_btl_div_fire_begin, ":class"),
+      (try_begin), (player_slot_eq, ":player", ":slot", 1), (team_give_order, ":player", ":class", mordr_hold_fire), (try_end),
+      (store_add, ":slot", slot_player_coop_btl_div_weap_begin, ":class"),
+      (try_begin), (player_slot_eq, ":player", ":slot", 1), (team_give_order, ":player", ":class", mordr_use_blunt_weapons), (try_end),
+    (try_end),
+    (set_show_messages, 1),
     (player_get_unique_id, ":uid", ":player"),
     (assign, ":outside", 0),
     (try_begin),

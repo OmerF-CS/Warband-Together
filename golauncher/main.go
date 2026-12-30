@@ -21,10 +21,10 @@ import (
 var uiFS embed.FS
 
 const uiAddr = "127.0.0.1:7288"
-const appVersion = "v65"
+const appVersion = "v66"
 
 // The package a player runs. Packages of one protocol look alike otherwise.
-const buildName = "v65"
+const buildName = "v66"
 
 // Only packages for testers offer test worlds with the cheat menu:
 // go build -ldflags "-H=windowsgui -X main.testBuild=1"

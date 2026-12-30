@@ -9,7 +9,7 @@ from module_coop_constants import *
 _END = (store_add, ":pl_end", "p_coop_player_00", coop_max_players)
 
 # Quests that cannot be brought to an end would stand here, nobody is given them. Since v41 all of Native's have their end.
-_UNFINISHED = []
+_UNFINISHED = ["retaliate_for_border_incident"] # v66: Native offers it, but nothing anywhere ends it
 
 
 # Menus of the server alone (module_coop_menus.py, _OWN). Same form as Native menus, trp_player and p_main_party are the player.
@@ -813,6 +813,7 @@ coop_v41_scripts = [
     (party_get_slot, ":besieger", ":center", slot_center_is_besieged_by), (gt, ":besieger", 0), (party_is_active, ":besieger"),
     _END, (neg|is_between, ":besieger", "p_coop_player_00", ":pl_end"),
     (party_slot_eq, ":besieger", slot_party_type, spt_kingdom_hero_party),
+    (store_distance_to_party_from_party, ":camp", ":besieger", ":center"), (le, ":camp", coop_siege_camp_dist), # v66: he is still there
     (store_faction_of_party, ":own", ":party"), (store_faction_of_party, ":fac", ":center"), (store_faction_of_party, ":his", ":besieger"),
     (neq, ":own", ":fac"), (store_relation, ":rel", ":own", ":fac"), (lt, ":rel", 0),
     (assign, ":friend", 1),
@@ -852,7 +853,7 @@ coop_v41_scripts = [
         (call_script, "script_coop_life_center", "$g_coop_dlg_pp", "qst_hunt_down_fugitive", slot_quest_target_center),
         (eq, reg0, "$g_encountered_party"),
         (store_add, ":center", "$g_encountered_party", 1), (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_manhunt, ":center"),
-        (call_script, "script_coop_talk_over"), # he is led out, the fight is the first thing in the menu of the village
+        (call_script, "script_coop_talk_brawl"), # v66: where he stands; without a scene it is the first thing in the menu of the village
         (str_store_string, s62, "str_coop_v41_manhunt"),
       (else_try),
         (str_store_string, s62, "@This man is wanted by a lord. Only the one who was given the task can fight him."),

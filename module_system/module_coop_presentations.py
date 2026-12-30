@@ -699,6 +699,9 @@ coop_presentations = [
         (agent_is_alive, ":my_ag"),
         (assign, "$g_coop_load_close", 1),
       (try_end),
+      (try_begin), # v66: the server waits 8 seconds for a late name and 3 for a body, it has to be longer than that
+        (neg|multiplayer_is_campaign), (assign, ":timeout", coop_load_scene_ms),
+      (try_end),
       (try_begin),
         (this_or_next|eq, "$g_coop_load_close", 1),
         (this_or_next|key_clicked, key_escape),

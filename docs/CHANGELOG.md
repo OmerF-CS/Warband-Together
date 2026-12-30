@@ -391,7 +391,7 @@ v54'ün baştan okunması. v54 yayınlanmadığı için protokol 54 kaldı. v54 
 - Katılırken çalan tecrübe sesleri susturuldu.
 - Protokol 65. Herkes güncellemeli.
 
-## v66 hazırlık (2026-12-29, yayınlanmadı, oyunda denenmedi)
+## v66 (2026-12-30, Steam Atölye yayını)
 
 - NPC'ler her yerde Native'deki gibi konuşur: han misafirleri, muhafızlar, zindancı, sarhoş, kiralık katil ve gergin görünüşlü adam (dövüşü dahil).
 - Ortak savaş görevleri: haydut sığınağı, aranan ve baş belası haydutlar, gece haydutları, iki köy görevi ve esir lordu kurtarma, görevi alan herkese sayılır (`coop_quest_shared`). Ödülü herkes kendi alır. Diğer görevler kişiseldir.
@@ -399,4 +399,11 @@ v54'ün baştan okunması. v54 yayınlanmadığı için protokol 54 kaldı. v54 
 - Her görev sahibinin süresi ayrı işler; konuşma sırasında dolan süre konuşma bitince uygulanır.
 - Yağmacı görevinin ödemesi arkadaşın aldığı görevden etkilenmez.
 - Nam ve lord anlaşmazlıkları her oyuncu için Native'deki gibi zamanla azalır.
-- Sürüm ve protokol numarası hâlâ 65.
+- Sarhoş, kiralık katil ve gergin adam aynı sahnede dövüşür (`coop_v66b_scripts`). Yakından saldıran arkadaş katılır, katılmayana zarar gelmez. Rakip bulunamazsa ya da 3 dakika geçerse ayrı dövüş açılır.
+- NPC'ler savaşa yalnız yakından katılır (gündüz <5, gece <3). Oyuncunun karşılaşmaları gerçek temas ister (`coop_touch_cm` 65, sığınak 120).
+- Tarafsız lorda hakaretle başlayan dövüş krallığa savaş açmaz. Savaşan dost oyuncuya tıklayınca katılma menüsü açılır.
+- Şehrin yanında duran ve tıklanamayan lord: istemci artık sunucunun 248 ile bildirdiği yeri esas alır.
+- Savaş büyüklüğü 1000'e kadar (varsayılan 200). Hedef araması, moral yayılımı ve sahiplik mesajları hafifletildi; F3 emirleri motora gider.
+- Savaş sonucu, bahis ve ödüller dosya meşgulken kaybolmaz (`battle_ipc.lua`). Aynı gönüllüler iki kez ödenmez, saldırıya uğrayan kervanla ticaret kapanır, yaralı türleri 15'te kesilmez.
+- v65 dünyalarının betik ve değişken sırası korundu. Testlerden geçti; savaş ve kavga sahneleri gerçek oyunda henüz geniş çapta denenmedi.
+- Protokol 66. Herkes güncellemeli.

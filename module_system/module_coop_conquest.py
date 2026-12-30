@@ -544,7 +544,13 @@ coop_packageb_scripts = [
       (eq, ":fac", ":far_fac"),
       (assign, ":far_rel", 100),
     (try_end),
-    (try_begin), # his own kingdom first
+    (party_get_slot, ":first", ":meta", slot_battle_meta_lead_0), (party_get_slot, ":second", ":meta", slot_battle_meta_lead_1), (val_add, ":second", 1),
+    (assign, ":quarrel", 0),
+    (try_begin), (gt, ":first", 0), (gt, ":second", 1), (party_slot_eq, ":first", slot_party_coop_quarrel, ":second"), (assign, ":quarrel", 1), (try_end),
+    (try_begin), # v66: the quarrel of one lord. As in Native only who is an enemy of one of the two takes a side
+      (ge, ":near_rel", 0), (ge, ":far_rel", 0),
+      (eq, ":quarrel", 1),
+    (else_try), # his own kingdom first
       (eq, ":near_rel", 100), (neq, ":far_rel", 100),
       (assign, ":join", ":side"),
     (else_try),

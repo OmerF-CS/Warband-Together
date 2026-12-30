@@ -90,7 +90,9 @@ _wear = [
       (try_end),
       (try_for_agents, ":agent"),
         (agent_is_active, ":agent"), (agent_is_human, ":agent"), (agent_is_alive, ":agent"),
-        (agent_get_troop_id, ":troop", ":agent"), (ge, ":troop", 0), (troop_is_hero, ":troop"),
+        (agent_get_troop_id, ":troop", ":agent"), (ge, ":troop", 0),
+        # v66: a common soldier in a tournament too. He may bring clothes of his own (coop_tn_spawn), only the server saw the colour of his team.
+        (this_or_next|troop_is_hero, ":troop"), (agent_slot_ge, ":agent", slot_agent_coop_tn_k, 1),
         (assign, ":sig", 7),
         (try_for_range, ":ek", ek_head, ek_horse),
           (agent_get_item_slot, ":item", ":agent", ":ek"), (val_max, ":item", 0), (val_mul, ":sig", 31), (val_add, ":sig", ":item"),
@@ -180,7 +182,9 @@ _flag = [
   ("coop_client_flag_frame", [
     (assign, ":down", 0),
     (try_begin),
-      (eq, "$g_coop_cur_battle_mode", 0), (eq, "$g_coop_btl_returning", 0), (eq, "$g_coop_btl_native_orders", 1),
+      (eq, "$g_coop_cur_battle_mode", 0), (eq, "$g_coop_btl_returning", 0),
+      # In the two-step menu only a held movement key can place the flag: the first F1, or the second one, which closes the menu.
+      (this_or_next|eq, "$g_coop_btl_native_orders", 1), (this_or_next|gt, "$g_coop_f1_down_ms", 0), (eq, "$g_coop_ord_menu", 1),
       (neg|is_presentation_active, "prsnt_coop_loading"), (neg|is_presentation_active, "prsnt_coop_dialog"),
       (neg|is_presentation_active, "prsnt_coop_npc_panel"), (neg|is_presentation_active, "prsnt_coop_battle_panel"),
       (neg|key_is_down, key_left_control), (neg|key_is_down, key_right_control),
@@ -203,16 +207,30 @@ _flag = [
       (assign, "$g_coop_f1_down_ms", 0),
       (eq, "$g_coop_f1_flag_on", 1),
       (assign, "$g_coop_f1_flag_on", 0),
+      (game_key_released, gk_order_1),
       (store_add, ":x", "$g_coop_f1_flag_x", 1000000), (val_clamp, ":x", 0, 2000000),
       (store_add, ":y", "$g_coop_f1_flag_y", 1000000), (val_clamp, ":y", 0, 2000000),
       (multiplayer_message_init, coop_msg_reg), (multiplayer_message_put_int, coop_msg_reg, 0, coop_bits_wse2_pad),
       (multiplayer_message_put_int, coop_msg_reg, coop_tord_hold, coop_bits_tact_ord),
-      (multiplayer_message_put_int, coop_msg_reg, 0, coop_bits_tact_grp),
-      (multiplayer_message_put_int, coop_msg_reg, 2, 4), # 2 = to the flag, with the classes he speaks to
+      (assign, ":group", 0), (assign, ":there", 2), (assign, ":mask", "$g_coop_ord_mask"),
+      (try_begin), # v66: our own order menu sends them as the map of the order screen does
+        (eq, "$g_coop_btl_native_orders", 0),
+        (assign, "$g_coop_ord_menu", 0), (assign, ":there", 1), (assign, ":mask", 511), (assign, ":group", "$g_coop_btl_sel_grp"),
+        (gt, ":group", 0), (store_sub, ":class", ":group", 1), (store_shl, ":mask", 1, ":class"),
+      (try_end),
+      (multiplayer_message_put_int, coop_msg_reg, ":group", coop_bits_tact_grp),
+      (multiplayer_message_put_int, coop_msg_reg, ":there", 4), # 2 = to the flag, with the classes he speaks to
       (multiplayer_message_put_int, coop_msg_reg, ":x", 24), (multiplayer_message_put_int, coop_msg_reg, ":y", 24),
-      (multiplayer_message_put_int, coop_msg_reg, "$g_coop_ord_mask", 10),
+      (try_begin), (eq, ":there", 2), (multiplayer_message_put_int, coop_msg_reg, ":mask", 10), (try_end),
       (multiplayer_send_composite_message_to_server, coop_ev_btl_c2s_order, coop_msg_reg),
-      (call_script, "script_coop_panel_note", mordr_hold, "$g_coop_ord_mask"),
+      (call_script, "script_coop_panel_note", mordr_hold, ":mask"),
+      (assign, ":bit", 1), # v66: the map of the order screen shows the flag, not the place where he stood
+      (try_for_range, ":class", 0, 9),
+        (store_div, ":told", ":mask", ":bit"), (val_mod, ":told", 2), (val_mul, ":bit", 2),
+        (eq, ":told", 1),
+        (store_add, ":slot", coop_panel + 50, ":class"), (troop_set_slot, coop_btl_agent_table, ":slot", "$g_coop_f1_flag_x"),
+        (store_add, ":slot", coop_panel + 60, ":class"), (troop_set_slot, coop_btl_agent_table, ":slot", "$g_coop_f1_flag_y"),
+      (try_end),
     (try_end),
   ]),
 

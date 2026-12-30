@@ -1401,7 +1401,7 @@ _join = [
         (party_get_slot, ":first", ":meta", slot_battle_meta_lead_1),
         (party_get_slot, ":second", ":meta", slot_battle_meta_lead_0),
       (else_try),
-        (party_get_battle_opponent, ":foe", ":target"),
+        (call_script, "script_coop_true_foe", ":target"), (assign, ":foe", reg0), # v66
         (gt, ":foe", 0),
         (neq, ":foe", ":pp"),
         (assign, ":first", ":target"),

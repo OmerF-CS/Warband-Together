@@ -817,7 +817,7 @@ type Rules struct {
 
 const (
 	battleSizeMin = 100
-	battleSizeMax = 500
+	battleSizeMax = 1000
 )
 
 func defaultRules() Rules {

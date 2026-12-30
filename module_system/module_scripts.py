@@ -19034,6 +19034,7 @@ scripts = [
 		(is_between, ":giver_troop", mayors_begin, mayors_end),
 		(store_faction_of_troop, ":giver_faction", ":giver_troop"),
 		
+		(call_script, "script_cf_coop_quest_offered", "qst_retaliate_for_border_incident"),
 		(neg|check_quest_active, "qst_retaliate_for_border_incident"),
 		(quest_slot_eq, "qst_retaliate_for_border_incident", slot_quest_dont_give_again_remaining_days, 0),
 		(assign, ":target_leader", 0),
@@ -39722,6 +39723,7 @@ scripts = [
 		
 		(eq, ":lord_1_faction", ":lord_2_faction"),
 		(neq, ":faction_1_leader", "trp_player"),
+		(store_sub, ":coop_king", ":faction_1_leader", "trp_coop_player_00"), (neg|is_between, ":coop_king", 0, coop_max_players), # v66
 		
 		(le, ":relation", -10),
 		
@@ -39754,6 +39756,9 @@ scripts = [
 		(le, ":relation", -10),
 #		(ge, ":random", 50),
 		(try_begin),
+			(store_sub, ":coop_king", ":faction_1_leader", "trp_coop_player_00"), (is_between, ":coop_king", 0, coop_max_players), # v66: he decides himself
+			(call_script, "script_coop_king_consults", ":faction_1_leader", ":lord_1", ":lord_2"),
+		(else_try),
 			(eq, ":faction_1_leader", "trp_player"),
 			(try_begin),
 				(eq, "$cheat_mode", 1),
@@ -51542,4 +51547,6 @@ from module_coop_battle import coop_v66_scripts # append only
 scripts += coop_v66_scripts
 from module_coop_dialogs import coop_dialog_late_scripts # append only
 scripts += coop_dialog_late_scripts()
+from module_coop_battle import coop_v66b_scripts # append only
+scripts += coop_v66b_scripts
 widen(scripts) # COOP v56: last, behind every list

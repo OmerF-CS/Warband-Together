@@ -184,9 +184,10 @@ local function exec_sql(sql)
   return true
 end
 
+-- nil alone = no such row; nil, true = it could not be read
 local function query(columns, sql, ...)
   local stmt = M.db:prepare(sql)
-  if not stmt then return nil end
+  if not stmt then return nil, true end
   stmt:bind_values(...)
   local rc = stmt:step()
   local row
@@ -195,7 +196,7 @@ local function query(columns, sql, ...)
     for i = 1, columns do row[i] = stmt:get_value(i - 1) end
   end
   stmt:finalize()
-  return row
+  return row, not row and rc ~= sqlite3.DONE
 end
 
 local function write(sql, ...)
@@ -430,7 +431,8 @@ function M.campaign_poll()
   local id, cmd, a, b, c, slot, generation = unpack(event)
   M.campaign_cursor = id
   if cmd == CMD_READY or cmd == CMD_END or cmd == CMD_CRASH then
-    local row = slot_row(slot)
+    local row, unread = slot_row(slot)
+    if unread then return CMD_NONE, 0, 0, 0, 0, 0 end -- v66: the event stays, a locked file says nothing about the battle
     local expected = cmd == CMD_READY and ACTIVE or COMPLETING
     if not matching(row, b, generation) or row[8] ~= ((M.campaign_worlds or {})[slot] or 0) or row[1] ~= expected or (cmd == CMD_READY and not live(row)) then
       if cmd == CMD_END or cmd == CMD_CRASH then
@@ -630,6 +632,7 @@ end
 function M.battle_poll()
   if not M.worker then return CMD_NONE, 0, 0, 0, 0, 0 end
   battle_heartbeat()
+  M.social_tick()
   local row = slot_row(M.my_slot)
   if not row then return CMD_NONE, 0, 0, 0, 0, 0 end
   if M.generation > 0 and not M.ending
@@ -780,11 +783,29 @@ function M.battle_send_withdraw(bid, party_idx, generation)
   end, true) or 0
 end
 
+-- v66: a prize or a bet is not lost because the file is busy. It waits here, in its order, and the scene does not stand still for it.
+local function send_social()
+  local wait = M.social_wait
+  while wait and wait[1] do
+    if not scene_write(push_event, "campaign", M.my_slot, CMD_SOCIAL, wait[1][1], wait[1][2], wait[1][3]) then return end
+    table.remove(wait, 1)
+  end
+end
+
 function M.battle_send_social(uid, packed, center)
   if not M.db and not open_db() then return 0 end
   if M.my_slot < 0 then return 0 end
-  if push_event("campaign", M.my_slot, CMD_SOCIAL, uid, packed, center) then return 1 end
-  return 0
+  M.social_wait = M.social_wait or {}
+  if #M.social_wait >= 256 then return 0 end
+  table.insert(M.social_wait, { uid, packed, center })
+  send_social()
+  return 1
+end
+
+function M.social_tick()
+  if not M.social_wait or not M.social_wait[1] then return end
+  M.social_polls = (M.social_polls or 0) + 1
+  if M.social_polls % 8 == 0 then send_social() end
 end
 
 -- Kampanya -> Sahne: NPC isleminin sonucu

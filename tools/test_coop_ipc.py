@@ -264,6 +264,41 @@ class IPCTests(unittest.TestCase):
         _, slot, bid, _, generation, event_id = event
         return campaign.evaluate("return ipc.campaign_ack(%d,%d,%d,%d)" % (event_id, slot, bid, generation))
 
+    def broken(self, vm, action, text, times):
+        """The file is locked for so many statements of this kind."""
+        real, left = vm.sqlite, [times]
+        def sqlite(what, handle, args):
+            if what == action and left[0] and text in vm.statements[handle]["sql"]:
+                left[0] -= 1
+                raise sqlite3.OperationalError("database is locked")
+            return real(what, handle, args)
+        vm.sqlite = sqlite
+        return left
+
+    def test_a_result_survives_a_slot_that_could_not_be_read(self):
+        campaign, scene = self.server_pair()
+        generation = self.start(campaign, scene)
+        for send, command in (("battle_send_ready(42,%d)", "ready"), ("battle_send_end(42,1,%d)", "end")):
+            self.assertEqual(scene.evaluate("return ipc." + send % generation), (1,))
+            left = self.broken(campaign, "step", "FROM slots WHERE slot=?", 1)
+            self.assertEqual(campaign.evaluate("return ipc.campaign_poll()")[0], 0)
+            self.assertEqual(left, [0])
+            event = campaign.evaluate("return ipc.campaign_poll()")
+            self.assertGreater(event[0], 0, command)
+            self.assertEqual(self.acknowledge(campaign, event), (1,))
+
+    def test_prizes_and_bets_wait_for_a_busy_file(self):
+        campaign, scene = self.server_pair()
+        left = self.broken(scene, "step", "INSERT INTO events", 3)
+        for uid in (71, 72):
+            self.assertEqual(scene.evaluate("return ipc.battle_send_social(%d,5,9)" % uid), (1,))
+        self.assertEqual(campaign.evaluate("return ipc.campaign_poll()")[0], 0)
+        for _ in range(24):
+            scene.evaluate("return ipc.battle_poll()")
+        self.assertEqual(left, [0])
+        got = [campaign.evaluate("return ipc.campaign_poll()")[:4] for _ in range(3)]
+        self.assertEqual([row[1:] for row in got], [(71, 5, 9), (72, 5, 9), (0, 0, 0)])
+
     def test_developer_grants_are_exact_and_process_local(self):
         main = (ROOT / "module_files/lua/main.lua").read_text(encoding="utf-8")
         for _ in range(2):

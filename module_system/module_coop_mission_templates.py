@@ -61,15 +61,17 @@ coop_mission_templates = [
           (assign, "$g_coop_body_miss", 0),
           (assign, "$g_coop_link_scene_state", 1),
           (call_script, "script_coop_link_client_log", 111, 0),
-          # One order system at a time. Native: the engine acts on F1-F6 and 0-9 for the group set by
-          # agent_set_group. Custom: [Coop] native_orders=0 in client/rgl_config.ini.
+          # One order system at a time. v66: ours (coop_btl_client_orders_frame) for everybody. The engine acts on F1-F6 and 0-9
+          # only when this game knows the men as his, players pressed and nobody listened; with ours it worked for them at once.
+          # The engine's: [Coop] engine_orders=1 in client/rgl_config.ini. native_orders of older files does not count any more.
           (assign, "$g_coop_btl_native_orders", 1),
-          (str_store_module_setting, s60, "@native_orders", "@Coop"),
+          (assign, ":engine", 0),
+          (str_store_module_setting, s60, "@engine_orders", "@Coop"),
+          (try_begin), (str_is_integer, s60), (str_to_num, ":engine", s60), (try_end),
           (try_begin),
-            (str_is_integer, s60),
-            (str_to_num, ":native", s60),
-            (eq, ":native", 0),
+            (neq, ":engine", 1),
             (assign, "$g_coop_btl_native_orders", 0),
+            (try_for_range, ":key", gk_everyone_hear, gk_group8_hear + 1), (game_key_set_disabled, ":key", 1), (try_end), # one "hear me"
             (game_key_set_disabled, gk_order_1, 1),
             (game_key_set_disabled, gk_order_2, 1),
             (game_key_set_disabled, gk_order_3, 1),
@@ -120,7 +122,7 @@ coop_mission_templates = [
           (try_end),
           (player_set_slot, ":player_no", slot_player_coop_btl_spawned, 0),
           (player_set_slot, ":player_no", slot_player_coop_btl_kills, 0),
-          (player_set_slot, ":player_no", slot_player_coop_btl_bye, 0),
+          (player_set_slot, ":player_no", slot_player_coop_btl_bye, 0), (player_set_slot, ":player_no", slot_player_coop_brawl, 0),
           (player_set_slot, ":player_no", slot_player_coop_btl_retell, 0), # v54d
           (player_set_slot, ":player_no", slot_player_coop_voice_key, 0), # v65
           (player_set_slot, ":player_no", slot_player_coop_came_bid, 0), # v66
@@ -129,6 +131,7 @@ coop_mission_templates = [
           (player_set_slot, ":player_no", slot_player_coop_btl_fell_ms, 0), (player_set_slot, ":player_no", slot_player_coop_btl_soldier, 0),
           (player_set_slot, ":player_no", slot_player_coop_btl_fixes, 0),
           (player_set_slot, ":player_no", slot_player_coop_btl_body, 0),
+          (player_set_slot, ":player_no", slot_player_coop_btl_bodies, 0), # v66
           (player_set_slot, ":player_no", slot_player_coop_btl_body_ms, 0),
           (player_set_slot, ":player_no", slot_player_coop_btl_diag, 0),
           (player_set_slot, ":player_no", slot_player_coop_btl_wait, 0),
@@ -241,6 +244,10 @@ coop_mission_templates = [
             (eq, "$g_coop_btl_duel_started", 0),
             (assign, ":spared", 1),
             (set_trigger_result, 0),
+          (else_try),
+            (eq, "$g_coop_btl_mode", 1), # v66: the drunk and those who fight him
+            (call_script, "script_coop_brawl_blow", ":damaged_agent", ":inflictor_agent", ":damage"), (eq, reg0, 1),
+            (assign, ":spared", 0),
           (else_try),
             # Protect peaceful 3D social scene NPCs & Arena Master (Team 7 or $g_coop_ar_state == 0)
             (eq, "$g_coop_btl_mode", 1),
@@ -371,6 +378,7 @@ coop_mission_templates = [
         (call_script, "script_coop_btl_soldier_tick"),
         (call_script, "script_coop_voice_tick"), # v65
         (call_script, "script_coop_tavern_tick"), # v66
+        (call_script, "script_coop_brawl_tick"), # v66
       ]),
       (3, 0, 0, [], [(multiplayer_is_server), (call_script, "script_coop_btl_walkers")]), # v48
       (2, 0, 0, [], [(neg|multiplayer_is_server), (call_script, "script_coop_client_air")]),

@@ -253,6 +253,11 @@ def _overtaken(active):
       (quest_get_slot, ":giver", "qst_lend_surgeon", slot_quest_giver_troop), (is_between, ":giver", active_npcs_begin, active_npcs_end),
       (neg|troop_slot_ge, ":giver", slot_troop_leaded_party, 1),
       (call_script, "script_abort_quest", "qst_lend_surgeon", 0)],
+    # Native courtship_event_bride_marry_groom: the lady who waits for his visit has married somebody else.
+    open_("qst_visit_lady") + [
+      (quest_get_slot, ":lady", "qst_visit_lady", slot_quest_giver_troop), (is_between, ":lady", kingdom_ladies_begin, kingdom_ladies_end),
+      (troop_slot_ge, ":lady", slot_troop_spouse, 1),
+      (call_script, "script_abort_quest", "qst_visit_lady", 0)],
     # Two clean-ups of a Native trigger that is closed for the quests of players.
     [active("qst_formal_marriage_proposal"), (check_quest_failed, "qst_formal_marriage_proposal"),
      (call_script, "script_end_quest", "qst_formal_marriage_proposal")],
@@ -447,6 +452,8 @@ def silence_simple(simple_triggers):
     for marks in (((gt, "$g_prisoner_recruit_size", 0), (is_currently_night,)),
                   ((check_quest_active, "qst_scout_waypoints"), (assign, "$qst_scout_waypoints_wp_1_visited", 1)),
                   (_MOVE_HERD,), ((check_quest_active, "qst_deliver_cattle"), (check_quest_active, "qst_deliver_cattle_to_army")),
+                  # v66: it took the first step of the quest away and its menu opened for nobody, the alley never came
+                  ((check_quest_active, "qst_kill_local_merchant"), (quest_set_slot, "qst_kill_local_merchant", slot_quest_current_state, 1)),
                   ((assign, ":longest_time_without_visit", 120),)):
       _mute(t[1], marks)
 

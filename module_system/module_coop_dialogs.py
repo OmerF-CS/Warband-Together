@@ -314,6 +314,9 @@ def _transform_block(block, dup_names, strict, msg_sreg):
       if tgt == "script_set_up_duel_with_troop": # v41: module_coop_v41.py starts it as soon as he is free
         out.append((call_script, "script_coop_duel_agreed", args[1]))
         continue
+      if tgt == "script_center_remove_walker_type_from_walkers" and args[2] == walkert_spy: # v66
+        out.append((call_script, "script_coop_spy_gone", args[1]))
+        continue
       if tgt == "script_enter_court": # v66: the guard of the hall lets him in
         out.append((call_script, "script_coop_door_open", args[1], coop_scene_castle))
         continue
@@ -760,8 +763,13 @@ def coop_dialog_scripts(all_scripts):
       # v66: the line was left out for this one operation, so the murderer never drew his sword and nobody could end the task.
       said = [op for op in said if not (_is_op(op) and _opcode(op) == set_party_battle_mode) and op != set_party_battle_mode]
       late += ["coop_dk_%d" % i, "coop_dn_%d" % states[d[1]]]
+    asked = d[2]
+    if d[1] == "kidnapped_girl_encounter_1" and d[4] == "kidnapped_girl_join":
+      # v66: a friend took her with him, and the one who was sent for her could never bring her home.
+      asked = [(check_quest_active, "qst_kidnapped_girl"), (quest_slot_eq, "qst_kidnapped_girl", slot_quest_current_state, 2)]
+      late.append("coop_dc_%d" % i)
     try:
-      cond = _transform_block(d[2], dup, True, MS)
+      cond = _transform_block(asked, dup, True, MS)
       cons = _transform_block(said, dup, True, MS)
       if d[4] in _TALK_TRADE and any(_is_op(o) and _opcode(o) in (change_screen_trade, change_screen_trade_prisoners) for o in d[5]):
         cons = [_NOOP]
@@ -769,7 +777,37 @@ def coop_dialog_scripts(all_scripts):
       supported.append(False)
       excluded += 1
       continue
+    if asked is not d[2]: # v66: who has a girl with him already leaves this one to his friend
+      cond = cond + [(party_count_members_of_type, ":with_us", "$g_coop_dlg_pp", "trp_kidnapped_girl"), (eq, ":with_us", 0)]
     supported.append(True)
+    # Town visits block the hourly conversation queue. Let her own guild master
+    # accept a direct handover too, without touching another player's quest.
+    home = (quest_slot_eq, "qst_kidnapped_girl", slot_quest_current_state, 4)
+    if d[1] == "mayor_begin" and home in d[2]:
+      q = "qst_kidnapped_girl"
+      check = (call_script, "script_cf_coop_quest_slot_eq", q, slot_quest_current_state, 4)
+      at = cond.index(check)
+      cond = cond[:at] + [
+        (assign, ":delivered", 0),
+        (try_begin,), check, (assign, ":delivered", 1),
+        (else_try,),
+          (call_script, "script_coop_quest_state", q, "$g_coop_dlg_pt"),
+          (eq, "$g_coop_q_state", coop_quest_active),
+          (call_script, "script_cf_coop_quest_slot_eq", q, slot_quest_current_state, 3),
+          (is_between, "$current_town", towns_begin, towns_end),
+          (call_script, "script_cf_coop_quest_slot_eq", q, slot_quest_giver_center, "$current_town"),
+          (party_count_members_of_type, ":with_us", "$g_coop_dlg_pp", "trp_kidnapped_girl"),
+          (gt, ":with_us", 0), (assign, ":delivered", 1),
+        (try_end,), (eq, ":delivered", 1),
+      ] + cond[at + 1:]
+      cons = [
+        (try_begin,),
+          (call_script, "script_cf_coop_quest_slot_eq", q, slot_quest_current_state, 3),
+          (remove_member_from_party, "trp_kidnapped_girl", "$g_coop_dlg_pp"),
+          (call_script, "script_coop_quest_locate", q, slot_quest_current_state),
+          (quest_set_slot, q, "$g_coop_q_slot", 4),
+        (try_end,),
+      ] + cons
     if cond:
       out.append(("coop_dc_%d" % i, cond))
       dc[i] = True
@@ -797,7 +835,7 @@ def coop_dialog_scripts(all_scripts):
         (store_add, ":mark", "$g_encountered_party", 1),
         (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_brawl, ":mark"),
         (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_brawl_man, 0),
-        (call_script, "script_coop_talk_over"),
+        (call_script, "script_coop_talk_brawl"),
         (str_store_string, MS, "str_coop_v41_manhunt"),
         (call_script, "script_coop_dlg_msg"),
       (else_try,), # v66: the man whom a lord has sent
@@ -809,7 +847,7 @@ def coop_dialog_scripts(all_scripts):
         (store_add, ":mark", "$g_encountered_party", 1),
         (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_brawl, ":mark"),
         (party_set_slot, "$g_coop_dlg_pp", slot_party_coop_brawl_man, "trp_hired_assassin"),
-        (call_script, "script_coop_talk_over"),
+        (call_script, "script_coop_talk_brawl"),
         (str_store_string, MS, "str_coop_v41_manhunt"),
         (call_script, "script_coop_dlg_msg"),
       (try_end,)]
@@ -827,6 +865,9 @@ def coop_dialog_scripts(all_scripts):
     if d[4] == "close_window" and any(tuple(op) == (assign, "$encountered_party_hostile", 1) for op in d[5] if isinstance(op, (tuple, list))):
       cons += [(try_begin,), (eq, "$talk_context", tc_party_encounter),
                (assign, "$g_coop_dlg_want_attack", 1), (try_end,)]
+    if d[1] == "lord_respond_to_insult_challenge_battle_confirm": # v66: "At him, lads!" Native opens the menu of the encounter
+      # 2: his own quarrel, his kingdom stays out of it
+      cons += [(try_begin,), (eq, "$talk_context", tc_party_encounter), (assign, "$g_coop_dlg_want_attack", 2), (try_end,)]
     if cons:
       out.append(("coop_dk_%d" % i, cons))
       dk[i] = True
@@ -861,6 +902,9 @@ def coop_dialog_scripts(all_scripts):
         (gt, ":coop_hire_troop", 0),
         (eq, "$g_coop_dlg_troop", ":coop_hire_troop"),
       ]
+    # A previous road encounter may have left a bandit template in the menu globals.
+    if d[1] == "start" and d[4] == "bandit_meet":
+      ops += [(eq, "$talk_context", tc_party_encounter)]
     if d[1] == "start" and d[4] == "battle_reason_stated" and d[3] == _LAST_RESORT:
       ops += [(eq, "$talk_context", tc_party_encounter)] # v66: this is for a party on the road, never for a man in a tavern or a town
     return ops
@@ -1052,6 +1096,7 @@ def coop_dialog_scripts(all_scripts):
   ctx_enter += [
     (call_script, "script_coop_works_talk", ":pt"), # v48
     (assign, ":met", -1),
+    (assign, "$g_encountered_party_template", -1), # v66: it was left from the last bandits that anybody met, so townsmen spoke as bandits
     (try_begin),
       (this_or_next|eq, "$talk_context", tc_party_encounter),
       (eq, "$talk_context", tc_town_talk),
@@ -1065,6 +1110,7 @@ def coop_dialog_scripts(all_scripts):
     (try_end,),
     (try_begin),
       (gt, ":met", 0), (party_is_active, ":met"),
+      (party_get_template_id, "$g_encountered_party_template", ":met"),
       (party_get_slot, "$g_encountered_party_type", ":met", slot_party_type),
       (store_faction_of_party, "$g_encountered_party_faction", ":met"),
       (store_faction_of_party, ":fac", "$g_coop_dlg_pp"),
@@ -1253,6 +1299,8 @@ def coop_dialog_scripts(all_scripts):
     (store_mul, ":b", ":close", 256),
     (try_begin), # v48: Native finish_mission, he leaves the place after these words
       (ge, ":slot", 0), (eq, ":close", 1), (eq, "$g_coop_talk_window", coop_talk_win_leave), (assign, ":b", 512),
+    (else_try), # v66: he stays, and the man draws his sword
+      (ge, ":slot", 0), (eq, ":close", 1), (eq, "$g_coop_talk_window", coop_talk_win_brawl), (assign, ":b", coop_dlg_brawl),
     (try_end),
     (val_add, ":b", ":n"),
     (try_begin),
@@ -1360,8 +1408,6 @@ def coop_dialog_scripts(all_scripts):
       (eq, ":tt", "trp_farmer_from_bandit_village"),
       (try_begin,),
         (eq, ":kind", coop_scene_tavern),
-        (neg|check_quest_active, "qst_eliminate_bandits_infesting_village"),
-        (neg|check_quest_active, "qst_deal_with_bandits_at_lords_village"),
         (try_for_range, ":v", villages_begin, villages_end),
           (party_slot_eq, ":v", slot_village_bound_center, ":center"),
           (party_slot_ge, ":v", slot_village_infested_by_bandits, 1),
@@ -1496,6 +1542,9 @@ def coop_dialog_scripts(all_scripts):
       (party_slot_eq, ":meta", slot_battle_meta_skind, ":skind"),
       (call_script, "script_cf_coop_scene_speaker", ":tt", ":center", ":skind"),
       (this_or_next|neq, ":tt", "trp_hired_assassin"), (party_slot_eq, ":party", slot_party_coop_assassin_at, ":center"), # v66: he came for one man only
+      (assign, "$g_coop_q_state", coop_quest_none), # v66: whoever goes there for his lord already has no words from the villager
+      (try_begin), (eq, ":tt", "trp_farmer_from_bandit_village"), (call_script, "script_coop_quest_state", "qst_deal_with_bandits_at_lords_village", ":pt"), (try_end),
+      (eq, "$g_coop_q_state", coop_quest_none),
       (store_distance_to_party_from_party, ":dist", ":party", ":center"),
       (le, ":dist", 3),
       (call_script, "script_coop_ctx_load", ":pt"),
@@ -1606,6 +1655,7 @@ def coop_dialog_scripts(all_scripts):
           (try_end),
           (try_begin), (gt, "$g_coop_talk_window", 0), (assign, ":bye", 512), (try_end),
           (try_begin), (eq, "$g_coop_talk_window", coop_talk_win_dismiss_drunk), (assign, ":bye", coop_dlg_dismiss_drunk), (try_end),
+          (try_begin), (eq, "$g_coop_talk_window", coop_talk_win_brawl), (assign, ":bye", coop_dlg_brawl), (try_end),
           (troop_get_slot, ":tt0", ":pt", slot_troop_coop_dlg_troop),
           (try_begin),
             (is_between, ":tt0", companions_begin, companions_end),
@@ -1741,8 +1791,9 @@ def coop_dialog_scripts(all_scripts):
       (call_script, "script_coop_friends_settle", ":party"),
       (try_begin), (eq, ":free", 1), (assign, ":center", 1), (try_end), # no encounter hangs on this talk
       (try_begin),
-        (eq, ":want_attack", 1),
+        (ge, ":want_attack", 1),
         (eq, ":center", 0),
+        (store_sub, "$g_private_battle_with_troop", ":want_attack", 1),
         (troop_set_slot, ":pt", slot_troop_coop_dlg_active, 0),
         (multiplayer_message_init, coop_msg_reg), (multiplayer_message_put_int, coop_msg_reg, 0, coop_bits_wse2_pad),
         (multiplayer_send_composite_message_to_player, ":player_no", coop_ev_s2c_map_dlg_close, coop_msg_reg),
@@ -1886,13 +1937,14 @@ def coop_dialog_scripts(all_scripts):
             (call_script, "script_coop_talk_window", ":player_no", ":window", ":speaker", ":target"),
           (try_end),
           (try_begin),
-            (eq, ":want_attack", 1),
+            (ge, ":want_attack", 1),
             (eq, ":center", 0),
             (troop_set_slot, ":pt", slot_troop_coop_dlg_active, 0),
             (multiplayer_message_init, coop_msg_reg), (multiplayer_message_put_int, coop_msg_reg, 0, coop_bits_wse2_pad),
             (multiplayer_send_composite_message_to_player, ":player_no", coop_ev_s2c_map_dlg_close, coop_msg_reg),
             (gt, ":target", 0),
             (party_is_active, ":target"),
+            (store_sub, "$g_private_battle_with_troop", ":want_attack", 1),
             (call_script, "script_coop_server_battle_start", ":player_no", ":target"),
             (try_begin),
               (party_slot_eq, ":party", slot_party_coop_battle, 0),

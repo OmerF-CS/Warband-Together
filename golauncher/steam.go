@@ -7,7 +7,7 @@ const (
 	appIDWarband    = 48700
 	lobbyTagKey     = "coop_app"
 	lobbyTagVal     = "WARBAND_COOP_V1"
-	versionTag      = "v65"
+	versionTag      = "v66"
 	lobbyTypePublic = 2
 )
 

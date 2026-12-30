@@ -34,10 +34,16 @@ async function api(path, body) {
 
 // ---------------------------------------------------------------- modal
 let ruleSet = null; // the rules shown in the open window
+// From 300 men on the note under the slider stands out.
+function drawSize() {
+  const many = ruleSet.battle_size >= 300;
+  $("r-size-v").textContent = ruleSet.battle_size;
+  $("r-size").style.setProperty("--p", (ruleSet.battle_size - 100) / 9 + "%");
+  $("r-size-v").style.color = $("r-size-note").style.color = many ? "var(--warn)" : "";
+}
 function drawRules() {
   $("r-size").value = ruleSet.battle_size;
-  $("r-size-v").textContent = ruleSet.battle_size;
-  $("r-size").style.setProperty("--p", (ruleSet.battle_size - 100) / 4 + "%");
+  drawSize();
   document.querySelectorAll(".seg").forEach((el) => {
     el.innerHTML = el.dataset.values.split(",").map((v) => `<button type="button" data-v="${v}" aria-pressed="${ruleSet[el.dataset.rule] === +v}">${esc(t(el.dataset.key + "_" + v))}</button>`).join("");
   });
@@ -298,7 +304,7 @@ function bind() {
   $("go-join").onclick = () => { view = "join"; render(); api("refresh"); };
   document.querySelectorAll(".back").forEach((b) => (b.onclick = () => { view = "home"; render(); }));
   $("lang").onchange = async (e) => { await api("lang", { lang: e.target.value }); st.lang = e.target.value; render(); };
-  $("r-size").oninput = (e) => { ruleSet.battle_size = +e.target.value; $("r-size-v").textContent = ruleSet.battle_size; e.target.style.setProperty("--p", (ruleSet.battle_size - 100) / 4 + "%"); };
+  $("r-size").oninput = (e) => { ruleSet.battle_size = +e.target.value; drawSize(); };
   $("rules-form").onsubmit = (e) => e.preventDefault();
   $("rules-form").onclick = (e) => {
     const b = e.target.closest(".seg button");

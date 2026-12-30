@@ -176,25 +176,75 @@ _server = [
     (try_begin), (eq, ":changed", 1), (call_script, "script_coop_btl_send_agents", -1), (try_end),
   ]),
 
-  # INPUT: agent. OUTPUT: reg0 = nearest enemy or -1, reg1 = distance
+  # INPUT: agent. OUTPUT: reg0 = nearest enemy or -1, reg1 = distance; coop_foe_unknown = ask again in the next second
   ("coop_btl_nearest_foe", [
     (store_script_param_1, ":agent"),
     (set_fixed_point_multiplier, 100),
     (agent_get_team, ":side", ":agent"),
     (agent_get_position, pos56, ":agent"),
     (assign, ":best", -1), (assign, ":least", 1000000),
-    (try_for_agents, ":foe"),
-      (agent_is_human, ":foe"),
-      (agent_is_alive, ":foe"),
-      (agent_get_team, ":other", ":foe"),
-      (is_between, ":other", 0, 2),
-      (neq, ":other", ":side"),
-      (agent_slot_eq, ":foe", slot_agent_is_running_away, 0),
-      (agent_get_position, pos57, ":foe"),
-      (get_distance_between_positions, ":distance", pos56, pos57),
-      (lt, ":distance", ":least"),
-      (assign, ":least", ":distance"),
-      (assign, ":best", ":foe"),
+    (assign, ":search", 1), (assign, ":soldier", 0),
+    (try_begin), # v66: a player always gets the exact answer, a soldier keeps the one he has for a while
+      (agent_is_non_player, ":agent"), (is_between, ":side", 0, 2),
+      (assign, ":soldier", 1),
+      (store_application_time, ":now"), (store_div, ":second", ":now", 1000),
+      (try_begin),
+        (neg|troop_slot_eq, _T, coop_foe_row, ":second"),
+        (troop_set_slot, _T, coop_foe_row, ":second"), (troop_set_slot, _T, coop_foe_row + 4, 0), (troop_set_slot, _T, coop_foe_row + 5, 0),
+      (try_end),
+      (store_add, ":last", ":side", coop_foe_row + 2), (store_add, ":quota", ":side", coop_foe_row + 4),
+      (agent_get_slot, ":known", ":agent", slot_agent_coop_foe), (agent_get_slot, ":till", ":agent", slot_agent_coop_foe_ms),
+      (try_begin), (this_or_next|lt, ":known", 0), (ge, ":now", ":till"), (assign, ":known", 0), (try_end), # new men may have come
+      (try_for_range, ":turn", 0, 2), # first the one he knows, then the one a comrade has found if this second has seen enough searches
+        (eq, ":search", 1),
+        (try_begin),
+          (eq, ":turn", 1),
+          (assign, ":known", 0),
+          (troop_slot_ge, _T, ":quota", coop_foe_side_searches),
+          (troop_get_slot, ":known", _T, ":last"),
+        (try_end),
+        (try_begin),
+          (eq, ":known", -1), (assign, ":search", 0), # nobody is there
+        (else_try),
+          (gt, ":known", 0), (val_sub, ":known", 1),
+          (agent_is_active, ":known"), (agent_is_human, ":known"), (agent_is_alive, ":known"),
+          (agent_get_team, ":other", ":known"), (is_between, ":other", 0, 2), (neq, ":other", ":side"),
+          (agent_slot_eq, ":known", slot_agent_is_running_away, 0),
+          (agent_get_position, pos57, ":known"),
+          (get_distance_between_positions, ":least", pos56, pos57),
+          (assign, ":best", ":known"), (assign, ":search", 0),
+        (try_end),
+      (try_end),
+      (try_begin), # no search is left and the one they all knew has fallen: he knows it in the next second
+        (eq, ":search", 1), (troop_slot_ge, _T, ":quota", coop_foe_side_searches),
+        (assign, ":search", 0), (assign, ":least", coop_foe_unknown),
+      (try_end),
+    (try_end),
+    (try_begin),
+      (eq, ":search", 1), # outside of the loop: with a thousand men even an empty one costs
+      (try_for_agents, ":foe"),
+        (agent_is_human, ":foe"),
+        (agent_is_alive, ":foe"),
+        (agent_get_team, ":other", ":foe"),
+        (is_between, ":other", 0, 2),
+        (neq, ":other", ":side"),
+        (agent_slot_eq, ":foe", slot_agent_is_running_away, 0),
+        (agent_get_position, pos57, ":foe"),
+        (get_distance_between_positions, ":distance", pos56, pos57),
+        (lt, ":distance", ":least"),
+        (assign, ":least", ":distance"),
+        (assign, ":best", ":foe"),
+      (try_end),
+    (try_end),
+    (try_begin),
+      (eq, ":soldier", 1), (eq, ":search", 1),
+      (troop_get_slot, ":used", _T, ":quota"), (val_add, ":used", 1), (troop_set_slot, _T, ":quota", ":used"),
+      (assign, ":known", ":best"), (try_begin), (ge, ":known", 0), (val_add, ":known", 1), (try_end),
+      (troop_set_slot, _T, ":last", ":known"),
+      (agent_set_slot, ":agent", slot_agent_coop_foe, ":known"),
+      (assign, ":till", 10000), (try_begin), (lt, ":least", 3000), (assign, ":till", 2000), (try_end), # far away it matters little which one
+      (val_add, ":till", ":now"),
+      (agent_set_slot, ":agent", slot_agent_coop_foe_ms, ":till"),
     (try_end),
     (assign, reg0, ":best"), (assign, reg1, ":least"),
   ]),
@@ -313,6 +363,7 @@ _server = [
             (agent_slot_eq, ":agent", slot_agent_coop_outside, 0),
             (val_sub, ":waited", coop_apart_wall_ms),
           (try_end),
+          (assign, ":distance", 0),
           (try_begin),
             (assign, ":goes", 0),
             (ge, ":waited", coop_apart_rush_ms),
@@ -324,6 +375,8 @@ _server = [
             (assign, ":goes", 1),
           (try_end),
           (try_begin),
+            (eq, ":goes", 0), (eq, ":distance", coop_foe_unknown), # he keeps to his order
+          (else_try),
             (eq, ":goes", 0),
             (agent_set_slot, ":agent", slot_agent_coop_rush, 0),
           (else_try),
@@ -641,8 +694,10 @@ _server = [
         (lt, ":distance", coop_siege_breach_cm),
         (call_script, "script_coop_btl_nearest_foe", ":agent"),
         (assign, ":foe", reg0),
+        (assign, ":gap", reg1),
+        (try_begin), (eq, ":gap", coop_foe_unknown), (assign, ":goal", 4), (try_end), # he keeps to his order
         (ge, ":foe", 0),
-        (gt, reg1, 1200), # nearer ones he sees himself
+        (gt, ":gap", 1200), # nearer ones he sees himself
         (assign, ":goal", 3),
       (else_try),
         (ge, ":distance", coop_siege_breach_cm),
@@ -674,7 +729,10 @@ _server = [
         (store_mod, ":right", ":k", 12), (val_mul, ":right", 170), (val_sub, ":right", 935),
         # They stand to the left and to the right. The way to the ladders stays open for those whose turn it is.
         (try_begin), (ge, ":right", 0), (val_add, ":right", 400), (else_try), (val_sub, ":right", 400), (try_end),
-        (store_div, ":back", ":k", 12), (val_mul, ":back", 200), (val_add, ":back", coop_queue_wait_cm),
+        (store_div, ":back", ":k", 12), (val_mod, ":back", 20), # v66: forty metres of men at most, the rest stands among them
+        (val_mul, ":back", 200), (val_add, ":back", coop_queue_wait_cm),
+        (store_div, ":gap", ":k", 240), (val_mod, ":gap", 2), # the next 240 in the gaps, not on the same spots
+        (store_mul, ":half", ":gap", 85), (val_add, ":right", ":half"), (val_mul, ":gap", 100), (val_add, ":back", ":gap"),
         (val_add, ":k", 1),
         (store_mul, ":x", ":ux", ":back"), (store_mul, ":z", ":uy", ":right"), (val_add, ":x", ":z"), (val_div, ":x", 100), (val_add, ":x", ":bx"),
         (store_mul, ":y", ":uy", ":back"), (store_mul, ":z", ":ux", ":right"), (val_sub, ":y", ":z"), (val_div, ":y", 100), (val_add, ":y", ":by"),
@@ -870,6 +928,7 @@ _campaign = [
         (this_or_next|eq, reg0, 0),
         (neg|is_between, ":spent", 0, coop_back_wait_ms),
         (call_script, "script_coop_back_lost", ":pp", ":enemy", ":spent", reg0),
+        (party_set_slot, ":pp", slot_party_coop_quarrel, 0), # v66: he does not go back to it, the next fight with that party is a common one
         (call_script, "script_coop_back_end", ":pp", ":enemy"),
       (else_try),
         (try_begin),
@@ -927,6 +986,7 @@ _campaign = [
       (party_set_slot, ":pp", coop_menu_glob_slot("$g_leave_encounter"), 0),
       (party_set_slot, ":pp", coop_menu_glob_slot("$g_enemy_surrenders"), 0),
       (party_set_slot, ":pp", coop_menu_glob_slot("$g_encountered_party_2"), -1),
+      (party_set_slot, ":pp", coop_menu_glob_slot("$encountered_party_friendly"), 0), # v66: left from somebody else it hid every attack
       # "We can leave battle only after some troops have been killed." The menu reads these two.
       (party_set_slot, ":pp", slot_party_coop_back_own, ":own"),
       (party_set_slot, ":pp", slot_party_coop_back_foe, ":foe"),
@@ -1601,6 +1661,46 @@ coop_v66_scripts = [
     (try_end),
   ]),
 
+  # Whom does this party of the computer fight, and is that true? What the engine names changes from one question to the next and may be
+  # anybody on the map: then nobody could attack this party or join its battle. INPUT: party. OUTPUT: reg0 = the other party or -1
+  ("coop_true_foe", [
+    (store_script_param_1, ":party"),
+    (party_get_battle_opponent, ":foe", ":party"),
+    (assign, ":true", -1),
+    (try_begin),
+      (ge, ":foe", 0),
+      (store_add, ":pl_end", "p_coop_player_00", coop_max_players),
+      (try_begin),
+        (neq, ":foe", ":party"), (party_is_active, ":foe"),
+        (store_distance_to_party_from_party, ":distance", ":party", ":foe"),
+        (try_begin),
+          (this_or_next|is_between, ":foe", centers_begin, centers_end), (is_between, ":foe", "p_coop_player_00", ":pl_end"),
+          (le, ":distance", 1), (assign, ":true", ":foe"),
+        (else_try),
+          (neg|is_between, ":foe", centers_begin, centers_end), (neg|is_between, ":foe", "p_coop_player_00", ":pl_end"),
+          (le, ":distance", coop_zone_max_dist),
+          (store_faction_of_party, ":own", ":party"), (store_faction_of_party, ":other", ":foe"), (store_relation, ":relation", ":own", ":other"),
+          (lt, ":relation", 0), (assign, ":true", ":foe"),
+        (try_end),
+      (try_end),
+      (lt, ":true", 0),
+      (try_begin), # whom he went for
+        (call_script, "script_coop_sweep_fights", ":party"), (eq, reg0, 1),
+        (get_party_ai_current_object, ":true", ":party"),
+      (else_try), # or who went for him
+        (try_for_parties, ":other"),
+          (lt, ":true", 0), (ge, ":other", ":pl_end"), (neq, ":other", ":party"), (party_is_active, ":other"),
+          (neg|is_between, ":other", centers_begin, centers_end),
+          (get_party_ai_current_object, ":goal", ":other"), (eq, ":goal", ":party"),
+          (party_get_battle_opponent, ":busy", ":other"), (ge, ":busy", 0),
+          (call_script, "script_coop_sweep_fights", ":other"), (eq, reg0, 1),
+          (assign, ":true", ":other"),
+        (try_end),
+      (try_end),
+    (try_end),
+    (assign, reg0, ":true"),
+  ]),
+
   # A goal in the world that a player has reached (beaten bandits, a freed lord) counts for everybody who was sent to it, wherever he
   # is. Each collects his own reward; who did not have the quest gets nothing. INPUT: quest, slot and value of the goal,
   # party that goes its own way (its talk or menu does it) or -1
@@ -1699,5 +1799,272 @@ coop_v66_scripts = [
       (party_slot_eq, ":party", ":slot", ":note"), (assign, ":will", 1),
     (try_end),
     (assign, reg0, ":will"),
+  ]),
+
+  # Two of his lords quarrel: his minister sends for him, as Native does for its one player. INPUT: king, the two lords
+  ("coop_king_consults", [
+    (store_script_param, ":king", 1), (store_script_param, ":lord_1", 2), (store_script_param, ":lord_2", 3),
+    (store_sub, ":party", ":king", "trp_coop_player_00"), (val_add, ":party", "p_coop_player_00"),
+    (assign, ":saved", "$g_coop_dlg_pt"), (assign, "$g_coop_dlg_pt", ":king"),
+    (try_begin),
+      (party_slot_ge, ":party", slot_party_coop_owner_uid, 1),
+      (store_troop_faction, ":kingdom", ":lord_1"),
+      (faction_get_slot, ":minister", ":kingdom", slot_faction_coop_minister_troop), (gt, ":minister", 0), # the letter names him
+      (troop_slot_eq, ":king", coop_minister_news_slot, 0),
+      (call_script, "script_coop_quest_state", "qst_consult_with_minister", ":king"), (eq, "$g_coop_q_state", coop_quest_none),
+      (call_script, "script_coop_quest_state", "qst_resolve_dispute", ":king"), (eq, "$g_coop_q_state", coop_quest_none),
+      (troop_set_slot, ":king", coop_minister_news_slot, "qst_resolve_dispute"),
+      (call_script, "script_coop_quest_locate", "qst_resolve_dispute", slot_quest_target_troop),
+      (quest_set_slot, "qst_resolve_dispute", "$g_coop_q_slot", ":lord_1"),
+      (call_script, "script_coop_quest_locate", "qst_resolve_dispute", slot_quest_object_troop),
+      (quest_set_slot, "qst_resolve_dispute", "$g_coop_q_slot", ":lord_2"),
+      (store_add, ":menu", "mnu_notification_player_should_consult", 1),
+      (call_script, "script_coop_note_push", ":party", ":menu", 0, 0),
+    (try_end),
+    (assign, "$g_coop_dlg_pt", ":saved"),
+  ]),
+
+  # The spy has given his reports to one player. If a friend still looks for one in this town, somebody else there is it. INPUT: town
+  ("coop_spy_gone", [
+    (store_script_param, ":town", 1),
+    (call_script, "script_center_remove_walker_type_from_walkers", ":town", walkert_spy),
+    (assign, ":saved", "$g_coop_dlg_pt"),
+    (store_add, ":end", "trp_coop_player_00", coop_max_players),
+    (try_for_range, ":pt", "trp_coop_player_00", ":end"),
+      (neq, ":pt", ":saved"),
+      (call_script, "script_coop_quest_state", "qst_meet_spy_in_enemy_town", ":pt"), (eq, "$g_coop_q_state", coop_quest_active),
+      (assign, "$g_coop_dlg_pt", ":pt"),
+      (call_script, "script_coop_quest_locate", "qst_meet_spy_in_enemy_town", slot_quest_target_center),
+      (assign, "$g_coop_dlg_pt", ":saved"),
+      (quest_slot_eq, "qst_meet_spy_in_enemy_town", "$g_coop_q_slot", ":town"),
+      (call_script, "script_cf_center_get_free_walker", ":town"),
+      (call_script, "script_center_set_walker_to_type", ":town", reg0, walkert_spy),
+    (try_end),
+    (assign, "$g_coop_dlg_pt", ":saved"),
+  ]),
+]
+
+
+def _own_menu(name):
+  from module_coop_v41 import _OWN_MENU
+  return _OWN_MENU[name]
+
+
+_brawl_time = [(store_application_time, ":now"), (troop_get_slot, ":since", _T, coop_brawl_row + 2), (val_sub, ":now", ":since")]
+
+coop_v66b_scripts = [
+  # In a talk: he fights him here and now. Without a shared scene the menu of the place does it, as before.
+  ("coop_talk_brawl", [
+    (call_script, "script_coop_talk_over"),
+    (try_begin), (eq, "$g_coop_talk_window", coop_talk_win_leave), (assign, "$g_coop_talk_window", coop_talk_win_brawl), (try_end),
+  ]),
+
+  # Scene server: the campaign says that this man draws his sword. The fight begins when the player has closed the talk.
+  # INPUT: player, troop. OUTPUT: reg0 = 1, 0 = he is not here or fights already (then as before: a battle of its own)
+  ("coop_brawl_call", [
+    (store_script_param, ":player", 1), (store_script_param, ":troop", 2),
+    (assign, ":man", -1),
+    (try_begin),
+      (eq, "$g_coop_btl_mode", 1), (gt, ":troop", 0),
+      (troop_slot_eq, _T, coop_brawl_row, 0),
+      (try_for_agents, ":agent"),
+        (agent_is_active, ":agent"), (agent_is_alive, ":agent"), (agent_is_human, ":agent"), (agent_is_non_player, ":agent"),
+        (agent_get_troop_id, ":who", ":agent"), (eq, ":who", ":troop"),
+        (assign, ":man", ":agent"),
+      (try_end),
+    (try_end),
+    (try_begin),
+      (ge, ":man", 0),
+      (troop_set_slot, _T, coop_brawl_row, 1), (troop_set_slot, _T, coop_brawl_row + 1, ":man"),
+      (store_application_time, ":now"), (troop_set_slot, _T, coop_brawl_row + 2, ":now"),
+      (player_get_unique_id, ":uid", ":player"), (troop_set_slot, _T, coop_brawl_row + 3, ":uid"),
+      (try_for_players, ":p", 1), (player_is_active, ":p"), (player_set_slot, ":p", slot_player_coop_brawl, 0), (try_end),
+    (try_end),
+    (assign, reg0, 0), (try_begin), (ge, ":man", 0), (assign, reg0, 1), (try_end),
+  ]),
+
+  # He is somebody of the fight, or of the guests again. INPUT: player, slot_player_coop_brawl
+  ("coop_brawl_side", [
+    (store_script_param, ":player", 1), (store_script_param, ":what", 2),
+    (player_set_slot, ":player", slot_player_coop_brawl, ":what"),
+    (try_begin),
+      (player_get_agent_id, ":agent", ":player"), (ge, ":agent", 0), (agent_is_active, ":agent"), (agent_is_alive, ":agent"),
+      (agent_get_slot, ":team", ":agent", slot_agent_coop_side), # the team he came with
+      (try_begin),
+        (eq, ":what", 1), (assign, ":team", coop_brawl_team),
+        (agent_slot_ge, ":agent", slot_agent_coop_act, 1), (call_script, "script_coop_btl_act_stop", ":agent"), # he rises from his seat
+      (try_end),
+      (agent_set_team, ":agent", ":team"),
+    (try_end),
+  ]),
+
+  # The talk is closed. INPUT: player whom he challenged
+  ("coop_brawl_begin", [
+    (store_script_param_1, ":player"),
+    (try_begin),
+      (troop_slot_eq, _T, coop_brawl_row, 1),
+      (troop_get_slot, ":man", _T, coop_brawl_row + 1),
+      (agent_is_active, ":man"), (agent_is_alive, ":man"),
+      (troop_set_slot, _T, coop_brawl_row, 2),
+      (store_application_time, ":now"), (troop_set_slot, _T, coop_brawl_row + 2, ":now"),
+      # Only these two sides are enemies: the host, the guests and who looks on stay out of it.
+      (team_set_relation, coop_brawl_team, coop_brawl_foe_team, -1), (team_set_relation, coop_brawl_foe_team, coop_brawl_team, -1),
+      (agent_set_slot, ":man", slot_agent_coop_walker, 0),
+      (agent_clear_scripted_mode, ":man"), (agent_set_speed_limit, ":man", 100),
+      (agent_set_team, ":man", coop_brawl_foe_team),
+      (assign, ":weapon", 0),
+      (try_for_range, ":slot", 0, 4),
+        (agent_get_item_slot, ":item", ":man", ":slot"), (gt, ":item", 0), (eq, ":weapon", 0), (assign, ":weapon", ":item"),
+      (try_end),
+      (try_begin), (eq, ":weapon", 0), (assign, ":weapon", "itm_sword_viking_1"), (agent_equip_item, ":man", ":weapon", 0), (try_end),
+      (agent_set_wielded_item, ":man", ":weapon"),
+      (call_script, "script_coop_brawl_side", ":player", 1),
+    (try_end),
+  ]),
+
+  # ti_on_agent_hit in a shared scene. INPUT: who was hit, who hit him, damage. OUTPUT: reg0 = 1 it counts
+  ("coop_brawl_blow", [
+    (store_script_param, ":hurt", 1), (store_script_param, ":from", 2), (store_script_param, ":damage", 3),
+    (assign, ":counts", 0),
+    (try_begin),
+      (troop_slot_eq, _T, coop_brawl_row, 2),
+      (ge, ":hurt", 0), (ge, ":from", 0), (neq, ":hurt", ":from"), (agent_is_active, ":hurt"), (agent_is_active, ":from"),
+      (agent_is_human, ":hurt"), (agent_is_human, ":from"),
+      ] + _brawl_time + [
+      (ge, ":now", coop_brawl_ready_ms),
+      (troop_get_slot, ":man", _T, coop_brawl_row + 1),
+      (try_begin),
+        (eq, ":hurt", ":man"),
+        (neg|agent_is_non_player, ":from"), (agent_get_player_id, ":player", ":from"), (ge, ":player", 0), (player_is_active, ":player"),
+        (neg|player_slot_eq, ":player", slot_player_coop_brawl, 2),
+        (try_begin), (player_slot_eq, ":player", slot_player_coop_brawl, 0), (call_script, "script_coop_brawl_side", ":player", 1), (try_end),
+        (assign, ":counts", 1),
+      (else_try),
+        (eq, ":from", ":man"),
+        (neg|agent_is_non_player, ":hurt"), (agent_get_player_id, ":player", ":hurt"), (ge, ":player", 0), (player_is_active, ":player"),
+        (player_slot_eq, ":player", slot_player_coop_brawl, 1),
+        (store_agent_hit_points, ":left", ":hurt", 1),
+        (try_begin),
+          (lt, ":damage", ":left"), (assign, ":counts", 1),
+        (else_try), # nobody dies here: he is out of it
+          (agent_set_hit_points, ":hurt", 20, 0),
+          (call_script, "script_coop_brawl_side", ":player", 2),
+        (try_end),
+      (try_end),
+    (try_end),
+    (assign, reg0, ":counts"),
+  ]),
+
+  # INPUT: 1 = the man fell, 0 = he has won, -1 = it did not take place here, the menu of the place does it
+  ("coop_brawl_finish", [
+    (store_script_param_1, ":result"),
+    (troop_get_slot, ":man", _T, coop_brawl_row + 1), (troop_get_slot, ":uid", _T, coop_brawl_row + 3),
+    (troop_set_slot, _T, coop_brawl_row, 0),
+    (try_for_players, ":p", 1),
+      (player_is_active, ":p"), (player_slot_ge, ":p", slot_player_coop_brawl, 1),
+      (call_script, "script_coop_brawl_side", ":p", 0),
+    (try_end),
+    (try_begin), (neq, ":result", 1), (agent_is_active, ":man"), (agent_is_alive, ":man"), (agent_fade_out, ":man"), (try_end),
+    (try_begin),
+      (ge, ":result", 0), (gt, "$g_coop_btl_dict", 0),
+      (dict_get_int, ":center", "$g_coop_btl_dict", "@center", -1),
+      (store_mul, ":packed", coop_center_act_brawl, 65536), (val_add, ":packed", ":result"),
+      (lua_set_top, 0), (lua_push_int, ":uid"), (lua_push_int, ":packed"), (lua_push_int, ":center"),
+      (lua_call, "@coop_ipc_battle_send_social", 3), (lua_set_top, 0),
+    (try_end),
+  ]),
+
+  # Scene server, four times in a second
+  ("coop_brawl_tick", [
+    (try_begin),
+      (multiplayer_is_server), (neg|multiplayer_is_campaign), (eq, "$g_coop_btl_state", 1), (eq, "$g_coop_btl_mode", 1),
+      (troop_slot_ge, _T, coop_brawl_row, 1),
+      ] + _brawl_time + [
+      (troop_get_slot, ":man", _T, coop_brawl_row + 1), (troop_get_slot, ":uid", _T, coop_brawl_row + 3),
+      (assign, ":first", -1),
+      (try_for_players, ":p", 1),
+        (player_is_active, ":p"), (player_slot_eq, ":p", slot_player_coop_btl_retreated, 0),
+        (player_get_unique_id, ":his", ":p"), (eq, ":his", ":uid"), (assign, ":first", ":p"),
+      (try_end),
+      (assign, ":alive", 0), (try_begin), (agent_is_active, ":man"), (agent_is_alive, ":man"), (assign, ":alive", 1), (try_end),
+      (try_begin),
+        (troop_slot_eq, _T, coop_brawl_row, 1),
+        (try_begin),
+          (this_or_next|eq, ":first", -1), (eq, ":alive", 0), (call_script, "script_coop_brawl_finish", -1),
+        (else_try),
+          (neg|is_between, ":now", 0, coop_brawl_wait_ms),
+          (player_set_slot, ":first", slot_player_coop_btl_bye, 0),
+          (call_script, "script_coop_brawl_begin", ":first"),
+        (try_end),
+      (else_try),
+        (eq, ":alive", 0), (call_script, "script_coop_brawl_finish", 1),
+      (else_try),
+        (neg|is_between, ":now", 0, coop_brawl_most_ms),
+        (call_script, "script_coop_brawl_finish", -1),
+        (try_begin), (ge, ":first", 0), (call_script, "script_coop_btl_send_home", ":first"), (try_end),
+      (else_try),
+        (set_fixed_point_multiplier, 100),
+        (agent_get_position, pos56, ":man"),
+        (assign, ":standing", 0), (assign, ":near", 1000000), (assign, ":goal", -1),
+        (try_for_players, ":p", 1),
+          (player_is_active, ":p"), (player_slot_eq, ":p", slot_player_coop_btl_retreated, 0),
+          (neg|player_slot_eq, ":p", slot_player_coop_brawl, 2),
+          (player_get_agent_id, ":agent", ":p"), (ge, ":agent", 0), (agent_is_active, ":agent"), (agent_is_alive, ":agent"),
+          (agent_get_position, pos57, ":agent"), (get_distance_between_positions, ":dist", pos56, pos57),
+          (try_begin), # who raises his weapon against him helps, even if the engine does not count a blow between friends
+            (player_slot_eq, ":p", slot_player_coop_brawl, 0),
+            (ge, ":now", coop_brawl_ready_ms), (le, ":dist", coop_brawl_help_cm),
+            (agent_get_attack_action, ":act", ":agent"), (is_between, ":act", 1, 3),
+            (call_script, "script_coop_brawl_side", ":p", 1),
+          (try_end),
+          (player_slot_eq, ":p", slot_player_coop_brawl, 1),
+          (val_add, ":standing", 1),
+          (lt, ":dist", ":near"), (assign, ":near", ":dist"), (assign, ":goal", ":agent"),
+        (try_end),
+        (try_begin),
+          (eq, ":standing", 0),
+          (assign, ":result", 0), (try_begin), (eq, ":first", -1), (assign, ":result", -1), (try_end), # he has left: nobody was beaten
+          (call_script, "script_coop_brawl_finish", ":result"),
+        (else_try),
+          (gt, ":near", 250), (agent_get_position, pos57, ":goal"), (agent_set_scripted_destination, ":man", pos57, 0),
+        (else_try),
+          (agent_clear_scripted_mode, ":man"),
+        (try_end),
+      (try_end),
+    (try_end),
+  ]),
+
+  # Campaign: the fight in the shared scene is over. What Native says about it comes when he is back at the gate.
+  # INPUT: party, 1 = the man fell, center. OUTPUT: reg0 = 1
+  ("coop_brawl_done", [
+    (store_script_param, ":party", 1), (store_script_param, ":won", 2), (store_script_param, ":center", 3),
+    (store_add, ":mark", ":center", 1), (assign, ":menu", 0),
+    (try_begin),
+      (ge, ":party", 0), (is_between, ":center", centers_begin, centers_end),
+      (try_begin),
+        (party_slot_eq, ":party", slot_party_coop_brawl, ":mark"),
+        (assign, ":menu", _own_menu("coop_brawl_end")),
+        (try_begin), (party_slot_eq, ":party", slot_party_coop_brawl_man, "trp_hired_assassin"), (assign, ":menu", _own_menu("coop_assassin_end")), (try_end),
+        (party_set_slot, ":party", slot_party_coop_brawl, 0), (party_set_slot, ":party", slot_party_coop_brawl_man, 0),
+      (else_try),
+        (party_slot_eq, ":party", slot_party_coop_manhunt, ":mark"),
+        (assign, ":menu", _own_menu("coop_manhunt_end")),
+        (party_set_slot, ":party", slot_party_coop_manhunt, 0),
+      (try_end),
+      (gt, ":menu", 0),
+      (assign, ":result", -1), (try_begin), (eq, ":won", 1), (assign, ":result", 1), (try_end),
+      (party_set_slot, ":party", coop_menu_glob_slot("$g_battle_result"), ":result"),
+      (call_script, "script_coop_mnu_pend", ":party", ":menu", ":center"),
+    (try_end),
+    (assign, reg0, 0), (try_begin), (gt, ":menu", 0), (assign, reg0, 1), (try_end),
+  ]),
+
+  # Does the news of such a fight wait for him at this gate? Then the menu of the place comes after it. INPUT: party, center
+  ("cf_coop_brawl_news", [
+    (store_script_param, ":party", 1), (store_script_param, ":center", 2),
+    (party_slot_eq, ":party", slot_party_coop_mnu_pend_tgt, ":center"),
+    (party_get_slot, ":menu", ":party", slot_party_coop_mnu_pending), (val_sub, ":menu", 1),
+    (this_or_next|eq, ":menu", _own_menu("coop_brawl_end")), (this_or_next|eq, ":menu", _own_menu("coop_assassin_end")),
+    (eq, ":menu", _own_menu("coop_manhunt_end")),
   ]),
 ]
